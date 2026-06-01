@@ -20,7 +20,7 @@ const state = {
   difficulty: 'All',
   topic: 'All',
   company: 'All',
-  sort: 'popularity',
+  sort: 'question_id',
   page: 1,
   pageSize: 24,
 };
@@ -33,6 +33,7 @@ const elements = {
   companyFilter: document.querySelector('#companyFilter'),
   sortFilter: document.querySelector('#sortFilter'),
   pageSizeFilter: document.querySelector('#pageSizeFilter'),
+  companyFilterNote: document.querySelector('#companyFilterNote'),
   totalQuestions: document.querySelector('#totalQuestions'),
   visibleQuestions: document.querySelector('#visibleQuestions'),
   totalTopics: document.querySelector('#totalTopics'),
@@ -67,8 +68,11 @@ function populateFilters() {
 
   if (!state.companies.length) {
     elements.companyFilter.disabled = true;
+    elements.companyFilter.innerHTML = '<option selected>No company data yet</option>';
     return;
   }
+
+  elements.companyFilterNote.textContent = 'Filter questions by company once company metadata is present in the dataset.';
 
   for (const company of state.companies) {
     const option = document.createElement('option');
@@ -156,6 +160,7 @@ function questionCard(question) {
   const detailHref = `./question.html#${encodeURIComponent(question.question_code)}`;
   wrapper.innerHTML = `
     <div>
+      <div class="caption">${question.question_id}</div>
       <div class="code-badge">${question.question_code}</div>
     </div>
     <div>

@@ -61,6 +61,8 @@ export function questionSearchIndex(question) {
 export function sortQuestions(questions, sortBy) {
   return [...questions].sort((left, right) => {
     switch (sortBy) {
+      case 'question_id':
+        return left.question_id.localeCompare(right.question_id);
       case 'code':
         return left.question_code.localeCompare(right.question_code);
       case 'difficulty':

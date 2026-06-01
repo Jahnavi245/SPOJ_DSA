@@ -28,7 +28,6 @@
         <div class="brand">
           <span class="brand-mark"><img src="./assets/images/logo.svg" alt="SPOJ DSA dashboard logo"></span>
           <div>
-            <div class="eyebrow">GitHub Pages ready</div>
             <h1>SPOJ DSA Dashboard</h1>
           </div>
         </div>
@@ -72,10 +71,22 @@
     </header>
 
     <section class="panel toolbar" aria-labelledby="filtersHeading">
-      <h2 id="filtersHeading" class="sr-only">Filters</h2>
+      <div class="headline-row toolbar-heading">
+        <div>
+          <div class="eyebrow">Filters</div>
+          <h2 id="filtersHeading">Question filters</h2>
+        </div>
+        <div class="subcopy">Search, filter, and order the question list from one panel.</div>
+      </div>
       <div class="search-field">
         <label for="searchInput">Search by code, title, topic, tag, or prerequisite</label>
         <input id="searchInput" type="search" placeholder="Try PALIN, Dynamic Programming, Trie, or segment tree">
+      </div>
+      <div class="field">
+        <label for="topicFilter">Topic</label>
+        <select id="topicFilter">
+          <option>All</option>
+        </select>
       </div>
       <div class="field">
         <label for="difficultyFilter">Difficulty</label>
@@ -87,9 +98,14 @@
         </select>
       </div>
       <div class="field">
-        <label for="topicFilter">Topic</label>
-        <select id="topicFilter">
-          <option>All</option>
+        <label for="sortFilter">Order by</label>
+        <select id="sortFilter">
+          <option value="question_id" selected>Dataset order</option>
+          <option value="code">Code</option>
+          <option value="name">Name</option>
+          <option value="difficulty">Difficulty</option>
+          <option value="topic">Topic</option>
+          <option value="popularity">Popularity</option>
         </select>
       </div>
       <div class="field">
@@ -97,16 +113,7 @@
         <select id="companyFilter">
           <option>All</option>
         </select>
-      </div>
-      <div class="field">
-        <label for="sortFilter">Sort by</label>
-        <select id="sortFilter">
-          <option value="popularity">Popularity</option>
-          <option value="name">Name</option>
-          <option value="code">Code</option>
-          <option value="difficulty">Difficulty</option>
-          <option value="topic">Topic</option>
-        </select>
+        <div id="companyFilterNote" class="field-helper">Company-based filtering will appear when company metadata is available.</div>
       </div>
       <div class="field">
         <label for="pageSizeFilter">Per page</label>
@@ -178,7 +185,7 @@
       </div>
 
       <div class="table-head" role="presentation">
-        <span class="sort-button is-active">Code</span>
+        <span class="sort-button is-active">Order / Code</span>
         <span class="sort-button">Title</span>
         <span class="sort-button">Topic</span>
         <span class="sort-button">Difficulty</span>

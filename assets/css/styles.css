@@ -227,6 +227,11 @@ img {
   margin-top: 28px;
 }
 
+.toolbar-heading {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+
 .field,
 .search-field {
   display: grid;
@@ -239,6 +244,12 @@ img {
 
 label {
   font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.field-helper {
+  font-size: 0.78rem;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -457,6 +468,10 @@ button:hover,
 .detail-code {
   font-family: var(--font-mono);
   font-weight: 600;
+}
+
+.question-card .caption {
+  margin-bottom: 8px;
 }
 
 .difficulty-badge.easy {
