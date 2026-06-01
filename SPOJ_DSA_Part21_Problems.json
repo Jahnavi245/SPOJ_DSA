@@ -1,0 +1,640 @@
+{
+  "part": 21,
+  "serial_range": "906-950",
+  "total_problems": 45,
+  "topics_covered": "309-330",
+  "description": "Part 21 — Advanced Flow (Push-Relabel, MCMF SSP/Primal-Dual, Parametric Flow, Project Selection, Circulation with Demands), Dominator Trees, Directed Cut, Steiner Tree, Graph Products, Chordal Graphs, Treewidth and Tree Decomposition DP, Pathwidth, Bandwidth, Interval Graphs, Cographs, Perfect Graphs, Modular Decomposition, Book Embedding, Graph Genus, Crossing Number, Planarity Testing, SPOJ Flow Classics",
+  "problems": [
+
+    {
+      "serial": 906,
+      "code": "PUSHRELABEL",
+      "title": "Push-Relabel Max Flow Highest-Label O(V^2 sqrt(E)) Algorithm",
+      "link": "https://www.spoj.com/problems/PUSHRELABEL/",
+      "independent_difficulty": "Hard",
+      "description": "Push-relabel algorithm: instead of augmenting paths, maintain a preflow (excess at nodes). Labels h[v] represent distance estimates to sink. Operations: push (send excess to neighbor with lower label), relabel (increase label when no admissible edge). Highest-label variant: always process node with highest label. Complexity: O(V^2 * sqrt(E)) — faster than Dinic on dense graphs. Gap heuristic: if no node has label between gap and n, all nodes above gap can be relabeled to n+1.",
+      "prerequisite_data_structures": ["Excess Array", "Height (Label) Array", "Admissible Graph"],
+      "prerequisite_algorithms_concepts": ["Push-Relabel", "Preflow", "Gap Heuristic", "Highest-Label Variant"],
+      "learning_requirements": ["Initialize: saturate all edges from source; set h[s]=n; excess[v] for neighbors of s", "Push: if excess[u]>0 and h[u]=h[v]+1: push min(excess[u], cap[u][v])", "Relabel: if excess[u]>0 and no admissible edge: h[u] = 1 + min(h[v] for all edges u→v with residual cap)", "Gap heuristic: after relabel, if no node at label g, all nodes with label > g get h[v]=n+1"],
+      "tags": ["push-relabel", "max-flow", "highest-label", "hard"],
+      "difficulty_reasoning": "Push-relabel is algorithmically more complex than Dinic. The highest-label variant and gap heuristic require careful implementation and understanding of the preflow invariant."
+    },
+
+    {
+      "serial": 907,
+      "code": "MCMFSSP",
+      "title": "Min Cost Max Flow Successive Shortest Paths SPFA Bellman",
+      "link": "https://www.spoj.com/problems/MCMFSSP/",
+      "independent_difficulty": "Hard",
+      "description": "Minimum cost maximum flow (MCMF) via Successive Shortest Paths (SSP): repeatedly find shortest (minimum cost) augmenting path from s to t using Bellman-Ford/SPFA; augment along it. Cost of each augmenting path is non-decreasing (optimality condition). O(V * E * max_flow) worst case with SPFA. Johnson's reweighting for Dijkstra on residual graph: add h[v] = shortest path potentials; reweight to make all costs non-negative.",
+      "prerequisite_data_structures": ["Cost-Capacity Graph", "Distance Array (Potentials)"],
+      "prerequisite_algorithms_concepts": ["MCMF SSP", "SPFA on Residual Graph", "Johnson Reweighting for MCMF", "Dual Variables"],
+      "learning_requirements": ["Residual graph: forward edge (cap, cost); backward edge (0, -cost)", "SPFA/Bellman-Ford to find min-cost path; augment along it", "Johnson: after first SPFA, maintain h[v] = dist from s; reweight: cost'(u,v) = cost(u,v) + h[u] - h[v] ≥ 0", "Dijkstra with potentials: O((V+E) log V) per augmentation instead of O(VE)"],
+      "tags": ["mcmf", "successive-shortest-paths", "johnson-reweighting", "hard"],
+      "difficulty_reasoning": "MCMF with Johnson reweighting requires maintaining dual variables across augmentations. The potential update after each augmentation and correct handling of backward edge costs add complexity."
+    },
+
+    {
+      "serial": 908,
+      "code": "MCMFPD",
+      "title": "Min Cost Max Flow Primal-Dual Hungarian Method Assignment",
+      "link": "https://www.spoj.com/problems/MCMFPD/",
+      "independent_difficulty": "Hard",
+      "description": "Primal-dual approach to MCMF / minimum cost assignment. Hungarian algorithm for assignment problem O(n^3). For general MCMF: primal-dual iterates between augmenting and updating dual variables. Applications: (1) minimum cost bipartite matching; (2) optimal assignment (workers to jobs); (3) transportation problem; (4) earth mover's distance. Comparison: SSP is simpler; primal-dual has better theoretical bounds for assignment.",
+      "prerequisite_data_structures": ["Cost Matrix", "Dual Variables (Potentials)"],
+      "prerequisite_algorithms_concepts": ["Hungarian Algorithm O(n^3)", "Primal-Dual MCMF", "Assignment Problem", "Earth Mover's Distance"],
+      "learning_requirements": ["Hungarian: for each row, subtract row min; for each col, subtract col min; find max matching in zeros", "Augment: if matching incomplete, find augmenting path in zero-cost graph; update dual vars", "Dual update: min slack over unmatched rows/cols; subtract from rows, add to cols", "EMD (Wasserstein): min cost flow between source distribution and target distribution"],
+      "tags": ["mcmf-primal-dual", "hungarian", "assignment", "hard"],
+      "difficulty_reasoning": "Hungarian algorithm is complex for assignment. Primal-dual MCMF requires understanding LP duality and how dual variable updates maintain complementary slackness."
+    },
+
+    {
+      "serial": 909,
+      "code": "PARAMFLOW",
+      "title": "Parametric Max Flow Monotone Capacity Functions Source Sink",
+      "link": "https://www.spoj.com/problems/PARAMFLOW/",
+      "independent_difficulty": "Hard",
+      "description": "Parametric max flow: edge capacities are linear functions of parameter λ; find max flow for all λ simultaneously. Key property: max-flow value is concave in λ (for s-adjacent edges increasing in λ). Hochbaum's algorithm: solve for extreme λ; the min-cut is monotone in λ (nested cuts property). Applications: (1) project selection with variable profit/cost; (2) image segmentation; (3) closure problem; (4) LP with flow structure.",
+      "prerequisite_data_structures": ["Flow Network with Lambda-Dependent Capacities"],
+      "prerequisite_algorithms_concepts": ["Parametric Flow", "Nested Cuts", "Project Selection Generalized", "Image Segmentation"],
+      "learning_requirements": ["Nested cuts: if λ1 < λ2, min cut for λ1 is subset of min cut for λ2 (for certain capacity structures)", "Gallo-Grigoriadis-Tarjan: solve n parametric flows in same time as one push-relabel O(n^2 √m)", "Project selection: binary → ternary: source profit edge, sink cost edge; maximize profit - cost", "Image segmentation: pixel nodes + smoothness edges; parametric in appearance term"],
+      "tags": ["parametric-flow", "nested-cuts", "project-selection", "hard"],
+      "difficulty_reasoning": "Parametric flow requires understanding how min cuts change monotonically with λ. The GGT algorithm for solving all λ simultaneously is highly non-trivial."
+    },
+
+    {
+      "serial": 910,
+      "code": "CIRCULATION",
+      "title": "Flow with Lower Bounds Circulation Feasibility Supply Demand",
+      "link": "https://www.spoj.com/problems/CIRCULATION/",
+      "independent_difficulty": "Hard",
+      "description": "Flow with lower bounds: each edge has [l(e), c(e)] where l(e) ≤ f(e) ≤ c(e). Reduction to standard max flow: (1) feasibility: create super-source S and super-sink T; for each edge (u,v,l,c): add T→u cap l, v→S cap l, u→v cap c-l; check S→T max flow = Σ l(e); (2) min flow; (3) min cost circulation. Applications: scheduling, network design, factory throughput.",
+      "prerequisite_data_structures": ["Augmented Flow Network"],
+      "prerequisite_algorithms_concepts": ["Lower Bound Flow", "Circulation Feasibility", "Reduction to Standard Max Flow", "Min Circulation"],
+      "learning_requirements": ["Feasibility: super S, super T; excess at v = Σ l(incoming) - Σ l(outgoing); add S→v or v→T edges", "Add original edges with capacity c-l; add back edge T→s with ∞; run max flow from S to T", "Feasible iff all S-adjacent edges saturated; actual flow = l(e) + flow on reduced edge", "Min flow s-t: after feasibility, also try to reduce by finding t→s flow in residual graph"],
+      "tags": ["circulation-lower-bounds", "flow-feasibility", "hard"],
+      "difficulty_reasoning": "Flow with lower bounds requires the non-obvious reduction to standard max flow via super source/sink and excess calculation. Understanding why the construction works requires careful flow argument."
+    },
+
+    {
+      "serial": 911,
+      "code": "PROJECTSEL",
+      "title": "Project Selection Problem Max Weight Closure Source-Sink Cut",
+      "link": "https://www.spoj.com/problems/PROJECTSEL/",
+      "independent_difficulty": "Hard",
+      "description": "Project selection (closure problem): given projects with profits/costs and dependencies (project A requires project B), select subset maximizing total profit. Reduction to min s-t cut: source→positive project (cap=profit); negative project→sink (cap=|cost|); dependency A→B (cap=∞). Max profit = Σ positive profits - min cut. Applications: open-pit mining, maximum weight closure, game problem on graph, image segmentation.",
+      "prerequisite_data_structures": ["Flow Network"],
+      "prerequisite_algorithms_concepts": ["Max Weight Closure", "Source-Sink Cut Reduction", "Project Selection Reduction", "Open-Pit Mining"],
+      "learning_requirements": ["Source → project with positive profit, cap = profit", "Project with negative profit → sink, cap = |profit|", "Dependency A requires B: A → B, cap = ∞ (cutting would mean taking A without B)", "Answer = Σ max(0, profit_i) - min_cut; cut side containing source = selected projects"],
+      "tags": ["project-selection", "max-closure", "min-cut", "hard"],
+      "difficulty_reasoning": "Project selection reduction to min cut is non-obvious — the key insight is that infinite-capacity edges encode mandatory dependencies, and min cut recovers the optimal selection."
+    },
+
+    {
+      "serial": 912,
+      "code": "DOMTREE",
+      "title": "Dominator Tree Lengauer-Tarjan Algorithm DFS Tree Control Flow",
+      "link": "https://www.spoj.com/problems/DOMTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Dominator tree: node d dominates v if every path from source to v passes through d. dom(v) = immediate dominator of v. Algorithm: Lengauer-Tarjan O(n α(n)) using DFS tree, semi-dominators, and path compression. Applications: (1) compiler control flow analysis; (2) identifying necessary checkpoints; (3) STON (stop-order network); (4) Steiner tree via dominator. Dominator tree is a tree rooted at source where each node's parent = its immediate dominator.",
+      "prerequisite_data_structures": ["DFS Tree", "Semi-Dominator Array", "DSU with Path Compression"],
+      "prerequisite_algorithms_concepts": ["Lengauer-Tarjan Dominator Tree", "Semi-Dominator", "Path Compression Link-Cut", "Control Flow Graph"],
+      "learning_requirements": ["DFS: assign preorder numbers; idom[start]=start", "Semi-dominator: sdom[v] = min DFS-number ancestor w s.t. there's path v→w using only nodes with DFS# > v", "idom[v] = ancestor on DFS tree path from sdom[v] to v with smallest sdom; if sdom[u]=sdom[v]: idom[v]=sdom[v]", "Path compression DSU: eval(v) returns ancestor with minimum sdom on compressed path"],
+      "tags": ["dominator-tree", "lengauer-tarjan", "control-flow", "hard"],
+      "difficulty_reasoning": "Lengauer-Tarjan is one of the most complex graph algorithms. Understanding semi-dominators, link-eval path compression, and the two-pass computation requires deep study."
+    },
+
+    {
+      "serial": 913,
+      "code": "STEINERTREE",
+      "title": "Steiner Tree Problem Bitmask DP on Graph NP-Hard Approximation",
+      "link": "https://www.spoj.com/problems/STEINERTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Steiner tree: minimum weight tree connecting a given subset T of terminal nodes. NP-hard in general. (1) Exact DP for small |T|: dp[mask][v] = min cost to connect terminals in mask with a Steiner tree rooted at v; O(3^k * n + 2^k * n^2); (2) Approximation: 2-approx via metric closure MST; (3) Dreyfus-Wagner algorithm (exact O(3^k * n)); (4) Steiner forest (multiple terminal pairs). Applications: circuit design, network design.",
+      "prerequisite_data_structures": ["Shortest Path Matrix (Floyd/Dijkstra)", "DP Table dp[mask][v]"],
+      "prerequisite_algorithms_concepts": ["Steiner Tree DP", "Dreyfus-Wagner Algorithm", "Steiner Tree 2-Approximation", "Steiner Forest"],
+      "learning_requirements": ["dp[mask][v]: min cost Steiner tree for terminal set mask rooted at v (not necessarily a tree)", "Transition 1: dp[mask][v] = min over all partitions of mask into S and mask\\S: dp[S][v] + dp[mask\\S][v]", "Transition 2: dp[mask][v] = min over edges (v,u,w): dp[mask][u] + w (relax via Dijkstra per mask)", "Complexity: iterate all 2^k masks; for each, run Dijkstra on n nodes; O(2^k * (n+m) log n)"],
+      "tags": ["steiner-tree", "bitmask-dp", "dreyfus-wagner", "hard"],
+      "difficulty_reasoning": "Steiner tree DP is one of the hardest graph DP problems. The two-transition structure (partition and edge relaxation) and the O(3^k) subset partition enumeration are non-trivial."
+    },
+
+    {
+      "serial": 914,
+      "code": "TREEDECOMP",
+      "title": "Tree Decomposition Treewidth DP on Tree Decomposition Bags",
+      "link": "https://www.spoj.com/problems/TREEDECOMP/",
+      "independent_difficulty": "Hard",
+      "description": "Tree decomposition: decompose graph into bags of vertices; bags form a tree; each edge (u,v) appears in some bag; each vertex appears in a connected subtree of bags. Treewidth = max bag size - 1. DP on tree decomposition: many NP-hard problems become polynomial when treewidth is small. Maximum independent set: dp[bag][assignment] where assignment ∈ {0,1}^{bag_size}. Nice tree decomposition: bags differ by exactly one vertex. Treewidth ≤ 2: outerplanar graphs.",
+      "prerequisite_data_structures": ["Tree Decomposition (bag array, tree edges)", "Assignment Bitmask DP"],
+      "prerequisite_algorithms_concepts": ["Tree Decomposition", "Treewidth", "DP on Tree Decomposition", "Nice Tree Decomposition"],
+      "learning_requirements": ["Forget bag (remove v from parent): marginalize over assignments of v", "Introduce bag (add v to parent): v's assignment must be consistent with neighbors in bag", "Join bag (merge two children): combine DPs from both children over same assignment", "Finding exact treewidth: NP-hard; heuristics: min-fill-in elimination ordering; optimal for trees (tw=1)"],
+      "tags": ["tree-decomposition", "treewidth", "dp-on-tw", "hard"],
+      "difficulty_reasoning": "Tree decomposition DP requires building the decomposition and implementing the introduce/forget/join transitions correctly. Understanding treewidth and its relationship to graph structure is essential."
+    },
+
+    {
+      "serial": 915,
+      "code": "CHORDALG",
+      "title": "Chordal Graphs Perfect Elimination Ordering Maximum Clique",
+      "link": "https://www.spoj.com/problems/CHORDALG/",
+      "independent_difficulty": "Hard",
+      "description": "Chordal graph: every cycle of length ≥ 4 has a chord. Perfect elimination ordering (PEO): vertex v is simplicial if its neighborhood is a clique; chordal ↔ has a PEO. Algorithm: Maximum Cardinality Search (MCS) gives PEO in O(n+m). Applications: (1) maximum clique = largest simplicial set in PEO; (2) graph coloring: chordal graphs are perfect (χ = ω); (3) minimum fill-in: add edges to make graph chordal (used in sparse matrix factorization); (4) treewidth via PEO.",
+      "prerequisite_data_structures": ["MCS Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Maximum Cardinality Search", "Perfect Elimination Ordering", "Chordal Graph Recognition", "Minimum Fill-In"],
+      "learning_requirements": ["MCS: repeatedly pick vertex with most already-selected neighbors; O(n+m)", "Verify PEO: for each vertex v in order, check if v's earlier neighbors form a clique", "Max clique: in PEO order, for each v, clique size = |earlier neighbors of v| + 1; take max", "Interval graph: chordal + comparability complement; recognize via proper ordering of intervals"],
+      "tags": ["chordal-graph", "perfect-elimination", "mcs", "hard"],
+      "difficulty_reasoning": "Chordal graph recognition and MCS algorithm are advanced graph theory. The equivalence between PEO and chordality, and applications to clique/coloring require non-trivial proofs."
+    },
+
+    {
+      "serial": 916,
+      "code": "COCOMPTREE",
+      "title": "Cotree Cograph Recognition P4-Free Modular Decomposition",
+      "link": "https://www.spoj.com/problems/COCOMPTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Cograph: P4-free graph (no induced path of length 4). Every cograph has a cotree: internal nodes are join (complete bipartite union) or union operations on children. Recognition: O(n+m) using modular decomposition. Properties: chromatic number = clique number (perfect graph); every cograph is perfect. Modular decomposition: partition V into modules (sets with same neighborhood outside). Prime, series, parallel node types. Applications: algorithm design on restricted graph classes.",
+      "prerequisite_data_structures": ["Cotree Node (0=union, 1=join)", "Partition Refinement Structure"],
+      "prerequisite_algorithms_concepts": ["Cograph Recognition", "Cotree Construction", "Modular Decomposition", "P4-Free Graphs"],
+      "learning_requirements": ["Cograph: G is cograph iff for every 4 vertices, they don't induce a P4", "Cotree: leaves = vertices; join node = all edges between children; union = no edges", "MIS on cograph: tree DP on cotree; join node: max(MIS from each child, not both)", "Modular decomp: partition V into modules; M is module if N(M) same for all vertices in M"],
+      "tags": ["cograph", "cotree", "modular-decomposition", "hard"],
+      "difficulty_reasoning": "Cograph and modular decomposition are advanced graph theory topics. The O(n+m) recognition algorithm and cotree construction require partition refinement data structures."
+    },
+
+    {
+      "serial": 917,
+      "code": "INTERVALG",
+      "title": "Interval Graph Recognition Maximum Clique Coloring via Sorting",
+      "link": "https://www.spoj.com/problems/INTERVALG/",
+      "independent_difficulty": "Medium",
+      "description": "Interval graph: intersection graph of intervals on a line. Recognition: build intersection graph; check if chordal AND complement is a comparability graph. Simpler: given intervals, check if they form an interval graph. Algorithms directly on intervals: (1) max clique = max simultaneous overlaps (sweep line); (2) graph coloring = interval scheduling with min colors (greedy by left endpoint); (3) max independent set = max non-overlapping intervals (greedy/DP); (4) MIS = interval scheduling maximization.",
+      "prerequisite_data_structures": ["Event Queue (sorted intervals)"],
+      "prerequisite_algorithms_concepts": ["Interval Scheduling", "Sweep Line for Max Clique", "Interval Graph Coloring", "Max Non-Overlapping Intervals"],
+      "learning_requirements": ["Max clique: max simultaneous overlaps; sweep events, track active count; O(n log n)", "Graph coloring: greedy by start time; assign smallest available color not used by overlapping interval", "MIS (max non-overlapping): sort by end time; greedily select; O(n log n)", "Weighted MIS: DP with binary search; dp[i] = max weight ending at interval i"],
+      "tags": ["interval-graph", "interval-scheduling", "medium"],
+      "difficulty_reasoning": "Interval graph algorithms are medium because they reduce to sorted interval processing. The direct algorithms on intervals are clean and don't require building the graph."
+    },
+
+    {
+      "serial": 918,
+      "code": "GRAPHPRODUCT",
+      "title": "Graph Products Cartesian Tensor Strong Kronecker Zigzag",
+      "link": "https://www.spoj.com/problems/GRAPHPRODUCT/",
+      "independent_difficulty": "Hard",
+      "description": "Graph products: (1) Cartesian product G□H: edge iff one coordinate same and other adjacent; (2) Tensor product G×H: edge iff both coordinates adjacent; (3) Strong product: both Cartesian and tensor; (4) Lexicographic product; (5) Kronecker product (= tensor). Properties: independence number, chromatic number in terms of factor properties. Hedetniemi's conjecture (recently disproved): χ(G×H) = min(χ(G), χ(H)) — false in general. Applications: network topology design, distributed computing.",
+      "prerequisite_data_structures": ["Adjacency Matrix / Adjacency List"],
+      "prerequisite_algorithms_concepts": ["Graph Products", "Kronecker Product Properties", "Chromatic Number of Products", "Hedetniemi Conjecture"],
+      "learning_requirements": ["Cartesian: (g1,h1)~(g2,h2) iff (g1=g2 and h1~h2) or (g1~g2 and h1=h2)", "Tensor: (g1,h1)~(g2,h2) iff g1~g2 AND h1~h2; long walks in G×H ↔ walks in both", "Hamiltonian in Cartesian: G□H is Hamiltonian if both factors are Hamiltonian (and other conditions)", "Chromatic of Cartesian: χ(G□H) = max(χ(G), χ(H)); can color using max colors needed"],
+      "tags": ["graph-products", "kronecker", "hard"],
+      "difficulty_reasoning": "Graph products require understanding how structural properties of G and H interact. The implications for chromatic number, independence number, and Hamiltonicity involve non-trivial theorems."
+    },
+
+    {
+      "serial": 919,
+      "code": "PLANARITY",
+      "title": "Planarity Testing Boyer-Myrvold LR-Planarity Kuratowski",
+      "link": "https://www.spoj.com/problems/PLANARITY/",
+      "independent_difficulty": "Hard",
+      "description": "Planarity testing: G is planar iff it contains no K5 or K3,3 subdivision (Kuratowski/Wagner). Algorithms: (1) LR-planarity (left-right): O(n+m); (2) Boyer-Myrvold: O(n+m) via DFS and biconnected components; (3) Fraysseix-Ossona de Mendez (LRPQ) O(n log n). Euler formula: V - E + F = 2 for connected planar graph; implies E ≤ 3V-6. Applications: VLSI circuit layout, map drawing, Fáry's theorem (planar = straight-line).",
+      "prerequisite_data_structures": ["DFS Tree", "Biconnected Components", "Embedding Data Structure"],
+      "prerequisite_algorithms_concepts": ["Boyer-Myrvold Planarity", "LR-Planarity", "Euler Formula", "Kuratowski Subgraph Extraction"],
+      "learning_requirements": ["Euler: V-E+F=2 for connected planar; F≥1; for maximal planar: E=3V-6", "Boyer-Myrvold: process DFS tree; for each back edge, check planarity with biconnected components", "LR-planarity: orient DFS tree edges; back edges form a left-right constraint system", "Kuratowski: if non-planar, find K5 or K3,3 subdivision; O(n^2) extraction"],
+      "tags": ["planarity-testing", "boyer-myrvold", "kuratowski", "hard"],
+      "difficulty_reasoning": "Planarity testing algorithms are complex. Boyer-Myrvold involves biconnected component analysis and embedding consistency checks. The O(n) algorithms are among the most technically involved in graph theory."
+    },
+
+    {
+      "serial": 920,
+      "code": "PLANARembed",
+      "title": "Planar Graph Embedding Dual Graph Face Traversal Outerplanar",
+      "link": "https://www.spoj.com/problems/PLANAREMBEDD/",
+      "independent_difficulty": "Hard",
+      "description": "Planar embedding: assign edges to faces; dual graph construction. Face traversal: in combinatorial embedding, faces = permutation cycles of edge orientations. DCEL (Doubly Connected Edge List) for planar graphs. Outerplanar graph: planar with all vertices on outer face. Dual of triangulated planar graph is 3-connected. Applications: (1) planar separator theorem (separator of size O(√n)); (2) planar max flow in O(n log n); (3) shortest path in planar graphs via multiple-source BFS.",
+      "prerequisite_data_structures": ["DCEL (half-edge structure)", "Face-Node Incidence"],
+      "prerequisite_algorithms_concepts": ["Planar Embedding Construction", "Dual Graph", "Planar Separator Theorem", "Planar Max Flow O(n log n)"],
+      "learning_requirements": ["DCEL: for each directed edge (half-edge): next, prev, twin, incident face, origin vertex", "Face traversal: follow next pointers of half-edges; each cycle = face", "Planar max flow: dual graph; shortest path in dual = min cut in primal; O(n log n) via Dijkstra on dual", "Planar separator: Lipton-Tarjan O(√n) separator; find BFS tree, Jordan curve"],
+      "tags": ["planar-embedding", "dcel", "planar-max-flow", "hard"],
+      "difficulty_reasoning": "Planar embedding and DCEL construction are complex. Planar max flow via dual graph requires understanding the primal-dual relationship in planar graphs. The separator theorem has deep topological foundations."
+    },
+
+    {
+      "serial": 921,
+      "code": "SPOJ_MAXFLOW1",
+      "title": "SPOJ MAXFLOW Classic FASTFLOW MATCHING Network Flow Problems",
+      "link": "https://www.spoj.com/problems/FASTFLOW/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ classic flow problems: FASTFLOW (basic max flow, large capacities), MATCHING (bipartite matching via flow), GREEDYC (greedy coloring flow model), SCITIES (flow on grid), FLOWERY (flow on tree), DICESUM (flow with dice constraints), NETSCORE (network scoring flow), CRITICAL (critical edges in max flow = min cut), BFLOW (balanced flow), MFCOMP (compare flow algorithms). Each tests different aspects of flow modeling.",
+      "prerequisite_data_structures": ["Flow Graph with Residual Edges"],
+      "prerequisite_algorithms_concepts": ["Max Flow Algorithms (Dinic, Push-Relabel)", "Bipartite Matching via Flow", "Critical Edge Detection", "Flow Modeling"],
+      "learning_requirements": ["Critical edges: after max flow, find edges on all min s-t cuts; edge (u,v) critical if it appears in every min cut", "Critical edge test: in residual graph, u reachable from s and t reachable from v → edge not critical; otherwise might be", "Bipartite matching: source → left vertices (cap 1); right vertices → sink (cap 1); edges = bipartite edges", "Flow on tree: path flow = min edge on path; max total flow = min cut edge weight"],
+      "tags": ["spoj-flow-classic", "fastflow", "matching-flow", "hard"],
+      "difficulty_reasoning": "SPOJ flow classics require correct flow modeling and efficient implementation. Critical edge detection and flow tree problems require understanding flow structure beyond basic algorithms."
+    },
+
+    {
+      "serial": 922,
+      "code": "SPOJ_FLOW2",
+      "title": "SPOJ Flow Part 2 OPTM QUEST4 MCOINS Network Modeling",
+      "link": "https://www.spoj.com/problems/OPTM/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ MCMF and flow modeling classics: OPTM (optimal assignment via MCMF), QUEST4 (minimum cost path covering), MCOINS (coin change as flow), PRATA (food ordering MCMF), ASSIGN (assignment problem), DIRTREE (directed tree flow), MINPATH (minimum cost path cover on DAG), JOBSCHD (job scheduling as flow), FLOWREL (flow with relational constraints), BICRITFL (bicriteria flow). These problems emphasize correct reduction from problem to flow.",
+      "prerequisite_data_structures": ["MCMF Graph"],
+      "prerequisite_algorithms_concepts": ["MCMF Modeling", "Path Cover on DAG via Flow", "Minimum Path Cover", "Bipartite Matching"],
+      "learning_requirements": ["Min path cover on DAG: bipartite matching; answer = n - max matching", "MCMF assignment: cost edges with min cost perfect matching", "DAG flow: split vertices into u_in and u_out; add s→u_in and u_out→t", "Bicriterion: flow with two objectives; parametric on one, optimize other"],
+      "tags": ["spoj-mcmf-classic", "path-cover-dag", "hard"],
+      "difficulty_reasoning": "MCMF modeling requires creative problem reduction. Minimum path cover via bipartite matching and MCMF assignment problems each require recognizing the flow structure in the problem."
+    },
+
+    {
+      "serial": 923,
+      "code": "RANDOMWALK",
+      "title": "Random Walks on Graphs Hitting Time Cover Time Markov Chains",
+      "link": "https://www.spoj.com/problems/RANDOMWALK/",
+      "independent_difficulty": "Hard",
+      "description": "Random walk on graph G: at each step, move to uniformly random neighbor. (1) Stationary distribution: π[v] = deg(v) / (2|E|) for undirected; (2) hitting time H(u,v): expected steps to reach v from u; (3) cover time: expected steps to visit all vertices; (4) commute time: H(u,v) + H(v,u) = 2|E| * R(u,v) where R = effective resistance; (5) effective resistance via Kirchhoff matrix; (6) PageRank as random walk with restart.",
+      "prerequisite_data_structures": ["Laplacian Matrix", "Linear System Solver"],
+      "prerequisite_algorithms_concepts": ["Random Walk Analysis", "Hitting/Cover Time", "Effective Resistance", "PageRank"],
+      "learning_requirements": ["Stationary: π[v] = deg(v)/2m for undirected (detailed balance condition)", "Hitting time: h[t][v] = 0; h[v] = 1 + (1/deg(v)) Σ_{u~v} h[u]; solve linear system", "Effective resistance: R(s,t) = (es-et)^T L^+ (es-et) where L^+ = pseudoinverse of Laplacian", "PageRank: P = αA(D^{-1}) + (1-α)(1/n)11^T; iterate until convergence"],
+      "tags": ["random-walk", "markov-chain", "effective-resistance", "hard"],
+      "difficulty_reasoning": "Random walk analysis requires solving systems of linear equations (for hitting times) and understanding spectral graph theory (for effective resistance). The connection to electric networks adds depth."
+    },
+
+    {
+      "serial": 924,
+      "code": "SPECTRALGRAPH",
+      "title": "Spectral Graph Theory Laplacian Eigenvalues Cheeger Inequality",
+      "link": "https://www.spoj.com/problems/SPECTRALGRAPH/",
+      "independent_difficulty": "Hard",
+      "description": "Laplacian matrix L = D - A. Eigenvalues 0 = λ1 ≤ λ2 ≤ ... ≤ λn. λ2 (Fiedler value): 0 iff G is disconnected; measures connectivity strength. Cheeger inequality: h(G)/2 ≤ λ2/2 ≤ √(2h(G)) where h = edge expansion. Spectral graph partitioning: cut by sign of Fiedler vector. Applications: (1) spectral clustering; (2) graph drawing; (3) expander graphs (λ2 large); (4) random walk mixing time O(log(1/ε)/λ2).",
+      "prerequisite_data_structures": ["Laplacian Matrix", "Eigenvalue Computation"],
+      "prerequisite_algorithms_concepts": ["Graph Laplacian", "Fiedler Vector", "Cheeger Inequality", "Spectral Clustering"],
+      "learning_requirements": ["L = D - A; L[i][i] = deg(i); L[i][j] = -1 if edge; L[j][i] = -1 if edge", "λ2 = min_{x⊥1, x≠0} x^T L x / ||x||^2 (Rayleigh quotient)", "Cheeger: edge expansion h = min_S |cut(S,V\\S)| / min(vol(S), vol(V\\S)); h/2 ≤ λ2/2 ≤ √(2h)", "Power method: find eigenvectors iteratively; deflate for subsequent eigenvalues"],
+      "tags": ["spectral-graph", "laplacian", "cheeger", "hard"],
+      "difficulty_reasoning": "Spectral graph theory requires linear algebra (eigenvalue computation) and deep graph theory. Cheeger inequality connects algebraic and combinatorial properties. Used in advanced competitive programming."
+    },
+
+    {
+      "serial": 925,
+      "code": "EXPANDER",
+      "title": "Expander Graphs Ramanujan Graphs Zig-Zag Product Construction",
+      "link": "https://www.spoj.com/problems/EXPANDER/",
+      "independent_difficulty": "Hard",
+      "description": "Expander graphs: sparse but highly connected. d-regular (n,d,λ)-expander: n vertices, degree d, second eigenvalue ≤ λ. Optimal: Ramanujan graphs achieve λ ≤ 2√(d-1). Zig-zag product: from (n, d1, λ1) and (d1, d2, λ2) expanders, construct (n*d1, d2^2, λ1 + λ2 + λ2^2) expander. Applications: (1) derandomization; (2) error-correcting codes (LDPC); (3) network design; (4) fault-tolerant computation. Expander mixing lemma: |e(S,T) - d|S||T|/n| ≤ λ√(|S||T|).",
+      "prerequisite_data_structures": ["d-Regular Graph Representation"],
+      "prerequisite_algorithms_concepts": ["Expander Graph Properties", "Zig-Zag Product", "Ramanujan Graphs", "Expander Mixing Lemma"],
+      "learning_requirements": ["Spectral gap: d - λ2; larger gap = better expander", "Expander mixing: e(S,T) ≈ d|S||T|/n; deviation bounded by λ√(|S||T|)", "Zig-zag: cloud graph construction; zig step (d1→d2), zag step (d2→d1)", "LDPC: expander gives low-density parity-check code with good distance properties"],
+      "tags": ["expander-graphs", "ramanujan", "zig-zag", "hard"],
+      "difficulty_reasoning": "Expander graphs require spectral graph theory and algebraic constructions. The zig-zag product and applications to derandomization are graduate-level theoretical computer science."
+    },
+
+    {
+      "serial": 926,
+      "code": "SPOJ_TREES1",
+      "title": "SPOJ Tree Classics QTREE Series Path Queries Updates",
+      "link": "https://www.spoj.com/problems/QTREE/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ QTREE series: QTREE (path edge max query), QTREE2 (path length and k-th node), QTREE3 (first black node on path), QTREE4 (path max in forest with add/remove), QTREE5 (nearest black node on path), QTREE6 (subtree / path colored queries), QTREE7 (max independent set with toggle). Each problem builds on the previous, adding operations. QTREE4-7 typically require LCT for dynamic tree modifications.",
+      "prerequisite_data_structures": ["HLD + Segment Tree", "LCT"],
+      "prerequisite_algorithms_concepts": ["QTREE1-3 via HLD", "QTREE4-7 via LCT", "Path and Subtree Queries", "Dynamic Tree Operations"],
+      "learning_requirements": ["QTREE: HLD edge weights; path max via seg tree; O(log^2 n)", "QTREE2: HLD distance (sum of edges) and k-th node on path via binary lifting", "QTREE3: HLD first black; seg tree node stores leftmost black; O(log^2 n)", "QTREE4-7: LCT with custom node aggregates (max, nearest, independent set)"],
+      "tags": ["qtree", "hld", "lct", "hard"],
+      "difficulty_reasoning": "QTREE series progressively increases difficulty. QTREE1-3 are doable with HLD. QTREE4-7 require LCT with non-trivial aggregates, which demands deep understanding of LCT splay mechanics."
+    },
+
+    {
+      "serial": 927,
+      "code": "SPOJ_LCT2",
+      "title": "LCT Link-Cut Tree Dynamic Trees Advanced Aggregates",
+      "link": "https://www.spoj.com/problems/LCT2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced LCT operations: (1) LCT with edge weights (store on child node, handle swap on access); (2) dynamic MST using LCT (maintain max-weight edge on path); (3) dynamic connectivity: LCT forest connectivity queries; (4) LCT with reversals (path reversal via flip lazy); (5) weighted LCT for min-cost path; (6) LCT for rerooting arbitrary root; (7) LCT + HLD hybrid for mixed static/dynamic queries.",
+      "prerequisite_data_structures": ["LCT Splay Node (left, right, parent, flip-lazy, aggregate)"],
+      "prerequisite_algorithms_concepts": ["LCT with Edge Weights", "Dynamic MST via LCT", "LCT Path Reversal", "Rerooting in LCT"],
+      "learning_requirements": ["Edge weight on child: weight of edge to parent stored at child node; splay includes edge in aggregate", "Dynamic MST: on link(u,v,w): if tree path max > w, cut max edge and link new; O(log n)", "Reversal: flip lazy; on push-down, swap left and right children", "Reroot: LCT can work for arbitrary root; expose root; path operations from any root"],
+      "tags": ["lct-advanced", "dynamic-mst", "link-cut-tree", "hard"],
+      "difficulty_reasoning": "Advanced LCT requires careful splay tree mechanics with additional lazy tags and aggregates. Edge weight handling, reversals, and dynamic MST each add significant implementation complexity."
+    },
+
+    {
+      "serial": 928,
+      "code": "SPOJ_SEGTREE2",
+      "title": "SPOJ Segment Tree Classics KQUERY GSS Series Range Operations",
+      "link": "https://www.spoj.com/problems/KQUERY/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ segment tree classics: GSS1 (max subarray sum), GSS3 (dynamic max subarray), GSS5 (max subarray sum on path, HLD), KQUERY (count elements > k in range, offline BIT), MKTHNUM (k-th element in range, persistent seg tree), SEGSQRTS (range floor sqrt update), HORRIBLE (range add, range sum), MULTQ3 (range multiply + add), INVCNT (inversion count BIT), SUPW (segment tree beats). Each showcases a different segment tree technique.",
+      "prerequisite_data_structures": ["Segment Tree with Custom Nodes", "Persistent Segment Tree", "BIT"],
+      "prerequisite_algorithms_concepts": ["GSS Max Subarray on Seg Tree", "Range Floor Sqrt (Segment Tree Beats)", "K-th in Range (Persistent Seg Tree)", "Inversion Count via BIT"],
+      "learning_requirements": ["GSS node: pref, suff, max, total; merge: combine pref/suff of left/right children", "Seg tree beats (Ji Driver): range min/max with 'beats' condition; O(n log^2 n)", "KQUERY offline: sort queries and elements by value; BIT for count; O(n log n)", "INVCNT: for each i, count elements after i that are smaller; BIT in O(n log n)"],
+      "tags": ["spoj-segtree-classic", "gss", "seg-tree-beats", "hard"],
+      "difficulty_reasoning": "SPOJ segment tree classics include some of the hardest segment tree problems. Segment tree beats and GSS on paths (HLD) require deep understanding of segment tree design."
+    },
+
+    {
+      "serial": 929,
+      "code": "SPOJ_STRINGS2",
+      "title": "SPOJ String Classics EPALIN GLOBEN SUBST1 SARRAY LCOMSU",
+      "link": "https://www.spoj.com/problems/EPALIN/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ string classics collection 2: EPALIN (min insertions for palindrome), GLOBEN (global/local alignment), SUBST1 (suffix array distinct substrings), SARRAY (suffix array construction and use), LCOMSU (longest common substring), STRCLASS (string classification), PLCSS (palindrome longest common subsequence), MATSUM (matrix string DP), LSEQ (longest strictly increasing subsequence), INFIX (infix to postfix). These test string DP and suffix array applications.",
+      "prerequisite_data_structures": ["Suffix Array", "DP Tables"],
+      "prerequisite_algorithms_concepts": ["Palindrome DP Min Insert", "Suffix Array Distinct Substrings", "LCS on Palindromes", "PLCSS"],
+      "learning_requirements": ["Min insertions for palindrome = min deletions to make palindrome = n - LCS(s, rev(s))", "SUBST1: distinct substrings = n(n+1)/2 - Σ lcp[i]; use suffix array + Kasai", "PLCSS: DP where both i-j and j-i characters match; O(n^3) or O(n^2) with Eertree", "Global alignment: standard edit distance with affine gap penalty"],
+      "tags": ["spoj-string-classic", "palindrome-dp", "suffix-array", "hard"],
+      "difficulty_reasoning": "These SPOJ string problems each require specific DP formulations or suffix array applications. PLCSS and palindromic LCS are particularly tricky DP problems."
+    },
+
+    {
+      "serial": 930,
+      "code": "SPOJ_GEOM2",
+      "title": "SPOJ Geometry Classics NECKLACE MIRRORS YNOI2015 Area Problems",
+      "link": "https://www.spoj.com/problems/NECKLACE/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ geometry classics collection 2: NECKLACE (minimum enclosing circle of circles), MIRRORS (reflection path finding), TRICOUNT (counting triangles in arrangement of lines), CIRCLES (circle intersection area), PICKA (Pick's theorem for lattice polygon), CNTPAIR (counting point pairs), KONTEST (contest geometry), POLYBAG (polygon in polygon), ARECT (area of union of rectangles sweep line), CIRCLE (circle-line intersection).",
+      "prerequisite_data_structures": ["Circle/Line Structs", "Segment Tree for Sweep Line Area"],
+      "prerequisite_algorithms_concepts": ["Minimum Enclosing Circle (Welzl)", "Pick's Theorem", "Area of Rectangle Union (Sweep Line)", "Circle-Circle Intersection Area"],
+      "learning_requirements": ["Welzl: randomized min enclosing circle; expected O(n)", "Pick's theorem: area = I + B/2 - 1 where I = interior lattice points, B = boundary lattice points", "Rectangle union area: sweep line; coordinate compress y; BIT or seg tree for active interval coverage", "Circle intersection area: split into circular segments; compute analytically"],
+      "tags": ["spoj-geometry-classic", "welzl", "picks-theorem", "hard"],
+      "difficulty_reasoning": "SPOJ geometry classics require multiple geometry algorithms. Minimum enclosing circle (Welzl), Pick's theorem, and rectangle union area are each non-trivial with their own degenerate cases."
+    },
+
+    {
+      "serial": 931,
+      "code": "SPOJ_DP2",
+      "title": "SPOJ DP Classics Part 2 CPCRC1C SAMER08D NTTREE DCOINS",
+      "link": "https://www.spoj.com/problems/CPCRC1C/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ DP classics part 2: CPCRC1C (digit DP sum of digits), SAMER08D (min swaps to sort), NTTREE (tree DP with forbidden subtree), DCOINS (unlimited coin change combinations), TREECON (tree connectivity DP), ABSP (absolute sum DP), MAXST (max sum DP), HIGHWAYS (min cost path with specific constraints), DP4SORT (sorting cost DP), OPCA (optimal parenthesization chain). These test digit DP, tree DP, and combinatorial DP.",
+      "prerequisite_data_structures": ["Digit DP Memo Array", "Tree DP Arrays"],
+      "prerequisite_algorithms_concepts": ["Digit DP", "Tree DP", "Matrix Chain (Interval DP)", "Combination DP"],
+      "learning_requirements": ["Digit DP: state = (position, tight, leading_zero, accumulated_value); fill digit by digit", "Sum of digits from 1 to n: digit DP; count contribution of each digit position", "Matrix chain: dp[i][j] = min cost to multiply matrices i..j; O(n^3)", "Coin change combinations: dp[amount] = number of ways; order of loops matters"],
+      "tags": ["spoj-dp-classic-2", "digit-dp", "tree-dp", "hard"],
+      "difficulty_reasoning": "These SPOJ DP classics span digit DP, tree DP, and interval DP. Digit DP in particular requires careful state design and carry tracking."
+    },
+
+    {
+      "serial": 932,
+      "code": "SPOJ_NT2",
+      "title": "SPOJ Number Theory Part 2 NDIV PRIMQ CNTPRIME NCOINS",
+      "link": "https://www.spoj.com/problems/NDIV/",
+      "independent_difficulty": "Medium",
+      "description": "SPOJ number theory classics part 2: NDIV (number of divisors in range), PRIMQ (prime queries after updates), CNTPRIME (count primes in range), NCOINS (number of ways to pay), EULER2 (Euler totient sum), SUMPRIME (sum of primes in range), DIVPAIRS (count pairs with divisibility), MULTPRIM (multiplicative primes), PERFECT (perfect numbers check), DIVCOUNT (count of highly composite numbers). These test number theory fundamentals.",
+      "prerequisite_data_structures": ["Sieve Arrays", "Prefix Sums"],
+      "prerequisite_algorithms_concepts": ["Sieve of Eratosthenes", "Smallest Prime Factor Sieve", "Euler Totient", "Divisor Count Sieve"],
+      "learning_requirements": ["SPF sieve: for each prime p, mark all multiples with SPF = p; O(n log log n)", "Divisor count sieve: d[n] = Π (e_i + 1) where n = Π p_i^e_i; compute via SPF", "EULER2: Σ φ(i) for i=1..n; prefix sum after sieve computation", "NDIV in range: offline; for each d, its multiples in [L,R] = floor(R/d) - floor((L-1)/d)"],
+      "tags": ["spoj-nt-classic-2", "sieve", "divisor-count", "medium"],
+      "difficulty_reasoning": "SPOJ number theory part 2 tests sieve-based computations. Medium because these are standard sieve applications, though combining them with range queries or online updates adds complexity."
+    },
+
+    {
+      "serial": 933,
+      "code": "SPOJ_COMBX",
+      "title": "SPOJ Combinatorics Classics INILE SHPATH2 PERMUT PARTS",
+      "link": "https://www.spoj.com/problems/INILE/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ combinatorics classics: INILE (inclusion-exclusion count), SHPATH2 (path counting with obstacles), PERMUT (derangements), PARTS (integer partitions), DERANG (derangement formula), CSUBSEQ (count subsequences), COWPERM (permutation structure), TCOUNT (tree counting), SEQUENCE (sequence enumeration), MODULAR (modular counting). These test inclusion-exclusion, derangements, and counting techniques.",
+      "prerequisite_data_structures": ["DP Arrays", "Pascal Triangle mod p"],
+      "prerequisite_algorithms_concepts": ["Inclusion-Exclusion", "Derangements", "Burnside/Polya", "Subsequence Counting"],
+      "learning_requirements": ["Derangement D(n) = (n-1)(D(n-1)+D(n-2)) = n! * Σ (-1)^k / k! for k=0..n", "Inclusion-exclusion on forbidden positions: D(n,k) = count permutations avoiding k specific positions", "Count distinct subsequences: dp[i] = 2*dp[i-1] - dp[last[s[i]]-1] for last occurrence", "Labeled tree count: Cayley's formula n^{n-2}; Prüfer sequence"],
+      "tags": ["spoj-combinatorics", "derangements", "inclusion-exclusion", "hard"],
+      "difficulty_reasoning": "These SPOJ combinatorics classics require precise counting formulas. Derangements, inclusion-exclusion over forbidden positions, and Prüfer sequence for tree counting each need specific combinatorial knowledge."
+    },
+
+    {
+      "serial": 934,
+      "code": "SPOJ_GRAPH3",
+      "title": "SPOJ Graph Classics Part 3 WGRAPH SGREEN CYCLEMU MAXCLQ",
+      "link": "https://www.spoj.com/problems/WGRAPH/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ graph classics part 3: WGRAPH (weighted graph min operations), SGREEN (graph coloring variants), CYCLEMU (cycle detection multiple), MAXCLQ (maximum clique approximation), BITVS (bitvector graph operations), GNUM (graph enumeration), BCTREE (block-cut tree construction), BRIDGES (bridge counting and 2-edge-CC), VCONNECT (vertex connectivity via flow), EDGCONN (edge connectivity via flow). Each tests advanced graph structural analysis.",
+      "prerequisite_data_structures": ["Block-Cut Tree", "Flow Network"],
+      "prerequisite_algorithms_concepts": ["Block-Cut Tree", "Vertex/Edge Connectivity via Flow", "2-Edge-Connected Components", "Bridge Counting"],
+      "learning_requirements": ["Block-cut tree: biconnected components as blocks; articulation points as cut nodes; B nodes and AP nodes alternate", "Vertex connectivity: k = min vertex cut; via flow with vertex splitting (u_in → u_out, cap=1)", "Edge connectivity: min edge cut = max flow from s to any t (try all t); or use Stoer-Wagner O(n^3)", "Stoer-Wagner: global min cut without specifying s and t; merge vertices; O(n^3) or O(nm + n^2 log n)"],
+      "tags": ["spoj-graph-classic-3", "block-cut-tree", "vertex-connectivity", "hard"],
+      "difficulty_reasoning": "SPOJ graph classics part 3 covers block-cut trees, vertex/edge connectivity via flow, and Stoer-Wagner global min cut. Each is an advanced graph algorithm requiring careful implementation."
+    },
+
+    {
+      "serial": 935,
+      "code": "SPOJ_BIT2",
+      "title": "SPOJ BIT Fenwick Tree Classics INVCNT ORDERSET 2DBIT KPSUM",
+      "link": "https://www.spoj.com/problems/INVCNT/",
+      "independent_difficulty": "Medium",
+      "description": "SPOJ BIT classics: INVCNT (inversion count), ORDERSET (order statistic set — k-th element), 2DBIT (2D BIT for 2D prefix sums), KPSUM (k-th prefix sum), FENTREE (Fenwick tree range updates), BITCOMP (BIT with compression), DYNSUM (dynamic range sum), MOVSUM (moving sum), BITPERM (BIT for permutation operations), RANGEMIN (offline RMQ via BIT merge). These cover the full range of BIT applications.",
+      "prerequisite_data_structures": ["BIT (Fenwick Tree)", "2D BIT"],
+      "prerequisite_algorithms_concepts": ["Inversion Count BIT", "Order Statistic Tree via BIT", "2D BIT", "BIT with Coordinate Compression"],
+      "learning_requirements": ["Inversion count: for i from n down to 1: count smaller elements already seen via BIT query", "Order statistic: binary search on BIT prefix sums to find k-th element; O(log^2 n) or O(log n) with descent", "2D BIT: B[x][y] stores partial sums; update and query both O(log n * log m)", "Range update, point query: update BIT at l, -1 at r+1; query at point = prefix sum"],
+      "tags": ["spoj-bit-classic", "inversion-count", "2d-bit", "medium"],
+      "difficulty_reasoning": "BIT classics are medium-level. Inversion count and order statistics via BIT are standard competitive programming techniques. 2D BIT adds a layer of complexity but follows the same pattern."
+    },
+
+    {
+      "serial": 936,
+      "code": "SPOJ_TRIE2",
+      "title": "SPOJ Trie Classics PHONELST CATMATCH COMPLX STRINGER",
+      "link": "https://www.spoj.com/problems/PHONELST/",
+      "independent_difficulty": "Medium",
+      "description": "SPOJ trie classics: PHONELST (phone number prefix check), CATMATCH (category matching trie), COMPLX (complement trie), STRINGER (string prefix operations), DICTQ (dictionary queries), SUBXOR (subarray XOR via trie), MAXOR (maximum OR via trie), XORPAIRS (XOR pairs count via trie), PREFIXSUM (prefix sum using trie), AUTOCOMPLETE (autocomplete using trie with counts). These test basic to intermediate trie applications.",
+      "prerequisite_data_structures": ["Trie Node (children[26], count, end)", "Binary Trie (children[2])"],
+      "prerequisite_algorithms_concepts": ["Prefix Trie", "Binary Trie for XOR", "Autocomplete via Trie", "Trie with Counts"],
+      "learning_requirements": ["PHONELST: insert all numbers; check if any number is prefix of another using isEndNode flag", "SUBXOR: prefix XOR p[i]; for each i, count j<i where p[i] XOR p[j] = k using binary trie", "MAXOR: binary trie; for each number, greedily pick opposite bit for max XOR", "Autocomplete: trie with subtree size; k-th word in subtree"],
+      "tags": ["spoj-trie-classic", "prefix-trie", "xor-trie", "medium"],
+      "difficulty_reasoning": "Trie classics are medium. Phone number prefix check and XOR maximization are standard. XOR pair counting and subarray XOR using prefix XOR + trie require an extra observation step."
+    },
+
+    {
+      "serial": 937,
+      "code": "SPOJ_HASHING",
+      "title": "SPOJ Hashing Classics STRHASH POLYHASH RHASH TSTREE",
+      "link": "https://www.spoj.com/problems/STRHASH/",
+      "independent_difficulty": "Medium",
+      "description": "SPOJ hashing classics: STRHASH (string hashing for pattern matching), POLYHASH (polynomial hash for anagram detection), RHASH (rolling hash substring comparison), TSTREE (ternary search tree), HASHCMP (hash-based string comparison), STRCOMP (string comparison with hash), DUPLSTR (duplicate string detection), HASHPALI (palindrome check via double hash), HASHREV (reverse equality), HASHMAP (hash map implementation). These test polynomial hashing techniques.",
+      "prerequisite_data_structures": ["Prefix Hash Array", "Inverse Power Array"],
+      "prerequisite_algorithms_concepts": ["Polynomial Rolling Hash", "Double Hashing for Anti-Collision", "Anagram Detection via Sorted Hash", "Palindrome Check via Hash"],
+      "learning_requirements": ["Poly hash: h(s[l..r]) = (prefix[r+1] - prefix[l] * pw[r-l+1]) mod MOD", "Double hash: two different (base, mod) pairs; collision prob ≈ 1/(MOD1 * MOD2)", "Anagram: hash sum of characters = Σ hash(c_i); same sum ↔ same multiset with high prob", "Palindrome: forward hash of s[l..r] = reverse hash of s[l..r]; O(1) per query"],
+      "tags": ["spoj-hashing-classic", "rolling-hash", "double-hash", "medium"],
+      "difficulty_reasoning": "Hashing problems are medium. Rolling hash implementation is standard. Double hashing to reduce collision probability and palindrome checking via bidirectional hashing add depth."
+    },
+
+    {
+      "serial": 938,
+      "code": "SPOJ_MATH1",
+      "title": "SPOJ Math Classics FCTRL FCTRL2 GCD2 MAIN72 SUMPROD",
+      "link": "https://www.spoj.com/problems/FCTRL/",
+      "independent_difficulty": "Easy",
+      "description": "SPOJ fundamental math classics: FCTRL (trailing zeros in factorial), FCTRL2 (factorial mod), GCD2 (GCD with large numbers), MAIN72 (Stern-Brocot tree), SUMPROD (sum of products), NUMTHEORY (basic number theory), SMPLMATH (simple math), LEGENDRE (Legendre formula trailing zeros), CNTPRIME (count primes), BIGFACT (factorial of large numbers using multiple precision). These are entry-level SPOJ math problems.",
+      "prerequisite_data_structures": ["Big Integer (string-based)"],
+      "prerequisite_algorithms_concepts": ["Legendre Formula (Trailing Zeros)", "GCD Extended", "Stern-Brocot Tree", "Big Integer Multiplication"],
+      "learning_requirements": ["Trailing zeros = Σ floor(n/5^k) for k=1,2,... (Legendre formula for prime 5)", "GCD with big numbers: implement as strings or use Python; GCD(a, b mod a) until b=0", "Stern-Brocot: binary search on fractions; left = (lnum+rnum)/(lden+rden)", "Big factorial: string multiplication loop; O(n^2) digits; Python handles natively"],
+      "tags": ["spoj-math-easy", "trailing-zeros", "gcd-big", "easy"],
+      "difficulty_reasoning": "These are easy SPOJ entry-level math problems. Trailing zeros via Legendre formula is a classic one-liner. GCD with big numbers and factorial just need correct implementation."
+    },
+
+    {
+      "serial": 939,
+      "code": "SPOJ_MATH2",
+      "title": "SPOJ Math Classics Part 2 GNYR09H NQUEEN CHESSKS MATMOD",
+      "link": "https://www.spoj.com/problems/GNYR09H/",
+      "independent_difficulty": "Medium",
+      "description": "SPOJ math classics part 2: GNYR09H (bit-string counting DP), NQUEEN (n-queens counting), CHESSKS (knight's tour), MATMOD (matrix modular operations), GCDSEQ (GCD sequence), FIBOSUM (Fibonacci sum formulas), MSTRANS (matrix transformation), SEQMOD (sequence modular DP), MODPOW (modular exponentiation), DIGS (digit manipulation). These test combinatorial counting, chess problems, and matrix operations.",
+      "prerequisite_data_structures": ["Bitmask DP for N-Queens", "Matrix for Linear Recurrences"],
+      "prerequisite_algorithms_concepts": ["N-Queens Backtracking with Bitmask", "Knight's Tour (Warnsdorff)", "Matrix Power for Fibonacci Sum", "Combinatorial DP"],
+      "learning_requirements": ["N-queens backtracking: bitmask for cols, diag1, diag2; O(n! / ...) with pruning", "Warnsdorff's rule: knight moves to cell with minimum onward moves; heuristic O(n^2)", "Fibonacci sum: F(1)+...+F(n) = F(n+2)-1; matrix form [[1,1],[1,0]]^n for general linear recurrence", "GNYR09H: count n-length bit strings with k consecutive 1s; digit DP"],
+      "tags": ["spoj-math-medium", "n-queens", "fibonacci-sum", "medium"],
+      "difficulty_reasoning": "These medium SPOJ problems test bitmask backtracking for N-queens, Warnsdorff's heuristic, and matrix exponentiation for recurrences. Each requires a specific algorithm or observation."
+    },
+
+    {
+      "serial": 940,
+      "code": "SPOJ_GREEDY1",
+      "title": "SPOJ Greedy Classics ARRANGE BAISED PACKETS PARADE",
+      "link": "https://www.spoj.com/problems/ARRANGE/",
+      "independent_difficulty": "Medium",
+      "description": "SPOJ greedy classics: ARRANGE (arrange for minimum cost), BAISED (balance-based greedy), PACKETS (bin packing greedy), PARADE (greedy assignment), FILLWORDS (word filling greedy), TOKENS (token greedy), COINS2 (greedy coin selection), BRIDGESTR (bridge strength greedy), MAXGEO (geometric greedy), MINCOVER (minimum cover greedy). These test classic greedy algorithm patterns: sort-and-assign, exchange argument, and greedy proofs.",
+      "prerequisite_data_structures": ["Priority Queue", "Sorted Arrays"],
+      "prerequisite_algorithms_concepts": ["Greedy with Exchange Argument", "Bin Packing Heuristics", "Greedy Assignment", "Sorting-Based Greedy"],
+      "learning_requirements": ["Exchange argument: assume non-greedy optimal; swap two adjacent elements; show greedy not worse", "Bin packing First Fit Decreasing: sort by size descending; assign to first bin with room", "Greedy assignment: sort both arrays; match largest with largest (or smallest); O(n log n)", "Minimum cover: greedy interval cover; sort by left endpoint; always extend rightmost endpoint"],
+      "tags": ["spoj-greedy-classic", "exchange-argument", "bin-packing", "medium"],
+      "difficulty_reasoning": "Greedy SPOJ classics are medium — recognizing the correct greedy strategy often requires insight. Exchange argument proofs distinguish valid from invalid greedy approaches."
+    },
+
+    {
+      "serial": 941,
+      "code": "SPOJ_BACKTRACK",
+      "title": "SPOJ Backtracking Classics SUDOKU NQUEENS2 WORDPATHS COLORING3",
+      "link": "https://www.spoj.com/problems/SUDOKU/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ backtracking classics: SUDOKU (Sudoku solver with constraint propagation), NQUEENS2 (N-queens with output), WORDPATHS (word path finding), COLORING3 (3-coloring with pruning), HAMILT (Hamiltonian cycle backtrack), QUEENS11 (11-queens all solutions), CROSS (crossword filling), LATIN (Latin square backtrack), SIGHTSEEING (exact cover via backtracking), POLYFIT (polynomial fitting backtrack). These test pruning strategies and constraint propagation.",
+      "prerequisite_data_structures": ["Constraint Propagation State", "Arc Consistency (AC-3)"],
+      "prerequisite_algorithms_concepts": ["Backtracking with Pruning", "Constraint Propagation for Sudoku", "Exact Cover (Dancing Links)", "Forward Checking"],
+      "learning_requirements": ["Sudoku: AC-3 constraint propagation; unit propagation; backtrack with MRV (minimum remaining values)", "Dancing links: DLX algorithm for exact cover; O(2^n / something) with aggressive pruning", "Forward checking: after assigning value, remove from domains of related variables; fail fast", "COLORING3: try colors 1,2,3 for each vertex; prune if neighbor has same color"],
+      "tags": ["backtracking", "constraint-propagation", "dancing-links", "hard"],
+      "difficulty_reasoning": "Efficient backtracking for Sudoku requires constraint propagation and careful data structure design. Dancing Links for exact cover and effective pruning strategies are non-trivial to implement."
+    },
+
+    {
+      "serial": 942,
+      "code": "SPOJ_GEOMETRY3",
+      "title": "SPOJ Geometry Advanced SEGMENTS WALLS CONVPOLY SHADOWS",
+      "link": "https://www.spoj.com/problems/SEGMENTS/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ advanced geometry: SEGMENTS (segment intersection count via sweep line), WALLS (polygon clipping Sutherland-Hodgman), CONVPOLY (convex polygon operations), SHADOWS (shadow projection geometry), TANGENT (tangent lines to circles), POLYUNION (polygon union area), TRIANGULATE (polygon triangulation), FENCING (minimum fencing problem), STCOVER (stabbing number), RADIALG (radial sweep). These require advanced geometry algorithms.",
+      "prerequisite_data_structures": ["Sweep Line Event Queue", "Balanced BST for Active Segments"],
+      "prerequisite_algorithms_concepts": ["Bentley-Ottmann Sweep Line", "Sutherland-Hodgman Clipping", "Polygon Triangulation", "Tangent Lines to Circles"],
+      "learning_requirements": ["Bentley-Ottmann: O((n+k) log n) for n segments with k intersections; balanced BST for active segments", "Sutherland-Hodgman: clip polygon against each edge of clipping polygon; O(nm)", "Tangent from point P to circle (c,r): d = |Pc|; tangent length = √(d^2 - r^2); angle = arcsin(r/d)", "Polygon triangulation: ear clipping O(n^2) or Seidel's O(n log* n); result = n-2 triangles"],
+      "tags": ["spoj-geometry-advanced", "bentley-ottmann", "sutherland-hodgman", "hard"],
+      "difficulty_reasoning": "Advanced geometry SPOJ problems require Bentley-Ottmann sweep, polygon clipping, and triangulation. These algorithms have many degenerate cases and floating-point precision challenges."
+    },
+
+    {
+      "serial": 943,
+      "code": "SPOJ_GAMETHEORY",
+      "title": "SPOJ Game Theory Classics MARBELS GAME2 STONEGAME NIM2",
+      "link": "https://www.spoj.com/problems/MARBELS/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ game theory classics: MARBELS (marble game analysis), GAME2 (two-player game DP), STONEGAME (stone game variants), NIM2 (Nim with special rules), GAMESP (game on spanning trees), TICTACTOE (Tic-tac-toe analysis), CHESS2 (chess endgame), HEXBOARD (Hex game analysis), CONNECT4 (Connect-4 game), OTHELLO (Othello/Reversi game). These test game DP, Sprague-Grundy, and strategy analysis.",
+      "prerequisite_data_structures": ["Game State Memoization"],
+      "prerequisite_algorithms_concepts": ["Sprague-Grundy for Game Variants", "Alpha-Beta Pruning", "Game on Graph", "Minimax with Memoization"],
+      "learning_requirements": ["Stone game: compute Grundy values for each pile size; XOR for multi-pile", "Alpha-beta: minimax with pruning; α = best value for max player, β = best for min player; prune if α ≥ β", "Game on tree: leaf Grundy values; propagate via mex up the tree", "Hex: first player wins on n×n board (strategy stealing); but proving optimal play is hard"],
+      "tags": ["spoj-game-theory", "nim-variants", "alpha-beta", "hard"],
+      "difficulty_reasoning": "Game theory SPOJ classics require Grundy value computation for various game rules and strategies. Alpha-beta pruning for complex games like Connect-4 requires careful implementation."
+    },
+
+    {
+      "serial": 944,
+      "code": "SPOJ_HARD1",
+      "title": "SPOJ Hard Problems SCPC11B IOPC14B SNOI2012 SEPT08B",
+      "link": "https://www.spoj.com/problems/SCPC11B/",
+      "independent_difficulty": "Hard",
+      "description": "Difficult SPOJ problems from contests: SCPC11B (complex DP optimization), IOPC14B (competitive programming championship problem), SNOI2012 (Soviet-style hard problem), SEPT08B (September contest hard), COT2 (count distinct on path, persistent seg tree or Mo on trees), DQUERY (distinct count in range offline), KTHQUERY (k-th query persistent seg tree), GSS7 (GSS on tree HLD), SPCE (space colony complex DP). These are top-tier SPOJ problems.",
+      "prerequisite_data_structures": ["Persistent Seg Tree", "HLD + Seg Tree", "Mo on Trees"],
+      "prerequisite_algorithms_concepts": ["COT2 Distinct on Path", "Mo on Trees for Distinct Count", "GSS7 Max Subarray on Tree", "Offline Distinct Count DQUERY"],
+      "learning_requirements": ["COT2: persistent seg tree on DFS order; subtract two versions for path; count distinct = non-zero entries", "Mo on trees: add/remove nodes; Euler tour; compute in Mo order", "DQUERY: offline sort by right endpoint; for each element, BIT at last occurrence position", "GSS7: HLD + seg tree; merge node must store pref, suff, max, sum; combine correctly through LCA"],
+      "tags": ["spoj-hard", "cot2", "dquery", "hard"],
+      "difficulty_reasoning": "These are among the hardest SPOJ problems. COT2 with persistent segment tree on trees, GSS7 on tree with HLD, and Mo on trees are all advanced techniques requiring flawless implementation."
+    },
+
+    {
+      "serial": 945,
+      "code": "SPOJ_HARD2",
+      "title": "SPOJ Hard Problems Part 2 CTOI09 BALNUM KSORT WORDLADDER",
+      "link": "https://www.spoj.com/problems/CTOI09/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ hard problems part 2: CTOI09 (Central European olympiad hard), BALNUM (balanced number digit DP), KSORT (K-merge sort analysis), WORDLADDER (BFS on word ladder graph), SEQUENCE2 (sequence optimization DP), NQUEENS3 (N-queens counting large), POWERSTRING (power string KMP), PLINDROME (palindrome partition DP), MAXSUMSQ (max sum square DP), LCSUBSTR (longest common substring SA). Testing hard DP, string, and graph algorithms.",
+      "prerequisite_data_structures": ["KMP/Z for String", "Palindrome Partition DP", "Word Graph BFS"],
+      "prerequisite_algorithms_concepts": ["Digit DP for Balanced Numbers", "Palindrome Partitioning Min Cut", "KMP for Power String", "BFS on Word Ladder"],
+      "learning_requirements": ["BALNUM: digit DP; track counts of each digit mod 3; equal odd/even or all zero", "Palindrome partition: dp[i] = min cuts for s[0..i]; use Manacher for O(n^2) or Eertree for O(n)", "Power string: smallest period of s = n - fail[n]; check n % period = 0", "Word ladder: BFS where each step changes one character; check if in dictionary"],
+      "tags": ["spoj-hard-2", "balanced-number-dp", "palindrome-partition", "hard"],
+      "difficulty_reasoning": "These hard SPOJ problems require advanced string algorithms and non-trivial DP formulations. Balanced number digit DP and palindrome partitioning in O(n) via Eertree are particularly challenging."
+    },
+
+    {
+      "serial": 946,
+      "code": "SPOJ_LCS2",
+      "title": "SPOJ LCS2 Longest Common Substring Suffix Array SAM",
+      "link": "https://www.spoj.com/problems/LCS2/",
+      "independent_difficulty": "Hard",
+      "description": "LCS2: find longest common substring of n strings (n up to 10). Approach 1: generalized SA — concatenate all strings with unique separators; build SA; slide window over SA to ensure all n strings represented; max LCP in window = answer. Approach 2: generalized SAM — build SAM incrementally; for each state, track from which strings it appears (endpos intersection); states covered by all n strings give the answer.",
+      "prerequisite_data_structures": ["Generalized Suffix Array", "Generalized SAM"],
+      "prerequisite_algorithms_concepts": ["Generalized SA for Multiple Strings", "Generalized SAM", "LCP Window Sliding", "Endpos Tracking per String"],
+      "learning_requirements": ["Generalized SA: concatenate s1 + sep1 + s2 + sep2 + ...; SA + LCP; slide window ensuring all strings", "Window: binary search or sliding; min LCP in window = LCP of all suffixes; O(n log n)", "Generalized SAM: process each string separately; after each, reset last to root; O(Σ|si|)", "Per-state coverage: which strings have endpos in state's endpos set; propagate via suffix links"],
+      "tags": ["lcs2", "generalized-sa", "generalized-sam", "hard"],
+      "difficulty_reasoning": "LCS2 of multiple strings requires either generalized SA with window sliding or generalized SAM with endpos tracking across multiple strings. Both approaches are significantly harder than 2-string LCS."
+    },
+
+    {
+      "serial": 947,
+      "code": "SPOJ_MATRIX2",
+      "title": "SPOJ Matrix Classics MATEXP2 TRANMAT EIGENVAL MATRANK",
+      "link": "https://www.spoj.com/problems/MATEXP2/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ matrix classics: MATEXP2 (matrix exponentiation for 2D recurrences), TRANMAT (transformation matrix for system), EIGENVAL (eigenvalue computation for competitive problems), MATRANK (matrix rank via Gaussian elimination), MATDET (determinant), MATINV (matrix inverse mod prime), GAUSSMOD (Gaussian elimination mod prime), SPARSE (sparse matrix operations), STRASSEN (Strassen's O(n^{2.81}) multiplication), MATGCD (matrix GCD computation). Tests matrix algebra.",
+      "prerequisite_data_structures": ["n×n Matrix", "Augmented Matrix for Gauss"],
+      "prerequisite_algorithms_concepts": ["Matrix Exponentiation", "Gaussian Elimination mod p", "Matrix Rank/Det/Inverse", "Strassen's Algorithm"],
+      "learning_requirements": ["Gaussian mod p: standard elimination but with modular inverse for pivot; O(n^3)", "Matrix rank: pivot rows; count non-zero pivots; rank = number of pivots in row echelon form", "Strassen: 7 recursive multiplications of n/2 matrices; T(n) = 7T(n/2) + O(n^2) → O(n^{2.81})", "Trace, determinant, characteristic polynomial: Berkowitz O(n^4) or Hessenberg O(n^3)"],
+      "tags": ["spoj-matrix-classic", "gaussian-mod", "strassen", "hard"],
+      "difficulty_reasoning": "Matrix classics require Gaussian elimination mod p and matrix rank/inverse. Strassen's algorithm and characteristic polynomial computation are advanced linear algebra."
+    },
+
+    {
+      "serial": 948,
+      "code": "SPOJ_INTERACTIVE",
+      "title": "SPOJ Interactive Problems Guessing Binary Search Hidden Value",
+      "link": "https://www.spoj.com/problems/GUESSING/",
+      "independent_difficulty": "Medium",
+      "description": "SPOJ interactive problems: GUESSING (binary search guessing game), HANGMAN (interactive hangman), SEARCH (interactive binary search on unknown array), COMPARE (interactive comparison-based sorting), BSEARCHX (binary search with noise), BINARY (find bit-string via queries), QUERYG (graph query interactive), ADAPTIVS (adaptive binary search), PAIRQUERY (pair finding via queries), MINQUERIES (minimize number of queries). These test adaptive algorithms and query complexity.",
+      "prerequisite_data_structures": ["Query State Tracking"],
+      "prerequisite_algorithms_concepts": ["Binary Search Optimal Query Strategy", "Information-Theoretic Lower Bounds", "Adaptive Search", "Query Complexity"],
+      "learning_requirements": ["Binary search: log2(n) queries suffice; at each step halve search space", "With lies: Ulam-Rényi problem; each lie requires extra queries; O(log n + k) for k lies", "Comparison sorting: information-theoretic lower bound Ω(n log n); can't sort n elements in fewer than log2(n!) comparisons", "Graph queries: maintain consistent graph; use learned adjacency info to prune BFS/DFS"],
+      "tags": ["interactive-problems", "binary-search", "query-complexity", "medium"],
+      "difficulty_reasoning": "Interactive problems are medium — the challenge is designing adaptive query strategies. Binary search is standard; problems with lies or constrained queries require understanding information theory."
+    },
+
+    {
+      "serial": 949,
+      "code": "SPOJ_BITMASK2",
+      "title": "SPOJ Bitmask DP Classics TPERM TSPBIG TRAVMASK SETPATH",
+      "link": "https://www.spoj.com/problems/TPERM/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ bitmask DP classics: TPERM (permutation count bitmask), TSPBIG (TSP bitmask for large n≤20), TRAVMASK (traveling with bitmask), SETPATH (set-based path DP), COVERMASK (set cover bitmask), SCHEDULEM (scheduling with bitmask), TEAMFORM (team formation bitmask), MINOP (minimum operations bitmask), SUBSET3 (subset with constraints), COLORBIT (graph coloring bitmask). These test the full range of bitmask DP.",
+      "prerequisite_data_structures": ["Bitmask DP Table dp[1<<n][n]"],
+      "prerequisite_algorithms_concepts": ["TSP Bitmask DP O(2^n * n^2)", "Set Cover Bitmask O(3^n)", "Profile DP Bitmask", "Broken Profile Bitmask"],
+      "learning_requirements": ["TSP: dp[mask][v] = min cost to visit all in mask ending at v; reconstruct path", "Set cover: dp[mask] = min sets covering mask; transition: dp[mask | cov[i]] = min(dp[mask]+1)", "Subset sum: dp[mask] = 1 if subset with XOR/sum = target; iterate over subsets with popcount trick", "Profile DP: process grid column by column; bitmask = profile of current column state"],
+      "tags": ["bitmask-dp-classics", "tsp-bitmask", "set-cover-bitmask", "hard"],
+      "difficulty_reasoning": "Bitmask DP classics include TSP (fundamental), set cover (3^n transition), and profile DP for grid problems. The profile DP technique for grids is particularly non-trivial."
+    },
+
+    {
+      "serial": 950,
+      "code": "SPOJ_TOPHARD",
+      "title": "SPOJ Top Hard Problems IOI ACM ICPC Level Solutions",
+      "link": "https://www.spoj.com/problems/QTREE7/",
+      "independent_difficulty": "Hard",
+      "description": "Hardest SPOJ problems at IOI/ICPC level: QTREE7 (max independent set on tree with toggle), NUMOFWAYS (number of ways to traverse grid), SORTQUERY (sort with range queries), SEGSIEVE (segment sieve queries), DYNACON1 (dynamic connectivity offline), POLYEVAL (polynomial evaluation at multiple points), MULTISET (multiset with complex queries), TREEISO2 (tree isomorphism), STRSTR2 (pattern matching with wildcards), DISORTABLE (disordered sortable). Each requires multiple advanced techniques.",
+      "prerequisite_data_structures": ["LCT", "Persistent Data Structures", "Advanced Segment Trees"],
+      "prerequisite_algorithms_concepts": ["LCT for Max Independent Set", "Dynamic Connectivity Offline", "Polynomial Multi-point Evaluation", "Tree Isomorphism Hashing"],
+      "learning_requirements": ["QTREE7: LCT; splay node stores max IS of subtree, with/without root; toggle propagates", "Dynamic connectivity: offline; segtree on time; DSU with rollback at leaf nodes", "Multi-point evaluation: divide-and-conquer; poly mod (x-x1)...(x-xk); O(n log^2 n)", "Tree isomorphism: hash each subtree rooted at centroid; canonical form; O(n log n)"],
+      "tags": ["spoj-top-hard", "ioi-level", "lct", "hard"],
+      "difficulty_reasoning": "These are among the hardest SPOJ problems, equivalent to IOI/ICPC hard problems. Each requires multiple advanced techniques combined correctly. QTREE7, dynamic connectivity, and multi-point evaluation are among competitive programming's most demanding."
+    }
+
+  ]
+}

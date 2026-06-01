@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPOJ Question Detail</title>
+  <meta name="description" content="Question detail page for a normalized SPOJ DSA dataset entry.">
+  <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="hero detail-hero">
+      <div class="hero-top">
+        <div class="brand">
+          <span class="brand-mark"><img src="./assets/images/logo.svg" alt="SPOJ DSA dashboard logo"></span>
+          <div>
+            <div class="eyebrow">Question detail</div>
+            <h1 id="detailTitle" class="detail-title">Loading question...</h1>
+          </div>
+        </div>
+        <div class="button-row">
+          <a class="button-ghost button-link" data-back-home href="./index.html">Back to dashboard</a>
+          <button type="button" class="button-secondary" data-theme-toggle>Switch to dark</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <article class="detail-panel">
+          <div class="field-label">Problem code</div>
+          <div id="detailCode" class="detail-code">-</div>
+        </article>
+        <article class="detail-panel">
+          <div class="field-label">Difficulty</div>
+          <div id="detailDifficulty" class="difficulty-badge medium">-</div>
+        </article>
+        <article class="detail-panel">
+          <div class="field-label">Topic</div>
+          <div id="detailTopic">-</div>
+        </article>
+        <article class="detail-panel">
+          <div class="field-label">Subtopic</div>
+          <div id="detailSubtopic">-</div>
+        </article>
+        <article class="detail-panel">
+          <div class="field-label">Popularity score</div>
+          <div id="detailPopularity">-</div>
+        </article>
+        <article class="detail-panel">
+          <div class="field-label">Chosen source file</div>
+          <div id="detailSourceFile">-</div>
+        </article>
+      </div>
+    </header>
+
+    <main class="stack">
+      <section class="detail-panel">
+        <div class="headline-row">
+          <div>
+            <div class="eyebrow">Description</div>
+            <h2>Problem summary</h2>
+          </div>
+          <a id="statementLink" class="button-primary button-link" href="#" target="_blank" rel="noreferrer">Open official SPOJ statement</a>
+        </div>
+        <p id="detailDescription" class="detail-copy">-</p>
+      </section>
+
+      <section class="detail-meta">
+        <article class="detail-panel">
+          <div class="eyebrow">Tags</div>
+          <div id="detailTags" class="chip-wrap"></div>
+        </article>
+        <article class="detail-panel">
+          <div class="eyebrow">Recommended prerequisites</div>
+          <div id="detailPrerequisites" class="chip-wrap"></div>
+        </article>
+        <article class="detail-panel">
+          <div class="eyebrow">Companies asked</div>
+          <div id="detailCompanies" class="chip-wrap"></div>
+        </article>
+        <article class="detail-panel">
+          <div class="eyebrow">Metadata flags</div>
+          <div id="detailFlags" class="chip-wrap"></div>
+        </article>
+      </section>
+
+      <section class="detail-meta">
+        <article class="detail-panel">
+          <div class="eyebrow">Similar questions</div>
+          <div id="similarQuestions" class="link-list"></div>
+        </article>
+        <article class="detail-panel">
+          <div class="eyebrow">Recommended next questions</div>
+          <div id="nextQuestions" class="link-list"></div>
+        </article>
+      </section>
+
+      <section id="detailError" class="detail-panel" hidden></section>
+    </main>
+  </div>
+
+  <script type="module" src="./assets/js/question.js"></script>
+</body>
+</html>

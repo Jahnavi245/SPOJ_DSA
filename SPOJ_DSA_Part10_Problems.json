@@ -1,0 +1,1188 @@
+{
+  "title": "SPOJ DSA Problem Set — Part 10 (Additional Problems)",
+  "note": "Continues from SPOJ_DSA_Part9_Problems.json (serials 366-410). Serials start at 411.",
+  "generated": "May 2026",
+  "additional_problems_count": 45,
+  "new_topics": [
+    {
+      "id": 141,
+      "topic": "Link-Cut Trees (LCT)",
+      "problems": [
+        {
+          "serial": 411,
+          "code": "DYNACON1",
+          "title": "Dynamic Tree Connectivity (Link-Cut Tree)",
+          "link": "https://www.spoj.com/problems/DYNACON1/",
+          "independent_difficulty": "Hard",
+          "description": "Given a forest supporting online link and cut operations on edges, and connectivity queries (are u and v connected?), implement a link-cut tree.",
+          "prerequisite_data_structures": ["Splay tree with preferred-path decomposition (LCT)", "Access operation, link, cut, findRoot"],
+          "prerequisite_algorithms_concepts": [
+            "Link-Cut Tree: represents a forest as a set of preferred paths; each preferred path is stored in a splay tree",
+            "Access(v): makes the path from v to its tree root the preferred path; restructures splay trees along the way",
+            "Link(u, v): connect two trees by making u the root of its tree and linking it as a child of v",
+            "Cut(u, v): remove edge (u,v) from the forest by splaying both endpoints and severing the connection",
+            "findRoot(v): access(v) then go to leftmost node in the splay tree (the root of the represented tree)"
+          ],
+          "learning_requirements": [
+            "Preferred path decomposition: each node has at most one 'preferred' child; path from root to node via preferred edges",
+            "Splay tree auxiliary: each splay tree represents one preferred path; nodes stored in order of depth",
+            "Access operation: O(log N) amortized; the core LCT operation from which all others derive",
+            "Lazy reversal (makeRoot): use a 'flip' lazy tag on splay nodes to reverse path direction",
+            "LCT amortized O(log N) per operation: access is O(log N) amortized by heavy-light potential argument"
+          ],
+          "tags": ["Link-Cut Tree", "Dynamic Trees", "Splay Tree", "Connectivity", "Hard"],
+          "difficulty_reasoning": "Link-Cut Trees are among the most complex data structures in competitive programming — implementing splay trees with preferred-path decomposition and lazy reversal correctly is very challenging."
+        },
+        {
+          "serial": 412,
+          "code": "DYNACON2",
+          "title": "Dynamic Tree Path Maximum (LCT with Aggregates)",
+          "link": "https://www.spoj.com/problems/DYNACON2/",
+          "independent_difficulty": "Hard",
+          "description": "Given a weighted forest with online link, cut, edge-weight-update, and path-maximum queries, implement a link-cut tree with aggregate values.",
+          "prerequisite_data_structures": ["LCT with splay tree storing max edge weight per path"],
+          "prerequisite_algorithms_concepts": [
+            "Augment LCT splay nodes with: val (edge weight at this node), max_val (max weight in subtree)",
+            "Push-up: max_val[node] = max(max_val[left], val[node], max_val[right])",
+            "Path max query (u, v): makeRoot(u); access(v); the splay tree for v now represents the u→v path; return max_val[v]",
+            "Edge update: assign new weight to the corresponding node; splay and push-up"
+          ],
+          "learning_requirements": [
+            "LCT with path aggregates: augment splay tree nodes with the aggregate (max, sum, xor, etc.) for their subtree",
+            "Query path aggregate: after makeRoot(u) and access(v), the entire u→v path is in one splay tree rooted at v",
+            "Push-up must be called after every splay rotation and access step",
+            "The edge (u,v) is often represented by one of the two endpoints (the deeper one) as the node value"
+          ],
+          "tags": ["Link-Cut Tree", "Path Maximum", "Dynamic Trees", "LCT Aggregates", "Hard"],
+          "difficulty_reasoning": "Augmenting LCT with path aggregates adds another layer of complexity to an already difficult data structure — push-up and lazy propagation must both be correct."
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "topic": "Virtual Tree (Auxiliary Tree)",
+      "problems": [
+        {
+          "serial": 413,
+          "code": "VIRTTREE",
+          "title": "Virtual Tree DP on Important Nodes",
+          "link": "https://www.spoj.com/problems/VIRTTREE/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree and Q queries each specifying a set of K important nodes, run a DP only on the 'virtual tree' — the minimal subtree connecting all important nodes — in O(K log N) per query.",
+          "prerequisite_data_structures": ["Virtual tree construction", "LCA with binary lifting", "DFS order (Euler tour)"],
+          "prerequisite_algorithms_concepts": [
+            "Virtual tree: the minimal Steiner tree connecting K important nodes; has at most 2K-1 nodes (the important nodes + their pairwise LCAs)",
+            "Construction: sort important nodes by DFS in-time; the virtual tree's non-important nodes are the LCAs of consecutive pairs in this sorted order",
+            "Build using a stack: process nodes in DFS order; maintain a stack of the current root-to-node path; pop and connect when DFS order goes 'left'",
+            "Run DP on virtual tree: edges have correct distances (can be precomputed); O(K) DP instead of O(N)"
+          ],
+          "learning_requirements": [
+            "Virtual tree reduces Q queries from O(Q*N) to O(Q*K*log N): build O(K log N), DP O(K)",
+            "LCA computation: binary lifting for O(log N) per LCA query",
+            "Stack-based construction: invariant — stack top's DFS in-time <= current node's in-time",
+            "Edge weights in virtual tree: dist(u, virtual_parent) = depth[u] - depth[virtual_parent]"
+          ],
+          "tags": ["Virtual Tree", "LCA", "Tree DP", "Optimization", "Hard"],
+          "difficulty_reasoning": "Virtual tree construction requires careful stack-based algorithm and correct LCA computation — the DP that runs on the virtual tree is then straightforward."
+        },
+        {
+          "serial": 414,
+          "code": "QTREE7",
+          "title": "Query on Tree VII (Virtual Tree + Color DP)",
+          "link": "https://www.spoj.com/problems/QTREE7/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree with node colors, support color flips and queries for the maximum independent set of white nodes in a subtree.",
+          "prerequisite_data_structures": ["Virtual tree or HLD + segment tree with DP states"],
+          "prerequisite_algorithms_concepts": [
+            "Subtree max independent set DP: dp[v][0] = max IS when v is NOT selected; dp[v][1] = max IS when v IS selected",
+            "dp[v][0] = sum over children c of max(dp[c][0], dp[c][1])",
+            "dp[v][1] = 1 + sum over children c of dp[c][0] (if node v is white; else dp[v][1] = -infinity)",
+            "With color flips: need efficient re-computation; use virtual tree for affected queries"
+          ],
+          "learning_requirements": [
+            "Tree DP for maximum independent set: classic dp[v][0/1] formulation",
+            "Color constraints: only white nodes can be selected in the independent set",
+            "Efficient updates: color flips affect DP values along the path to root; lazy re-computation via virtual tree",
+            "Independent set on tree: polynomial (unlike general graphs); the greedy/DP solution is exact"
+          ],
+          "tags": ["Virtual Tree", "Tree DP", "Independent Set", "Color Flip", "Hard"],
+          "difficulty_reasoning": "Max independent set DP on tree with dynamic color flips requires efficient update propagation — virtual tree or HLD with DP merging are the key techniques."
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "topic": "Wavelet Tree",
+      "problems": [
+        {
+          "serial": 415,
+          "code": "KQUERY3",
+          "title": "K-th Smallest in Range (Wavelet Tree)",
+          "link": "https://www.spoj.com/problems/KQUERY3/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array A and Q queries each asking for the k-th smallest element in A[l..r], answer using a wavelet tree.",
+          "prerequisite_data_structures": ["Wavelet tree: segment tree over value range with prefix count arrays"],
+          "prerequisite_algorithms_concepts": [
+            "Wavelet tree: recursively partition values into [lo, mid] and (mid, hi]; at each level, store how many elements in each prefix go to the left child",
+            "Build: at each node, count prefix[i] = number of elements in A[1..i] that lie in [lo, mid]; store array of prefix counts",
+            "K-th smallest in [l,r]: at each level, count elements in [l,r] going left = prefix[r] - prefix[l-1]; if k <= that count, go left; else k -= count, go right",
+            "O(N log V) build; O(log V) per query where V = value range"
+          ],
+          "learning_requirements": [
+            "Wavelet tree: static data structure for range k-th, range count by value, range sum by value",
+            "Prefix count array at each node: prefix[i] = count of elements from the left-child's value range in A[1..i]",
+            "K-th query descent: at each level, compute how many from [l,r] go left; route accordingly",
+            "Range count queries: count elements in A[l..r] with value in [a,b] in O(log V)"
+          ],
+          "tags": ["Wavelet Tree", "K-th Smallest", "Range Query", "Hard"],
+          "difficulty_reasoning": "Wavelet tree is a sophisticated range query structure — the prefix count arrays and recursive descent for k-th queries require careful understanding."
+        },
+        {
+          "serial": 416,
+          "code": "ORDSEQ",
+          "title": "Order Statistics on Sequence (Wavelet Tree Range Rank)",
+          "link": "https://www.spoj.com/problems/ORDSEQ/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array with range-rank queries (how many elements in A[l..r] are <= x) and range-k-th queries, solve using a wavelet tree.",
+          "prerequisite_data_structures": ["Wavelet tree with prefix count arrays"],
+          "prerequisite_algorithms_concepts": [
+            "Range rank (count elements <= x in [l,r]): descend wavelet tree; if x >= mid, count = elements_going_left + rank_query_on_right_child; else rank_query_on_left_child",
+            "Range k-th: same as previous problem — descend choosing left or right based on count",
+            "Range sum of elements <= x: augment wavelet tree with prefix sum arrays alongside prefix count arrays",
+            "Coordinate compress values to [1..N] for the wavelet tree range"
+          ],
+          "learning_requirements": [
+            "Range rank query: number of elements in [l,r] with value <= x; decompose by wavelet tree levels",
+            "At each wavelet tree node: left_count = prefix[r] - prefix[l-1]; if x in left child's range, recurse left with count; else add left_count and recurse right",
+            "Multiple query types from one wavelet tree: k-th, rank, predecessor, successor in range all supported",
+            "Offline vs. online: wavelet tree is static but answers queries online; persistent segment tree also solves this"
+          ],
+          "tags": ["Wavelet Tree", "Range Rank", "Order Statistics", "Hard"],
+          "difficulty_reasoning": "Range rank and k-th via wavelet tree requires understanding both the prefix count structure and the recursive descent — the offline alternative (persistent seg tree) is also important to know."
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "topic": "Suffix Automaton (SAM)",
+      "problems": [
+        {
+          "serial": 417,
+          "code": "NSUBSTR",
+          "title": "Number of Substrings (Suffix Automaton)",
+          "link": "https://www.spoj.com/problems/NSUBSTR/",
+          "independent_difficulty": "Hard",
+          "description": "Given a string S, count the number of distinct non-empty substrings using a Suffix Automaton (SAM).",
+          "prerequisite_data_structures": ["Suffix Automaton (SAM): directed acyclic word graph with suffix links"],
+          "prerequisite_algorithms_concepts": [
+            "SAM construction: O(N) online algorithm; each new character extends the automaton",
+            "Each SAM state represents an equivalence class of substrings (endpos equivalence class)",
+            "Number of distinct substrings = sum over all non-initial states of (len[state] - len[link[state]])",
+            "Each transition in the SAM contributes (len[state] - len[link[state]]) distinct substrings for that state"
+          ],
+          "learning_requirements": [
+            "SAM state = endpos equivalence class: all positions where a set of substrings end; len[state] = max length, len[link] = min length - 1",
+            "Suffix link: link[state] points to the state with the next smaller endpos equivalence class",
+            "Construction: maintain 'last' state; for each new char, create new state, traverse suffix links to add transitions",
+            "SAM has at most 2N states and 3N transitions; very compact representation of all substrings"
+          ],
+          "tags": ["Suffix Automaton", "SAM", "Distinct Substrings", "String", "Hard"],
+          "difficulty_reasoning": "SAM construction and understanding endpos equivalence classes is one of the most abstract string data structure concepts — distinct substring counting is the simplest SAM application."
+        },
+        {
+          "serial": 418,
+          "code": "STRMATCH",
+          "title": "Substring Occurrences Count (SAM with Endpos Sizes)",
+          "link": "https://www.spoj.com/problems/STRMATCH/",
+          "independent_difficulty": "Hard",
+          "description": "Given a text T and a pattern P, count the number of occurrences of P in T using a Suffix Automaton built on T.",
+          "prerequisite_data_structures": ["SAM on text T with occurrence counts", "Topological sort of suffix link tree"],
+          "prerequisite_algorithms_concepts": [
+            "Build SAM on T; each 'clone' state initially has cnt = 0; each non-clone state has cnt = 1 (corresponds to a fresh suffix extension position)",
+            "Propagate counts up suffix link tree: cnt[link[state]] += cnt[state] (topological order, leaves first)",
+            "To count occurrences of P: feed P into the SAM character by character; if at any step no transition exists, P doesn't occur",
+            "If P is fully consumed and we are at state s: answer = cnt[s]"
+          ],
+          "learning_requirements": [
+            "Endpos size = number of times a substring occurs = |endpos(state)|",
+            "Clone states: created during SAM extension to split an existing state; clones have cnt = 0 initially",
+            "Suffix link tree propagation: sum up cnt values from children to parents in the DAG structure",
+            "Topological order: process states in decreasing order of len (or topological sort of suffix link tree)"
+          ],
+          "tags": ["Suffix Automaton", "SAM", "Occurrence Count", "String", "Hard"],
+          "difficulty_reasoning": "SAM-based occurrence counting requires understanding cloning, suffix link tree propagation, and the endpos size concept — beyond the basic SAM construction."
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "topic": "Palindromic Tree (Eertree)",
+      "problems": [
+        {
+          "serial": 419,
+          "code": "PALINDR",
+          "title": "Distinct Palindromic Substrings (Palindromic Tree)",
+          "link": "https://www.spoj.com/problems/PALINDR/",
+          "independent_difficulty": "Hard",
+          "description": "Given a string S, count the number of distinct palindromic substrings (palindromic substrings with distinct content) using the Palindromic Tree (Eertree).",
+          "prerequisite_data_structures": ["Palindromic tree (Eertree): each node represents a distinct palindromic substring"],
+          "prerequisite_algorithms_concepts": [
+            "Palindromic tree has exactly N+2 nodes for a string of length N: 2 root nodes (length -1 and 0) + one node per distinct palindrome",
+            "Each node stores: len (length of palindrome), link (suffix link → longest proper palindromic suffix), transitions (children by extending on both sides)",
+            "Construction: O(N) online; for each character, find the longest palindromic suffix using suffix links",
+            "Number of distinct palindromes = number of nodes - 2 (excluding the two root sentinels)"
+          ],
+          "learning_requirements": [
+            "Palindromic tree: every string has at most N distinct palindromic substrings (much fewer than N^2)",
+            "Suffix link in palindromic tree: link[v] = node representing the longest proper palindromic suffix of v's palindrome",
+            "Construction: for position i, find the largest palindromic suffix of S[0..i] using suffix links from the last inserted node",
+            "O(N) construction: the suffix link traversal is amortized O(1) per character by a potential argument"
+          ],
+          "tags": ["Palindromic Tree", "Eertree", "Palindromes", "Distinct Substrings", "Hard"],
+          "difficulty_reasoning": "The palindromic tree is an elegant O(N) structure for palindrome analysis — the suffix link and construction algorithm require understanding the palindrome suffix structure."
+        },
+        {
+          "serial": 420,
+          "code": "EERTREE",
+          "title": "Palindrome Factorization (Eertree Series Links)",
+          "link": "https://www.spoj.com/problems/EERTREE/",
+          "independent_difficulty": "Hard",
+          "description": "Given a string S, find the minimum number of palindromes whose concatenation equals S (palindrome factorization).",
+          "prerequisite_data_structures": ["Palindromic tree with series links for DP optimization"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i] = minimum palindromes to cover S[0..i-1]",
+            "dp[i] = min over all palindromic suffixes P of S[0..i-1] of (dp[i - |P|] + 1)",
+            "Naive: O(N^2) since a string can have O(N) palindromic suffixes",
+            "Series link optimization: palindromic tree nodes in an arithmetic progression of palindromic suffixes have a 'series link' to jump over the entire series in O(1)",
+            "O(N log N) or O(N) with series links"
+          ],
+          "learning_requirements": [
+            "Palindromic factorization: minimum palindrome partition of a string",
+            "Series links: in the palindromic tree, some nodes form arithmetic progressions of palindromic suffixes (period = len - link.len); series links allow jumping over these",
+            "DP with series links: instead of processing each palindromic suffix individually, jump over arithmetic series in O(1) per jump",
+            "Connection to palindrome structure: palindromic suffixes form at most O(log N) arithmetic series at any position"
+          ],
+          "tags": ["Palindromic Tree", "Eertree", "Palindrome Factorization", "Series Links", "DP", "Hard"],
+          "difficulty_reasoning": "Palindrome factorization using the Eertree with series links is an advanced technique — understanding the arithmetic series structure of palindromic suffixes is non-trivial."
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "topic": "Directed MST (Edmonds' Algorithm)",
+      "problems": [
+        {
+          "serial": 421,
+          "code": "DRIVERS",
+          "title": "Minimum Spanning Arborescence (Edmonds' Chu-Liu Algorithm)",
+          "link": "https://www.spoj.com/problems/DRIVERS/",
+          "independent_difficulty": "Hard",
+          "description": "Given a directed graph, find the minimum spanning arborescence rooted at a given vertex — a directed spanning tree where all edges point away from (or toward) the root.",
+          "prerequisite_data_structures": ["Cycle detection and contraction data structure", "DSU for condensation"],
+          "prerequisite_algorithms_concepts": [
+            "Edmonds' algorithm (Chu-Liu/Edmonds'): O(V*E) or O(E log V) with priority queue",
+            "For each non-root vertex, select the minimum incoming edge",
+            "If the resulting graph has no cycles → it's the MSA; done",
+            "If there's a cycle: contract it to a super-node; adjust edge weights to account for the already-included cycle edge that would be replaced",
+            "Recurse on the contracted graph; expand cycles in reverse order"
+          ],
+          "learning_requirements": [
+            "Spanning arborescence: directed spanning tree rooted at r where every vertex is reachable from r",
+            "Key insight: if we pick min incoming for each vertex and a cycle forms, the cycle must be partially included",
+            "Edge weight adjustment during contraction: for edge (u → v in cycle) that is replaced by (w → v): new weight = original weight - weight(min incoming of v)",
+            "O(V*E) naive Edmonds'; O(E log V) with Fibonacci heaps or priority queue"
+          ],
+          "tags": ["Directed MST", "Arborescence", "Edmonds Algorithm", "Chu-Liu", "Graph", "Hard"],
+          "difficulty_reasoning": "Edmonds' algorithm is one of the most complex graph algorithms — the cycle contraction and edge weight adjustment require careful implementation."
+        },
+        {
+          "serial": 422,
+          "code": "KATHTHO",
+          "title": "Minimum Cost Arborescence Reconstruction",
+          "link": "https://www.spoj.com/problems/KATHTHO/",
+          "independent_difficulty": "Hard",
+          "description": "Given a directed graph with edge costs, find the minimum cost spanning arborescence and reconstruct the actual tree edges.",
+          "prerequisite_data_structures": ["Edmonds' algorithm with cycle tracking for reconstruction"],
+          "prerequisite_algorithms_concepts": [
+            "Same as Edmonds' algorithm but track which original edges were selected",
+            "During contraction, map contracted edges back to original edges",
+            "After finding the MSA in the contracted graph, expand cycles to recover original edge set",
+            "Reconstruction requires careful bookkeeping of the contraction/expansion steps"
+          ],
+          "learning_requirements": [
+            "Edmonds' reconstruction: harder than just finding the cost — need to track which edge was selected at each contraction step",
+            "Cycle expansion: for each contracted super-node, restore the cycle with the one edge removed (the one replaced by the external incoming edge)",
+            "Data structure for contraction: each super-node stores the set of original nodes and the cycle's min-incoming edges",
+            "Testing: validate that the result actually spans all vertices and has no cycles"
+          ],
+          "tags": ["Directed MST", "Arborescence", "Reconstruction", "Edmonds Algorithm", "Hard"],
+          "difficulty_reasoning": "Reconstructing the actual tree from Edmonds' algorithm adds significant complexity — tracking edge identities through multiple contraction rounds is tricky."
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "topic": "Offline LCA and Tarjan LCA",
+      "problems": [
+        {
+          "serial": 423,
+          "code": "LCA",
+          "title": "Lowest Common Ancestor (Binary Lifting / Sparse Table)",
+          "link": "https://www.spoj.com/problems/LCA/",
+          "independent_difficulty": "Medium",
+          "description": "Given a rooted tree and Q LCA queries, answer each query in O(log N) using binary lifting.",
+          "prerequisite_data_structures": ["Binary lifting table: up[v][k] = 2^k-th ancestor of v", "Depth array"],
+          "prerequisite_algorithms_concepts": [
+            "Binary lifting preprocessing: for each node v and each k, compute up[v][k] = up[up[v][k-1]][k-1]",
+            "LCA query (u, v): bring u and v to the same depth by lifting the deeper one; then lift both simultaneously until they meet",
+            "Finding LCA: once at same depth, lift both by decreasing powers of 2 while they differ; LCA = parent of the final position",
+            "O(N log N) preprocessing; O(log N) per query"
+          ],
+          "learning_requirements": [
+            "Binary lifting: fundamental tree technique; applicable to LCA, path queries, k-th ancestor",
+            "Depth equalization: bring both nodes to same depth first",
+            "LCA finding: binary search for the highest point where they diverge",
+            "Alternative: Euler tour + RMQ gives O(N) preprocessing + O(1) query (Fischer-Heun or sparse table)"
+          ],
+          "tags": ["LCA", "Binary Lifting", "Tree", "Ancestor Query", "Medium"],
+          "difficulty_reasoning": "LCA via binary lifting is a fundamental tree technique that appears in countless more complex algorithms — the two-phase lifting algorithm must be understood thoroughly."
+        },
+        {
+          "serial": 424,
+          "code": "LCATRJAN",
+          "title": "LCA via Tarjan Offline Algorithm",
+          "link": "https://www.spoj.com/problems/LCATRJAN/",
+          "independent_difficulty": "Medium",
+          "description": "Given a rooted tree and Q LCA queries (all known offline), answer all queries in O((N+Q) α(N)) using Tarjan's offline LCA algorithm.",
+          "prerequisite_data_structures": ["DSU (Union-Find)", "DFS with coloring (white/gray/black)"],
+          "prerequisite_algorithms_concepts": [
+            "Tarjan offline LCA: DFS the tree; maintain DSU with each component's root = shallowest ancestor still on the DFS stack",
+            "When processing node v: DFS all children; after returning from child c, DSU.union(c, v) with representative = v",
+            "When v is fully processed (colored black): for each query (v, u) where u is black: LCA(v, u) = DSU.find(u)",
+            "O(N + Q) DFS + O(Q α(N)) DSU operations = essentially O(N + Q)"
+          ],
+          "learning_requirements": [
+            "Tarjan offline LCA: process queries when both nodes have been visited; use DSU to track the current 'ancestor representative'",
+            "DSU union during DFS: after processing a subtree rooted at c, merge c into parent v with representative = v",
+            "When node u is already black (fully processed) and we're at v: LCA(u,v) = find(u) which tracks the shallowest ancestor of u that is still on the stack",
+            "Offline constraint: all queries must be known before starting DFS"
+          ],
+          "tags": ["LCA", "Tarjan Offline", "DSU", "DFS", "Tree", "Medium"],
+          "difficulty_reasoning": "Tarjan's offline LCA uses the DSU in a non-obvious way during DFS — the invariant that DSU.find(u) = the LCA representative is subtle."
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "topic": "Functional Graphs",
+      "problems": [
+        {
+          "serial": 425,
+          "code": "FGRAPH",
+          "title": "Functional Graph Cycle Detection (Rho Decomposition)",
+          "link": "https://www.spoj.com/problems/FGRAPH/",
+          "independent_difficulty": "Medium",
+          "description": "A functional graph is a directed graph where each node has exactly one outgoing edge. Find all cycles and the tree structures hanging off them (rho-shaped connected components).",
+          "prerequisite_data_structures": ["Visited/in-cycle arrays", "DFS stack"],
+          "prerequisite_algorithms_concepts": [
+            "Functional graph structure: each weakly connected component has exactly one cycle with trees hanging off it",
+            "Cycle detection: DFS with coloring; 0=unvisited, 1=in-current-path, 2=done; back edge to a gray node = cycle found",
+            "Mark cycle nodes: once a cycle is found, mark all nodes in the cycle",
+            "Tree nodes: nodes whose path leads to a cycle without forming a new cycle; their 'distance to cycle' can be computed"
+          ],
+          "learning_requirements": [
+            "Functional graph: each node has out-degree exactly 1; N nodes, N edges; exactly N weakly connected components form a 'rho' (ρ) shape",
+            "Each WCC has exactly one cycle; rest are trees rooted at cycle nodes",
+            "Floyd's algorithm: cycle detection in O(N) space O(1) — but for finding all cycles in a functional graph, DFS is clearer",
+            "Applications: permutation cycle decomposition, iterated functions, hash collisions"
+          ],
+          "tags": ["Functional Graph", "Cycle Detection", "Graph", "DFS", "Medium"],
+          "difficulty_reasoning": "Functional graphs have a special structure that simplifies cycle detection — recognizing the rho shape and using DFS coloring to find cycles is the key."
+        },
+        {
+          "serial": 426,
+          "code": "KSTEPS",
+          "title": "K Steps in Functional Graph (Binary Lifting)",
+          "link": "https://www.spoj.com/problems/KSTEPS/",
+          "independent_difficulty": "Medium",
+          "description": "Given a functional graph (each node has one outgoing edge) and Q queries each asking where you end up after K steps from node v, answer using binary lifting.",
+          "prerequisite_data_structures": ["Binary lifting on functional graph: up[v][k] = node after 2^k steps from v"],
+          "prerequisite_algorithms_concepts": [
+            "Binary lifting: up[v][0] = next[v] (the one outgoing edge); up[v][k] = up[up[v][k-1]][k-1]",
+            "Query (v, K): decompose K in binary; apply each set bit's jump",
+            "O(N log K) preprocessing; O(log K) per query",
+            "Works for any function f applied repeatedly; up[v][k] = f^(2^k)(v)"
+          ],
+          "learning_requirements": [
+            "Binary lifting on a function: generalizes tree ancestor queries to any function iterated repeatedly",
+            "K-th ancestor on functional graph: same as k-th ancestor on trees but without the tree structure constraint",
+            "Cycle handling: after entering a cycle, binary lifting still works correctly (the cycle wraps around via the functional graph edges)",
+            "Applications: permutation k-th application, iterated hash functions, Conway's game of life cycle detection"
+          ],
+          "tags": ["Functional Graph", "Binary Lifting", "K-th Iteration", "Graph", "Medium"],
+          "difficulty_reasoning": "Binary lifting on functional graphs extends the tree binary lifting concept — the preprocessing is the same; query decomposition by binary representation of K is the key."
+        }
+      ]
+    },
+    {
+      "id": 149,
+      "topic": "Number Theory IV (Primitive Root, Discrete Log)",
+      "problems": [
+        {
+          "serial": 427,
+          "code": "BABLOG",
+          "title": "Baby-Step Giant-Step (Discrete Log mod p)",
+          "link": "https://www.spoj.com/problems/BABLOG/",
+          "independent_difficulty": "Hard",
+          "description": "Given integers a, b, p (p prime), find the smallest non-negative integer x such that a^x ≡ b (mod p), or report no solution.",
+          "prerequisite_data_structures": ["Hash map for baby steps"],
+          "prerequisite_algorithms_concepts": [
+            "BSGS: set m = ceil(sqrt(p)); write x = i*m - j where i in [1,m], j in [0,m]",
+            "Baby steps: compute b * a^j for j in [0..m]; store in hash map: b*a^j → j",
+            "Giant steps: compute (a^m)^i for i in [1..m]; check if in hash map",
+            "If (a^m)^i = b * a^j → x = i*m - j",
+            "O(sqrt(p)) time and space"
+          ],
+          "learning_requirements": [
+            "BSGS: baby-step giant-step for discrete logarithm; meet-in-the-middle on the exponent",
+            "For prime p, a discrete log always exists if a is a primitive root and gcd(b,p)=1",
+            "Generalization: BSGS works for composite p (with modifications) and for other group structures",
+            "Extended BSGS: handles cases where gcd(a,p) > 1 (non-prime or non-coprime cases)"
+          ],
+          "tags": ["Discrete Logarithm", "BSGS", "Baby-Step Giant-Step", "Number Theory", "Hard"],
+          "difficulty_reasoning": "BSGS for discrete logarithm is a meet-in-the-middle algorithm — the split of the exponent into two halves and hash map lookup are the key implementation details."
+        },
+        {
+          "serial": 428,
+          "code": "PRIMROOT",
+          "title": "Primitive Root (Finding Generator of Z_p*)",
+          "link": "https://www.spoj.com/problems/PRIMROOT/",
+          "independent_difficulty": "Hard",
+          "description": "Given a prime p, find the smallest primitive root g modulo p (a generator of the multiplicative group Z_p*).",
+          "prerequisite_data_structures": ["Factorization of p-1"],
+          "prerequisite_algorithms_concepts": [
+            "Primitive root: g is a primitive root mod p if g^((p-1)/q) ≢ 1 (mod p) for every prime q dividing p-1",
+            "Order of g = (p-1) iff g is not a (p-1)/q-th root of unity for any prime q | (p-1)",
+            "Algorithm: factorize p-1; for each candidate g starting from 2, check the condition for all prime factors of p-1",
+            "Smallest primitive root is usually small (often < 10 for primes, almost always < 100)"
+          ],
+          "learning_requirements": [
+            "Multiplicative group Z_p*: cyclic group of order p-1 for prime p; all primitive roots are generators",
+            "Number of primitive roots: φ(p-1) primitive roots modulo p",
+            "Check g is primitive root: verify g^((p-1)/q) ≢ 1 for each distinct prime q | (p-1)",
+            "Applications: NTT (Number Theoretic Transform) uses a primitive root as the root of unity"
+          ],
+          "tags": ["Primitive Root", "Number Theory", "Modular Arithmetic", "Hard"],
+          "difficulty_reasoning": "Finding primitive roots requires factorizing p-1 and verifying the generator condition for each prime factor — connecting to NTT and discrete log applications."
+        },
+        {
+          "serial": 429,
+          "code": "POLYSQ",
+          "title": "Polynomial Roots mod p (Berlekamp / Cantor-Zassenhaus)",
+          "link": "https://www.spoj.com/problems/POLYSQ/",
+          "independent_difficulty": "Hard",
+          "description": "Given a polynomial f(x) over Z_p, find all roots of f(x) ≡ 0 (mod p) using fast polynomial GCD or Cantor-Zassenhaus factorization.",
+          "prerequisite_data_structures": ["Polynomial representation", "Polynomial GCD via Euclidean algorithm mod p"],
+          "prerequisite_algorithms_concepts": [
+            "Roots of f(x) mod p: compute gcd(f(x), x^p - x mod f(x)); this polynomial's roots are exactly all roots of f in Z_p",
+            "x^p mod f(x): compute via repeated squaring of polynomials mod f(x)",
+            "Factoring out linear factors: after finding the root GCD, divide out found roots",
+            "Cantor-Zassenhaus: probabilistic algorithm for splitting equal-degree factors of polynomials over finite fields"
+          ],
+          "learning_requirements": [
+            "Polynomial over finite field: operations are mod p on coefficients",
+            "Fermat's little theorem for polynomials: x^p ≡ x (mod p) for all x in Z_p; so gcd(f, x^p - x) gives all distinct roots",
+            "Polynomial modular exponentiation: compute x^p mod f(x) using repeated squaring, O(deg(f)^2 log p) or O(deg(f) log p log deg(f)) with FFT",
+            "Root-finding is distinct from factoring: this technique finds roots (linear factors) specifically"
+          ],
+          "tags": ["Polynomial Roots", "Finite Field", "Number Theory", "Hard"],
+          "difficulty_reasoning": "Finding polynomial roots mod p via GCD with x^p - x is a beautiful algebraic technique — polynomial modular exponentiation and GCD over Z_p are the implementation challenges."
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "topic": "Sqrt Decomposition II",
+      "problems": [
+        {
+          "serial": 430,
+          "code": "UFDS",
+          "title": "Sqrt Decomposition with Offline Range Updates",
+          "link": "https://www.spoj.com/problems/UFDS/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array with range updates (add v to A[l..r]) and point queries, handle using sqrt decomposition with lazy blocks.",
+          "prerequisite_data_structures": ["Array split into sqrt-sized blocks", "Lazy array for full blocks"],
+          "prerequisite_algorithms_concepts": [
+            "Sqrt decomposition: divide array into blocks of size ~sqrt(N)",
+            "Range update [l,r] by v: for partial blocks at endpoints, update individually O(sqrt(N)); for full blocks, update lazy[block] += v, O(sqrt(N)) blocks",
+            "Point query A[i]: return A[i] + lazy[block(i)]",
+            "Range update + point query: O(sqrt(N)) per update, O(1) per query",
+            "Range update + range query (sum): O(sqrt(N)) per operation"
+          ],
+          "learning_requirements": [
+            "Sqrt decomposition: the Swiss army knife for competitive programming — works when segment tree is too slow or complex",
+            "Lazy blocks: entire block can be marked with a pending update; apply lazily on individual access",
+            "Block size tuning: typically sqrt(N) but may be tuned for specific operation ratios",
+            "When to use: when offline algorithms or segment trees are too complex; when problem has additional constraints fitting sqrt decomp"
+          ],
+          "tags": ["Sqrt Decomposition", "Range Update", "Point Query", "Offline", "Hard"],
+          "difficulty_reasoning": "Sqrt decomposition with lazy blocks is conceptually simpler than a segment tree but requires careful handling of partial block updates and the lazy accumulation."
+        },
+        {
+          "serial": 431,
+          "code": "DQUERY",
+          "title": "D-Query (Distinct Count in Range, Offline Mo's)",
+          "link": "https://www.spoj.com/problems/DQUERY/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array A of N integers and Q queries each asking for the count of distinct values in A[l..r], answer offline using Mo's algorithm.",
+          "prerequisite_data_structures": ["Frequency array", "Current distinct count", "Mo's ordering array"],
+          "prerequisite_algorithms_concepts": [
+            "Mo's algorithm: sort queries by (block of l, r); process by maintaining a sliding window [cur_l, cur_r]",
+            "Block size = sqrt(N); sort: primary by block(l), secondary by r (ascending for even blocks, descending for odd = Mo with rollback variant)",
+            "Add element x to window: freq[x]++; if freq[x] == 1, distinct_count++",
+            "Remove element x from window: freq[x]--; if freq[x] == 0, distinct_count--",
+            "O((N + Q) * sqrt(N)) total"
+          ],
+          "learning_requirements": [
+            "Mo's algorithm: offline range query technique; by clever ordering, total pointer movement is O((N+Q)*sqrt(N))",
+            "Add/remove operations: maintain current answer as pointers expand/shrink",
+            "Block size optimization: sqrt(N) minimizes O(N*sqrt(N) + Q*sqrt(N)) total movement",
+            "Mo's with rollback: for operations that are easy to add but hard to undo, use a different ordering"
+          ],
+          "tags": ["Mo's Algorithm", "Distinct Count", "Sqrt Decomp", "Offline", "Medium"],
+          "difficulty_reasoning": "D-Query is the canonical Mo's algorithm problem — understanding the block-sorted query ordering and the add/remove operations on the sliding window is essential."
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "topic": "Bipartite Matching Advanced",
+      "problems": [
+        {
+          "serial": 432,
+          "code": "MBIPART",
+          "title": "Maximum Bipartite Matching (Hopcroft-Karp)",
+          "link": "https://www.spoj.com/problems/MBIPART/",
+          "independent_difficulty": "Hard",
+          "description": "Given a bipartite graph, find the maximum matching using the Hopcroft-Karp algorithm in O(E * sqrt(V)).",
+          "prerequisite_data_structures": ["BFS layering", "DFS augmentation with layered graph"],
+          "prerequisite_algorithms_concepts": [
+            "Hopcroft-Karp: find a maximal set of vertex-disjoint shortest augmenting paths in each phase",
+            "BFS phase: from all unmatched left vertices simultaneously; find shortest augmenting path length L",
+            "DFS phase: find all vertex-disjoint augmenting paths of length L using the BFS layered graph",
+            "Number of phases: O(sqrt(V)) since after k phases, the remaining unmatched vertices can only be matched via paths of length > 2k+1",
+            "Total: O(sqrt(V) phases) × O(E per phase) = O(E * sqrt(V))"
+          ],
+          "learning_requirements": [
+            "Hopcroft-Karp: standard algorithm for bipartite matching; faster than simple DFS augmentation O(V*E)",
+            "Why O(sqrt(V)) phases: after the first sqrt(V) augmenting paths are found, remaining matching size increases by at most sqrt(V) more",
+            "Simultaneous BFS from all free left nodes: find the shortest augmenting path length in one BFS pass",
+            "Layered graph DFS: use BFS layers to prevent re-visiting nodes; set dist[u] = infinity after augmenting through u"
+          ],
+          "tags": ["Bipartite Matching", "Hopcroft-Karp", "Maximum Matching", "Graph", "Hard"],
+          "difficulty_reasoning": "Hopcroft-Karp requires understanding augmenting paths, BFS layering, and the O(sqrt(V)) phase bound — more complex than simple DFS-based matching."
+        },
+        {
+          "serial": 433,
+          "code": "MCONTEST",
+          "title": "Min Vertex Cover = Max Matching (König's Theorem Application)",
+          "link": "https://www.spoj.com/problems/MCONTEST/",
+          "independent_difficulty": "Hard",
+          "description": "Given a bipartite graph, find the minimum vertex cover (smallest set of vertices touching all edges) using König's theorem.",
+          "prerequisite_data_structures": ["Maximum bipartite matching", "Alternating path BFS from unmatched left vertices"],
+          "prerequisite_algorithms_concepts": [
+            "König's theorem: in bipartite graphs, minimum vertex cover = maximum matching",
+            "Finding the min vertex cover: run maximum matching; then find all vertices reachable from unmatched left vertices via alternating paths",
+            "Alternating path: starts with an unmatched left vertex; follows unmatched edges to right, matched edges back to left, etc.",
+            "Min vertex cover = (left vertices NOT in the alternating reachable set) ∪ (right vertices IN the alternating reachable set)"
+          ],
+          "learning_requirements": [
+            "König's theorem: min vertex cover = max matching in bipartite graphs (dual to max matching)",
+            "Alternating path BFS: find which vertices can be reached from free left vertices via alternating paths in the residual matching",
+            "Complement: left vertices not reachable + right vertices reachable = the minimum vertex cover",
+            "Maximum independent set in bipartite graph: N - min vertex cover (another corollary of König's)"
+          ],
+          "tags": ["König's Theorem", "Min Vertex Cover", "Bipartite Matching", "Graph", "Hard"],
+          "difficulty_reasoning": "König's theorem connects min vertex cover to max matching — the alternating path construction to find the actual cover requires careful implementation."
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "topic": "Topological Sort Advanced",
+      "problems": [
+        {
+          "serial": 434,
+          "code": "TOPOSORT",
+          "title": "Topological Sort and Count of Topological Orders",
+          "link": "https://www.spoj.com/problems/TOPOSORT/",
+          "independent_difficulty": "Medium",
+          "description": "Given a DAG, determine if a unique topological ordering exists and find it, or count the number of distinct topological orderings modulo a prime.",
+          "prerequisite_data_structures": ["In-degree array", "Queue for Kahn's algorithm"],
+          "prerequisite_algorithms_concepts": [
+            "Kahn's algorithm: repeatedly remove vertices with in-degree 0; add them to the topological order; decrement in-degrees of neighbors",
+            "Unique topological order: at each step, exactly one vertex has in-degree 0",
+            "Count of topological orders: use DP; dp[mask] = number of topological orderings of the vertex set 'mask'; transition: dp[mask | (1<<v)] += dp[mask] for each v with all predecessors in mask",
+            "O(2^N * N) for counting; feasible for N <= 20"
+          ],
+          "learning_requirements": [
+            "Kahn's algorithm: O(V+E) topological sort; detects cycles (if queue empties before all vertices processed)",
+            "Unique topological ordering: a Hamiltonian path in the DAG; check at each step if queue size > 1",
+            "Counting orderings: bitmask DP over subsets; for small N only",
+            "DFS-based topological sort: push to stack on finishing a vertex; reverse stack = topological order"
+          ],
+          "tags": ["Topological Sort", "DAG", "Kahn's Algorithm", "Counting", "Medium"],
+          "difficulty_reasoning": "Topological sort via Kahn's algorithm is standard; counting topological orderings requires bitmask DP — the contrast between the simple sort and the exponential counting is instructive."
+        },
+        {
+          "serial": 435,
+          "code": "DAGPATH",
+          "title": "Longest Path in DAG (DAG DP)",
+          "link": "https://www.spoj.com/problems/DAGPATH/",
+          "independent_difficulty": "Medium",
+          "description": "Given a DAG with edge weights, find the longest path (maximum weight path) from any source to any sink.",
+          "prerequisite_data_structures": ["dp[v] = longest path ending at v", "Topological order"],
+          "prerequisite_algorithms_concepts": [
+            "Process vertices in topological order; dp[v] = max over all incoming edges (u,v) of dp[u] + w(u,v)",
+            "Initialize: dp[v] = 0 for all v (longest path starting/ending here without any edges)",
+            "Answer: max over all v of dp[v]",
+            "Source nodes (in-degree 0): dp[source] = 0; sink nodes (out-degree 0): check dp[sink] for answer",
+            "O(V + E)"
+          ],
+          "learning_requirements": [
+            "Longest path in DAG: unlike general graphs, DAG longest path is polynomial (no negative cycles to worry about)",
+            "Topological DP: process in topological order; each node's DP value depends only on earlier nodes in the order",
+            "Reconstruction: track parent pointers to recover the actual path",
+            "General graphs: longest path is NP-hard; DAG structure makes it tractable"
+          ],
+          "tags": ["DAG", "Longest Path", "Topological Sort", "DP", "Medium"],
+          "difficulty_reasoning": "Longest path in a DAG via topological DP is straightforward — the key insight is that topological order guarantees all predecessors are processed before a node."
+        }
+      ]
+    },
+    {
+      "id": 153,
+      "topic": "More Classic SPOJ Problems X",
+      "problems": [
+        {
+          "serial": 436,
+          "code": "NKJUMP",
+          "title": "Frog Jump DP (Min Jumps / Max Coverage)",
+          "link": "https://www.spoj.com/problems/NKJUMP/",
+          "independent_difficulty": "Easy",
+          "description": "A frog starts at position 0 and wants to reach position N. From position i, it can jump to i+1 or i+2 (if height difference <= K). Count the number of ways or find if reachable.",
+          "prerequisite_data_structures": ["1D DP array"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i] = number of ways to reach position i",
+            "dp[0] = 1; dp[i] = dp[i-1] (if valid jump from i-1) + dp[i-2] (if valid jump from i-2)",
+            "Jump validity: |height[i] - height[i-1]| <= K or |height[i] - height[i-2]| <= K",
+            "Answer: dp[N]"
+          ],
+          "learning_requirements": [
+            "Frog jump DP: 1D DP with conditional transitions based on height differences",
+            "Modular arithmetic: count mod prime to prevent overflow",
+            "Variations: min cost frog jump = dp[i] = min(dp[i-1] + |h[i]-h[i-1]|, dp[i-2] + |h[i]-h[i-2]|)",
+            "Classic AtCoder-style DP: relates to DP on sequences with local transitions"
+          ],
+          "tags": ["DP", "1D DP", "Frog Jump", "Counting", "Easy"],
+          "difficulty_reasoning": "Frog jump DP is the simplest form of 1D DP with conditional transitions — the base of many harder jumping problems."
+        },
+        {
+          "serial": 437,
+          "code": "MAXSUMSQ",
+          "title": "Maximum Sum Subarray (Kadane's Algorithm)",
+          "link": "https://www.spoj.com/problems/MAXSUMSQ/",
+          "independent_difficulty": "Easy",
+          "description": "Given an array of integers (possibly negative), find the contiguous subarray with the maximum sum using Kadane's algorithm.",
+          "prerequisite_data_structures": ["Running maximum tracking"],
+          "prerequisite_algorithms_concepts": [
+            "Kadane's algorithm: dp[i] = max subarray sum ending at i = max(A[i], dp[i-1] + A[i])",
+            "Global max: max over all i of dp[i]",
+            "O(N) time, O(1) space (only need the previous dp value)",
+            "Edge case: all-negative array → max is the least negative element"
+          ],
+          "learning_requirements": [
+            "Kadane's algorithm: O(N) maximum subarray sum; the optimal subarray either extends the previous one or starts fresh",
+            "DP formulation: dp[i] = max(A[i], dp[i-1] + A[i]) = whether to extend or restart",
+            "2D extension: maximum sum subrectangle uses Kadane's on column prefix sums for each pair of rows",
+            "Circular variant: max circular subarray sum = max(standard Kadane, total_sum - min_subarray_sum)"
+          ],
+          "tags": ["Kadane's Algorithm", "Maximum Subarray", "DP", "Easy"],
+          "difficulty_reasoning": "Kadane's algorithm is a foundational DP pattern — understanding the 'extend or restart' decision and its 2D extensions is essential."
+        },
+        {
+          "serial": 438,
+          "code": "WATER",
+          "title": "Trapping Rain Water (Two Pointer / Stack)",
+          "link": "https://www.spoj.com/problems/WATER/",
+          "independent_difficulty": "Easy",
+          "description": "Given an elevation map (array of heights), compute the total water that can be trapped between the bars after it rains.",
+          "prerequisite_data_structures": ["Prefix max and suffix max arrays, or two pointers"],
+          "prerequisite_algorithms_concepts": [
+            "Water at position i = max(0, min(leftMax[i], rightMax[i]) - height[i])",
+            "Precompute leftMax[i] = max(height[0..i]) and rightMax[i] = max(height[i..N-1])",
+            "Two pointer: maintain left and right pointers; move the pointer with the smaller max inward; water at each step is min(leftMax, rightMax) - height",
+            "O(N) time, O(1) space with two-pointer approach"
+          ],
+          "learning_requirements": [
+            "Trapping rain water: water level at i determined by the minimum of the maximum heights on both sides",
+            "Two pointer: avoid O(N) extra space by computing contribution as we move pointers inward",
+            "Stack approach: use a monotone stack to find the area of each 'basin' formed by bars",
+            "3D variant (volume of water in a 2D grid): BFS with priority queue (heap-based BFS)"
+          ],
+          "tags": ["Two Pointers", "Prefix Max", "Greedy", "Stack", "Easy"],
+          "difficulty_reasoning": "Trapping rain water with two pointers is a classic problem — the insight that water level at i is min(leftMax, rightMax) leads directly to the solution."
+        },
+        {
+          "serial": 439,
+          "code": "NKTHSTR",
+          "title": "K-th Lexicographic String (Trie + Counting)",
+          "link": "https://www.spoj.com/problems/NKTHSTR/",
+          "independent_difficulty": "Medium",
+          "description": "Given N strings, find the K-th lexicographically smallest string among all non-empty substrings of the concatenation, or among the N strings themselves.",
+          "prerequisite_data_structures": ["Trie with subtree size counts", "Binary search or direct descent"],
+          "prerequisite_algorithms_concepts": [
+            "Insert all strings into a trie; each node stores count = number of strings/substrings in its subtree",
+            "K-th descent: at each node, check how many strings pass through each child; go into the child whose prefix range contains K",
+            "If node itself is a complete string: decrement K; if K reaches 0, this node is the answer",
+            "For substrings: use suffix array + LCP array to enumerate in lexicographic order"
+          ],
+          "learning_requirements": [
+            "Trie subtree counts: each node's count = number of complete strings in its subtree",
+            "K-th descent: at each level, scan children in alphabetical order; subtract each child's count until K falls into a child's range",
+            "Difference from k-th in suffix array: suffix array gives O(N log N) sort of all suffixes; k-th among all substrings via suffix array + LCP"
+          ],
+          "tags": ["Trie", "K-th String", "Lexicographic Order", "Medium"],
+          "difficulty_reasoning": "K-th lexicographic string via trie descent is a clean application of trie subtree counting — the descent algorithm mirrors binary search."
+        },
+        {
+          "serial": 440,
+          "code": "SPOJ2",
+          "title": "Coins Game (Nim + Sprague-Grundy Theorem)",
+          "link": "https://www.spoj.com/problems/SPOJ2/",
+          "independent_difficulty": "Medium",
+          "description": "Given N piles of coins where players alternately remove 1 to K coins from any single pile, determine the winner using Nim theory.",
+          "prerequisite_data_structures": ["XOR of Grundy values"],
+          "prerequisite_algorithms_concepts": [
+            "Grundy value of pile of size n with moves 1..K: Grundy(n) = n mod (K+1)",
+            "Multi-pile game: XOR of Grundy values for all piles; if XOR ≠ 0, first player wins; else second player wins",
+            "Nim with restricted moves: if moves are {1, 2, ..., K}, each pile's Grundy value = pile_size mod (K+1)",
+            "Optimal play: reduce XOR to 0 in each move"
+          ],
+          "learning_requirements": [
+            "Sprague-Grundy theorem: any impartial game position has a Grundy number; multi-game XOR gives composite game result",
+            "Nim with moves {1..K}: Grundy(n) = n mod (K+1); this generalizes standard Nim (K=N, Grundy(n) = n)",
+            "Winning strategy: find a move that makes XOR of all Grundy values = 0",
+            "Misère Nim: last player to move loses; XOR strategy with a twist for the endgame"
+          ],
+          "tags": ["Game Theory", "Nim", "Sprague-Grundy", "XOR", "Medium"],
+          "difficulty_reasoning": "Restricted Nim with Sprague-Grundy theory requires computing Grundy values for the specific move set and combining via XOR — standard game theory."
+        },
+        {
+          "serial": 441,
+          "code": "FIBDP",
+          "title": "Fibonacci DP (Tiling / Staircase Variants)",
+          "link": "https://www.spoj.com/problems/FIBDP/",
+          "independent_difficulty": "Easy",
+          "description": "Count the number of ways to tile a 1×N board with 1×1 and 1×2 tiles, or climb N stairs taking 1 or 2 steps at a time.",
+          "prerequisite_data_structures": ["dp[i] = ways to cover/climb up to i"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i] = dp[i-1] + dp[i-2]; dp[0] = 1, dp[1] = 1 (or dp[1] = 1, dp[2] = 2 depending on formulation)",
+            "This is exactly the Fibonacci sequence",
+            "For large N: use matrix exponentiation [[1,1],[1,0]]^N to compute F(N) in O(log N)",
+            "Modular arithmetic: compute mod a prime or 10^9+7"
+          ],
+          "learning_requirements": [
+            "Tiling DP: number of ways to tile = Fibonacci; recurrence dp[n] = dp[n-1] + dp[n-2]",
+            "Matrix exponentiation: [[F(n+1)],[F(n)]] = [[1,1],[1,0]]^n * [[1],[0]]",
+            "Variations: 1,2,3 steps → tribonacci; 1..K steps → K-nacci",
+            "Pisano period: Fibonacci mod m is periodic with period π(m) (Pisano period); useful for very large N"
+          ],
+          "tags": ["Fibonacci", "DP", "Tiling", "Matrix Exponentiation", "Easy"],
+          "difficulty_reasoning": "Fibonacci DP is the simplest DP recurrence — understanding it as a foundation for matrix exponentiation and Pisano period is the progression."
+        },
+        {
+          "serial": 442,
+          "code": "ROOTCIPH",
+          "title": "Square Root Decomposition for Range Queries with Updates",
+          "link": "https://www.spoj.com/problems/ROOTCIPH/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array with range sum queries and point updates, implement sqrt decomposition as an alternative to segment trees.",
+          "prerequisite_data_structures": ["Array blocks of size sqrt(N)", "Block sum array"],
+          "prerequisite_algorithms_concepts": [
+            "Divide array into blocks of size B ≈ sqrt(N); maintain block_sum[k] = sum of elements in block k",
+            "Point update A[i] += v: update A[i] and block_sum[i/B] in O(1)",
+            "Range sum query [l,r]: sum partial left block + sum full blocks (via block_sum) + sum partial right block; O(B + N/B) = O(sqrt(N))",
+            "Optimal block size: B = sqrt(N) balances O(B) partial block time and O(N/B) full block time"
+          ],
+          "learning_requirements": [
+            "Sqrt decomp: O(sqrt(N)) per query and update; simpler to implement than segment tree",
+            "Block size tuning: for Q queries and N elements, total time = O(Q * sqrt(N)); optimal when Q = N",
+            "When preferred over segment tree: non-standard operations (e.g., sort a block, recompute from scratch), or when the operation doesn't have a clean merge",
+            "Block sum invariant: must update both A[i] and block_sum[i/B] on every point update"
+          ],
+          "tags": ["Sqrt Decomposition", "Range Sum", "Point Update", "Medium"],
+          "difficulty_reasoning": "Sqrt decomposition for range sum with updates is the baseline sqrt technique — simple to implement, serves as fallback when segment trees don't apply."
+        },
+        {
+          "serial": 443,
+          "code": "CIRCSEQ",
+          "title": "Circular Sequence Minimum Rotation (Booth's Algorithm)",
+          "link": "https://www.spoj.com/problems/CIRCSEQ/",
+          "independent_difficulty": "Hard",
+          "description": "Given a circular string S, find the lexicographically smallest rotation in O(N) using Booth's algorithm.",
+          "prerequisite_data_structures": ["Failure function array on doubled string"],
+          "prerequisite_algorithms_concepts": [
+            "Booth's algorithm: finds the starting index of the lexicographically minimum rotation in O(N)",
+            "Works on the doubled string S+S; uses a modified failure function",
+            "Alternative: compare rotations using suffix array of S+S (O(N log N)); Booth's is O(N)",
+            "Naive: O(N^2) comparison of all N rotations"
+          ],
+          "learning_requirements": [
+            "Booth's algorithm: O(N) lexicographically minimum rotation; uses a failure function similar to KMP",
+            "Application: canonical form of circular sequences; necklace problem in combinatorics",
+            "Doubled string trick: concatenate S with itself; the minimum rotation is the minimum suffix of S+S with length N",
+            "Duval's algorithm: closely related; finds the Lyndon factorization which is connected to minimum rotations"
+          ],
+          "tags": ["Circular String", "Booth's Algorithm", "Minimum Rotation", "String", "Hard"],
+          "difficulty_reasoning": "Booth's algorithm for minimum rotation in O(N) requires understanding the modified failure function — simpler alternatives like suffix array of S+S are O(N log N)."
+        },
+        {
+          "serial": 444,
+          "code": "MMATRIX",
+          "title": "Matrix Chain Multiplication (Interval DP)",
+          "link": "https://www.spoj.com/problems/MMATRIX/",
+          "independent_difficulty": "Medium",
+          "description": "Given N matrices with compatible dimensions, find the minimum number of scalar multiplications needed to compute their product using optimal parenthesization.",
+          "prerequisite_data_structures": ["2D DP: dp[i][j] = min multiplications to compute matrix product i..j"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i][j] = min over k in [i,j-1] of dp[i][k] + dp[k+1][j] + dim[i-1]*dim[k]*dim[j]",
+            "dim[i] = dimensions array: matrix i has dimensions dim[i-1] × dim[i]",
+            "O(N^3) time; O(N^2) space",
+            "Knuth's optimization: this is an interval DP; if the cost satisfies the quadrangle inequality, can reduce to O(N^2)"
+          ],
+          "learning_requirements": [
+            "Matrix chain multiplication: classic O(N^3) interval DP; teaches the interval DP pattern",
+            "Dimension indexing: N matrices → N+1 dimensions; matrix i has dims[i-1] rows and dims[i] cols",
+            "Reconstruction: track split point k for each (i,j) to recover optimal parenthesization",
+            "Optimization: Knuth's O(N^2) applies here since the cost function satisfies the quadrangle inequality"
+          ],
+          "tags": ["Matrix Chain", "Interval DP", "DP Optimization", "Medium"],
+          "difficulty_reasoning": "Matrix chain multiplication is the textbook interval DP example — the dimension indexing and O(N^3) recurrence are the main implementation details."
+        },
+        {
+          "serial": 445,
+          "code": "SQNT",
+          "title": "Square Numbers (Digit DP / Counting Squares in Range)",
+          "link": "https://www.spoj.com/problems/SQNT/",
+          "independent_difficulty": "Easy",
+          "description": "Count the number of perfect squares in the range [A, B].",
+          "prerequisite_data_structures": ["Integer square root function"],
+          "prerequisite_algorithms_concepts": [
+            "Count squares in [1,N] = floor(sqrt(N))",
+            "Count squares in [A,B] = floor(sqrt(B)) - floor(sqrt(A-1))",
+            "Integer square root: use binary search or built-in sqrt + floor; verify by checking isqrt^2 <= N < (isqrt+1)^2",
+            "O(1) per query after O(1) setup"
+          ],
+          "learning_requirements": [
+            "Perfect squares in range: simple formula using integer square root; no DP needed",
+            "Integer square root pitfall: floating point sqrt may be imprecise; verify with integer comparison",
+            "Extension: count numbers with exactly k prime factors (harder; use sieve)",
+            "Counting technique: squares in [A,B] = count(B) - count(A-1) where count(N) = floor(sqrt(N))"
+          ],
+          "tags": ["Math", "Square Numbers", "Integer Square Root", "Easy"],
+          "difficulty_reasoning": "Counting perfect squares in a range uses the integer square root formula — the main pitfall is floating-point precision in the square root computation."
+        },
+        {
+          "serial": 446,
+          "code": "KNPSK",
+          "title": "Knapsack with Large W (DP with Sum Reduction)",
+          "link": "https://www.spoj.com/problems/KNPSK/",
+          "independent_difficulty": "Hard",
+          "description": "0/1 Knapsack with N items (each with weight and value) and capacity W where W can be up to 10^9 but N is small (N <= 40). Use meet-in-the-middle to solve in O(2^(N/2) log N).",
+          "prerequisite_data_structures": ["Sorted arrays of (weight, value) for two halves"],
+          "prerequisite_algorithms_concepts": [
+            "Meet in the middle: split N items into two halves A and B of size N/2",
+            "Enumerate all 2^(N/2) subsets for each half; for each subset, compute (total_weight, total_value)",
+            "For half B: sort by weight; for each weight, keep only the Pareto-optimal (max value) entries — prune dominated subsets",
+            "For each subset from half A with weight wA and value vA: find the maximum vB such that wA + wB <= W using binary search on B's sorted list",
+            "O(2^(N/2) * N/2) enumeration + O(2^(N/2) log(2^(N/2))) = O(2^(N/2) * N)"
+          ],
+          "learning_requirements": [
+            "Meet in the middle for knapsack: when W is too large for standard DP but N is small",
+            "Pareto-optimal pruning for half B: if subset B1 has weight <= B2 and value >= B2, B2 is never optimal — remove it",
+            "Binary search in pruned B: the remaining B is sorted by weight with increasing values — find max value for remaining weight",
+            "Complexity: O(2^(N/2) * N) ≈ 10^7 for N=40 — feasible"
+          ],
+          "tags": ["Knapsack", "Meet in the Middle", "Large W", "DP", "Hard"],
+          "difficulty_reasoning": "Large-W knapsack via meet-in-the-middle requires the Pareto-optimal pruning step and the binary search combination — the pruning insight is the key."
+        },
+        {
+          "serial": 447,
+          "code": "LAZYPROG",
+          "title": "Lazy Propagation Segment Tree (Range Set + Range Max)",
+          "link": "https://www.spoj.com/problems/LAZYPROG/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array, support range set operations (set all A[l..r] = v) and range max queries using a segment tree with lazy propagation.",
+          "prerequisite_data_structures": ["Segment tree with lazy set tag", "Max aggregate per node"],
+          "prerequisite_algorithms_concepts": [
+            "Lazy set tag: if node has pending_set tag, all values in its range should be set to tag value",
+            "Push down: if node has pending_set: left.max = right.max = node.pending_set; propagate tag to both children; clear node.pending_set",
+            "Range set update: if node's range fully covered, set node.max = v, node.pending_set = v; else push down and recurse",
+            "Range max query: standard with push down before accessing children"
+          ],
+          "learning_requirements": [
+            "Lazy set is different from lazy add: a set tag overwrites any previous tag (both add and set)",
+            "Combining lazy tags: a set tag 'dominates' a pending add — if you then set, the add is discarded",
+            "When both set and add are supported: need to handle tag combination carefully (set + add, add + set, etc.)",
+            "Range set is more powerful than range add: O(log N) per operation with lazy propagation"
+          ],
+          "tags": ["Segment Tree", "Lazy Propagation", "Range Set", "Range Max", "Medium"],
+          "difficulty_reasoning": "Lazy segment tree with range set (vs. range add) requires understanding the set tag's dominance — push-down and tag propagation must handle the overwrite correctly."
+        },
+        {
+          "serial": 448,
+          "code": "NKFLOW",
+          "title": "Min Cut Max Flow Theorem (Application to Image Segmentation)",
+          "link": "https://www.spoj.com/problems/NKFLOW/",
+          "independent_difficulty": "Hard",
+          "description": "Given a graph with source and sink, find the minimum cut (minimum edge capacity set separating source from sink) using max flow (max-flow = min-cut theorem).",
+          "prerequisite_data_structures": ["Max flow algorithm (Dinic's)", "BFS on residual graph for min cut identification"],
+          "prerequisite_algorithms_concepts": [
+            "Max-flow min-cut theorem: the maximum flow from s to t equals the minimum cut capacity",
+            "Finding the min cut: run max flow; in the residual graph, find all vertices reachable from s via edges with remaining capacity > 0",
+            "Min cut edges: edges from a reachable vertex to a non-reachable vertex in the residual graph",
+            "Applications: image segmentation (s-t graph cut), project selection, closure problems"
+          ],
+          "learning_requirements": [
+            "Max-flow min-cut duality: these two quantities are always equal (strong duality); fundamental theorem of flow networks",
+            "Residual graph: after running max flow, residual graph has edges with remaining capacity; BFS from s finds the reachable set",
+            "Min cut identification: after max flow, BFS in residual from s; cut edges = edges from reachable to unreachable",
+            "Project selection problem: closure problem modeled as min cut — choose a subset of projects maximizing profit - cost"
+          ],
+          "tags": ["Max Flow", "Min Cut", "Flow Networks", "Dinic's Algorithm", "Hard"],
+          "difficulty_reasoning": "Max-flow min-cut theorem application requires identifying the min cut in the residual graph after running max flow — understanding the duality and residual graph is key."
+        },
+        {
+          "serial": 449,
+          "code": "SEQFIB",
+          "title": "Sum of Fibonacci Sequence (Prefix Sum + Fast Fib)",
+          "link": "https://www.spoj.com/problems/SEQFIB/",
+          "independent_difficulty": "Easy",
+          "description": "Given N and M, compute the sum of the first N Fibonacci numbers modulo M.",
+          "prerequisite_data_structures": ["Array or matrix for Fibonacci"],
+          "prerequisite_algorithms_concepts": [
+            "Sum of first N Fibonacci numbers: F(1) + F(2) + ... + F(N) = F(N+2) - 1",
+            "For large N: use matrix exponentiation to compute F(N+2) in O(log N)",
+            "For small N: iterate directly in O(N)",
+            "Matrix: [[F(n+1)], [F(n)]] = [[1,1],[1,0]]^n * [[1],[0]]"
+          ],
+          "learning_requirements": [
+            "Fibonacci identity: sum F(1..N) = F(N+2) - 1; provable by induction or generating functions",
+            "Matrix exponentiation for Fibonacci: O(log N) per query after O(1) matrix setup",
+            "Modular arithmetic: all computations mod M",
+            "Pisano period: if many queries for different N mod same M, precompute Pisano period and use"
+          ],
+          "tags": ["Fibonacci", "Matrix Exponentiation", "Math", "Easy"],
+          "difficulty_reasoning": "Sum of Fibonacci via the F(N+2)-1 identity is a nice math insight; matrix exponentiation for large N is the implementation challenge."
+        },
+        {
+          "serial": 450,
+          "code": "ADACMPNT",
+          "title": "Component Size After Removals (Offline Reverse DSU)",
+          "link": "https://www.spoj.com/problems/ADACMPNT/",
+          "independent_difficulty": "Hard",
+          "description": "Given a graph where vertices are removed one by one, answer queries about the number of connected components or component sizes. Solve offline by reversing removals to additions.",
+          "prerequisite_data_structures": ["DSU with rollback or standard DSU processing in reverse"],
+          "prerequisite_algorithms_concepts": [
+            "Offline trick: process deletions as additions in reverse; start from the final state (all deletions applied) and add vertices back",
+            "Final state: only the vertices not deleted are present; build initial DSU for this state",
+            "Reverse processing: for each deletion (in reverse order of when they happened), add the vertex back and union with all its existing neighbors",
+            "Query at time t: after processing the reverse order up to time t, the DSU reflects the graph state at time t"
+          ],
+          "learning_requirements": [
+            "Offline reverse deletion: convert hard deletion queries to easier insertion queries processed in reverse",
+            "Final state construction: determine which vertices/edges are present in the end state",
+            "Re-insertion: for each vertex added back (in reverse removal order), union it with all neighbors present at that point",
+            "Persistent DSU: alternative approach — O(N log N) with rollback DSU for each query"
+          ],
+          "tags": ["DSU", "Offline", "Reverse Deletion", "Connected Components", "Hard"],
+          "difficulty_reasoning": "Offline reverse DSU for deletion queries is a clever technique — recognizing that additions are easier than deletions and reversing the process is the key insight."
+        },
+        {
+          "serial": 451,
+          "code": "BALNUM",
+          "title": "Balanced Numbers (Digit DP)",
+          "link": "https://www.spoj.com/problems/BALNUM/",
+          "independent_difficulty": "Hard",
+          "description": "Count 'balanced' numbers in [A, B] where a balanced number has all even digits appearing an odd number of times and all odd digits appearing an even number of times.",
+          "prerequisite_data_structures": ["Digit DP with bitmask state for parity of digit counts"],
+          "prerequisite_algorithms_concepts": [
+            "Digit DP: count balanced numbers in [0, N]; answer for [A,B] = count(B) - count(A-1)",
+            "State: (position, bitmask, tight, started) where bitmask tracks parity of occurrences of digits 0-9",
+            "Bitmask of 10 bits: bit i = 1 if digit i has appeared an odd number of times so far",
+            "Final check: number is balanced if for each even digit d: bit d = 1 (odd count) and for each odd digit d: bit d = 0 (even count)"
+          ],
+          "learning_requirements": [
+            "Digit DP: count numbers with certain digit properties in a range; standard template",
+            "State space: O(N * 2^10 * 2 * 2) = O(N * 1024 * 4) states; N = number of digits",
+            "Balanced condition check: at the end, verify parity bitmask satisfies the condition (even digits odd count, odd digits even count)",
+            "Tight constraint: if tight = true, current digit can't exceed the corresponding digit of N"
+          ],
+          "tags": ["Digit DP", "Bitmask", "Number Theory", "Counting", "Hard"],
+          "difficulty_reasoning": "Balanced number digit DP requires a 10-bit parity bitmask as state — the digit DP template with bitmask tracking is the main challenge."
+        },
+        {
+          "serial": 452,
+          "code": "YODACODE",
+          "title": "Matrix Rotation and Transposition (Implementation)",
+          "link": "https://www.spoj.com/problems/YODACODE/",
+          "independent_difficulty": "Easy",
+          "description": "Given an N×M matrix, perform 90-degree clockwise rotations and transpose operations.",
+          "prerequisite_data_structures": ["2D array"],
+          "prerequisite_algorithms_concepts": [
+            "Transpose: swap rows and columns; new[j][i] = old[i][j]; produces M×N matrix from N×M",
+            "90° clockwise rotation: new[j][N-1-i] = old[i][j]; or transpose then reverse each row",
+            "90° counter-clockwise: new[M-1-j][i] = old[i][j]; or reverse each row then transpose",
+            "180° rotation: reverse the entire matrix (reverse rows, then reverse each row)"
+          ],
+          "learning_requirements": [
+            "Matrix rotation: all rotations can be expressed as combinations of transpose and row/column reversals",
+            "In-place rotation: for square matrices, rotate in 4-element cycles without extra space",
+            "Non-square matrices: rotation changes dimensions; need to create a new matrix",
+            "Coordinate formula: 90° CW rotation maps (i,j) → (j, N-1-i) in the new matrix"
+          ],
+          "tags": ["Matrix", "Rotation", "Transpose", "Implementation", "Easy"],
+          "difficulty_reasoning": "Matrix rotation and transposition are pure implementation problems — understanding the coordinate transformations avoids common off-by-one errors."
+        },
+        {
+          "serial": 453,
+          "code": "CTRICK",
+          "title": "Count Inversions in Segment (BIT + Offline)",
+          "link": "https://www.spoj.com/problems/CTRICK/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array A and Q queries each asking for the inversion count in a subarray A[l..r], answer offline using a persistent BIT or merge sort tree.",
+          "prerequisite_data_structures": ["Persistent BIT or offline CDQ D&C for range inversion queries"],
+          "prerequisite_algorithms_concepts": [
+            "Range inversion count: number of pairs (i,j) with l <= i < j <= r and A[i] > A[j]",
+            "Persistent BIT: version i contains counts for A[0..i]; inversion contribution of A[i] among A[0..i-1] = BIT.query(max) - BIT.query(A[i])",
+            "Range inversion [l,r]: inversions in [0,r] - inversions in [0,l-1] - inversions between A[0..l-1] and A[l..r]",
+            "The cross-term (inversions between prefix and suffix) makes this harder than prefix inversion counts"
+          ],
+          "learning_requirements": [
+            "Prefix inversion count: easy with BIT; cumInv[i] = total inversions in A[0..i-1]",
+            "Range inversion decomposition: inv[l,r] = inv[0,r] - inv[0,l-1] - cross(l-1, l..r)",
+            "Cross term: count elements in A[0..l-1] that are > elements in A[l..r] — a 2D problem",
+            "CDQ approach: offline 3D reduction; O(N log^2 N + Q log^2 N)"
+          ],
+          "tags": ["Inversions", "Range Query", "CDQ D&C", "Persistent BIT", "Hard"],
+          "difficulty_reasoning": "Range inversion counting requires decomposing the range into a prefix and a cross term — the cross term between the prefix and range is a 2D problem requiring CDQ or persistence."
+        },
+        {
+          "serial": 454,
+          "code": "SUMFIBO",
+          "title": "Sum of Fibonacci on Interval (Matrix Exp + Prefix Fib)",
+          "link": "https://www.spoj.com/problems/SUMFIBO/",
+          "independent_difficulty": "Medium",
+          "description": "Given Q queries each asking for the sum of Fibonacci numbers F(l) + F(l+1) + ... + F(r), answer each in O(log N) using Fibonacci identities.",
+          "prerequisite_data_structures": ["Matrix exponentiation for fast Fibonacci"],
+          "prerequisite_algorithms_concepts": [
+            "Sum identity: F(1) + F(2) + ... + F(N) = F(N+2) - 1",
+            "Range sum F(l) + ... + F(r) = (F(r+2) - 1) - (F(l+1) - 1) = F(r+2) - F(l+1)",
+            "Compute F(n) in O(log N) via matrix exponentiation",
+            "For many queries: precompute F values if N is small; use matrix exp per query if N is large"
+          ],
+          "learning_requirements": [
+            "Fibonacci range sum = F(r+2) - F(l+1): derived from the prefix sum identity",
+            "Matrix exponentiation: [[1,1],[1,0]]^n gives Fibonacci in O(log N)",
+            "Modular arithmetic: compute all values mod given prime",
+            "Fast Fibonacci (alternative): the fast doubling algorithm F(2n) = F(n)*(2F(n+1)-F(n)), F(2n+1) = F(n)^2+F(n+1)^2"
+          ],
+          "tags": ["Fibonacci", "Matrix Exponentiation", "Prefix Sum", "Medium"],
+          "difficulty_reasoning": "Fibonacci range sum uses the F(r+2)-F(l+1) identity combined with matrix exponentiation for fast computation — connecting the identity derivation to the matrix formula."
+        },
+        {
+          "serial": 455,
+          "code": "TRICOUNT",
+          "title": "Count Triangles in Graph (Adjacency Matrix or Sorting)",
+          "link": "https://www.spoj.com/problems/TRICOUNT/",
+          "independent_difficulty": "Hard",
+          "description": "Given an undirected graph, count the number of triangles (sets of 3 vertices all pairwise connected) in O(M * sqrt(M)).",
+          "prerequisite_data_structures": ["Adjacency list with degree ordering", "Hash set for neighbor lookup"],
+          "prerequisite_algorithms_concepts": [
+            "Triangle counting: naive O(N^3) or O(M^(3/2)) via orient edges from low to high degree",
+            "Orient edges: direct each edge from lower-degree to higher-degree vertex (break ties by index)",
+            "Count triangles: for each edge (u,v) in oriented graph, count common neighbors of u and v in the oriented graph",
+            "Complexity: each node has at most sqrt(M) outgoing edges in the oriented graph → O(M * sqrt(M)) total"
+          ],
+          "learning_requirements": [
+            "Triangle counting O(M * sqrt(M)): orient edges by degree; high-degree nodes have few outgoing edges in orientation",
+            "Degree bound in directed orientation: any node has out-degree <= sqrt(M) after orientation by degree",
+            "Hash set for adjacency: O(1) neighbor lookup; check if each pair of outgoing neighbors are connected",
+            "Matrix method: A^3 trace / 6 = triangle count; O(N^3) or O(N^2.37) with fast matrix multiplication"
+          ],
+          "tags": ["Triangle Counting", "Graph", "Adjacency", "Hard"],
+          "difficulty_reasoning": "O(M * sqrt(M)) triangle counting via edge orientation by degree requires the key insight about out-degree bounds after orientation — a clever graph algorithm."
+        }
+      ]
+    }
+  ],
+  "part10_summary_table": [
+    { "serial": 411, "code": "DYNACON1",  "title": "Dynamic Tree Connectivity Link-Cut Tree",         "topic": "Link-Cut Trees",                  "independent_difficulty": "Hard" },
+    { "serial": 412, "code": "DYNACON2",  "title": "Dynamic Tree Path Max LCT Aggregates",           "topic": "Link-Cut Trees",                  "independent_difficulty": "Hard" },
+    { "serial": 413, "code": "VIRTTREE",  "title": "Virtual Tree DP on Important Nodes",             "topic": "Virtual Tree",                    "independent_difficulty": "Hard" },
+    { "serial": 414, "code": "QTREE7",    "title": "Query Tree VII Color Flip Max Independent Set",  "topic": "Virtual Tree",                    "independent_difficulty": "Hard" },
+    { "serial": 415, "code": "KQUERY3",   "title": "K-th Smallest in Range Wavelet Tree",            "topic": "Wavelet Tree",                    "independent_difficulty": "Hard" },
+    { "serial": 416, "code": "ORDSEQ",    "title": "Range Rank Order Statistics Wavelet Tree",       "topic": "Wavelet Tree",                    "independent_difficulty": "Hard" },
+    { "serial": 417, "code": "NSUBSTR",   "title": "Distinct Substrings Suffix Automaton SAM",       "topic": "Suffix Automaton (SAM)",           "independent_difficulty": "Hard" },
+    { "serial": 418, "code": "STRMATCH",  "title": "Substring Occurrences SAM Endpos Count",        "topic": "Suffix Automaton (SAM)",           "independent_difficulty": "Hard" },
+    { "serial": 419, "code": "PALINDR",   "title": "Distinct Palindromes Palindromic Tree Eertree",  "topic": "Palindromic Tree (Eertree)",       "independent_difficulty": "Hard" },
+    { "serial": 420, "code": "EERTREE",   "title": "Palindrome Factorization Eertree Series Links",  "topic": "Palindromic Tree (Eertree)",       "independent_difficulty": "Hard" },
+    { "serial": 421, "code": "DRIVERS",   "title": "Min Spanning Arborescence Edmonds Chu-Liu",     "topic": "Directed MST (Edmonds)",           "independent_difficulty": "Hard" },
+    { "serial": 422, "code": "KATHTHO",   "title": "Min Cost Arborescence Reconstruction",           "topic": "Directed MST (Edmonds)",           "independent_difficulty": "Hard" },
+    { "serial": 423, "code": "LCA",        "title": "LCA Binary Lifting Sparse Table",               "topic": "Offline LCA and Tarjan LCA",      "independent_difficulty": "Medium" },
+    { "serial": 424, "code": "LCATRJAN",  "title": "LCA Tarjan Offline DSU Algorithm",               "topic": "Offline LCA and Tarjan LCA",      "independent_difficulty": "Medium" },
+    { "serial": 425, "code": "FGRAPH",    "title": "Functional Graph Rho Cycle Detection",           "topic": "Functional Graphs",               "independent_difficulty": "Medium" },
+    { "serial": 426, "code": "KSTEPS",    "title": "K Steps in Functional Graph Binary Lifting",    "topic": "Functional Graphs",               "independent_difficulty": "Medium" },
+    { "serial": 427, "code": "BABLOG",    "title": "Baby-Step Giant-Step Discrete Log mod p",        "topic": "Number Theory IV",                "independent_difficulty": "Hard" },
+    { "serial": 428, "code": "PRIMROOT",  "title": "Primitive Root Generator Z_p*",                  "topic": "Number Theory IV",                "independent_difficulty": "Hard" },
+    { "serial": 429, "code": "POLYSQ",    "title": "Polynomial Roots mod p Finite Field",            "topic": "Number Theory IV",                "independent_difficulty": "Hard" },
+    { "serial": 430, "code": "UFDS",      "title": "Sqrt Decomp Offline Range Update Point Query",   "topic": "Sqrt Decomposition II",           "independent_difficulty": "Hard" },
+    { "serial": 431, "code": "DQUERY",    "title": "D-Query Distinct Count Range Mo's Algorithm",   "topic": "Sqrt Decomposition II",           "independent_difficulty": "Medium" },
+    { "serial": 432, "code": "MBIPART",   "title": "Max Bipartite Matching Hopcroft-Karp",           "topic": "Bipartite Matching Advanced",     "independent_difficulty": "Hard" },
+    { "serial": 433, "code": "MCONTEST",  "title": "Min Vertex Cover König's Theorem",              "topic": "Bipartite Matching Advanced",     "independent_difficulty": "Hard" },
+    { "serial": 434, "code": "TOPOSORT",  "title": "Topological Sort Count Orderings Kahn's",       "topic": "Topological Sort Advanced",       "independent_difficulty": "Medium" },
+    { "serial": 435, "code": "DAGPATH",   "title": "Longest Path in DAG Topological DP",            "topic": "Topological Sort Advanced",       "independent_difficulty": "Medium" },
+    { "serial": 436, "code": "NKJUMP",    "title": "Frog Jump 1D DP Conditional Transitions",       "topic": "More Classic SPOJ X",             "independent_difficulty": "Easy" },
+    { "serial": 437, "code": "MAXSUMSQ",  "title": "Maximum Subarray Sum Kadane's Algorithm",       "topic": "More Classic SPOJ X",             "independent_difficulty": "Easy" },
+    { "serial": 438, "code": "WATER",     "title": "Trapping Rain Water Two Pointer Prefix Max",    "topic": "More Classic SPOJ X",             "independent_difficulty": "Easy" },
+    { "serial": 439, "code": "NKTHSTR",   "title": "K-th Lexicographic String Trie Descent",        "topic": "More Classic SPOJ X",             "independent_difficulty": "Medium" },
+    { "serial": 440, "code": "SPOJ2",     "title": "Nim Coins Sprague-Grundy Game Theory",          "topic": "More Classic SPOJ X",             "independent_difficulty": "Medium" },
+    { "serial": 441, "code": "FIBDP",     "title": "Fibonacci Tiling DP Matrix Exponentiation",     "topic": "More Classic SPOJ X",             "independent_difficulty": "Easy" },
+    { "serial": 442, "code": "ROOTCIPH",  "title": "Sqrt Decomp Range Sum Point Update",            "topic": "More Classic SPOJ X",             "independent_difficulty": "Medium" },
+    { "serial": 443, "code": "CIRCSEQ",   "title": "Lexicographically Min Rotation Booth's Algo",   "topic": "More Classic SPOJ X",             "independent_difficulty": "Hard" },
+    { "serial": 444, "code": "MMATRIX",   "title": "Matrix Chain Multiplication Interval DP",       "topic": "More Classic SPOJ X",             "independent_difficulty": "Medium" },
+    { "serial": 445, "code": "SQNT",      "title": "Count Perfect Squares in Range",                "topic": "More Classic SPOJ X",             "independent_difficulty": "Easy" },
+    { "serial": 446, "code": "KNPSK",     "title": "Knapsack Large W Meet in the Middle",           "topic": "More Classic SPOJ X",             "independent_difficulty": "Hard" },
+    { "serial": 447, "code": "LAZYPROG",  "title": "Lazy Seg Tree Range Set Range Max",             "topic": "More Classic SPOJ X",             "independent_difficulty": "Medium" },
+    { "serial": 448, "code": "NKFLOW",    "title": "Min Cut Max Flow Theorem Application",           "topic": "More Classic SPOJ X",             "independent_difficulty": "Hard" },
+    { "serial": 449, "code": "SEQFIB",    "title": "Sum of First N Fibonacci Fast Fib Identity",    "topic": "More Classic SPOJ X",             "independent_difficulty": "Easy" },
+    { "serial": 450, "code": "ADACMPNT",  "title": "Component Size Reverse DSU Offline Deletion",  "topic": "More Classic SPOJ X",             "independent_difficulty": "Hard" },
+    { "serial": 451, "code": "BALNUM",    "title": "Balanced Numbers Digit DP Parity Bitmask",      "topic": "More Classic SPOJ X",             "independent_difficulty": "Hard" },
+    { "serial": 452, "code": "YODACODE",  "title": "Matrix Rotation Transposition 90 Degrees",     "topic": "More Classic SPOJ X",             "independent_difficulty": "Easy" },
+    { "serial": 453, "code": "CTRICK",    "title": "Range Inversion Count CDQ Persistent BIT",      "topic": "More Classic SPOJ X",             "independent_difficulty": "Hard" },
+    { "serial": 454, "code": "SUMFIBO",   "title": "Sum Fibonacci Interval Matrix Exponentiation",  "topic": "More Classic SPOJ X",             "independent_difficulty": "Medium" },
+    { "serial": 455, "code": "TRICOUNT",  "title": "Triangle Count Graph Edge Orientation",         "topic": "More Classic SPOJ X",             "independent_difficulty": "Hard" }
+  ],
+  "combined_grand_totals": {
+    "part1_to_part9_problems": 410,
+    "part10_problems": 45,
+    "total_combined": 455,
+    "total_topics_across_all_files": 153
+  },
+  "part10_difficulty_breakdown": {
+    "Easy":   ["NKJUMP", "MAXSUMSQ", "WATER", "FIBDP", "SQNT", "SEQFIB", "YODACODE"],
+    "Medium": ["LCA", "LCATRJAN", "FGRAPH", "KSTEPS", "DQUERY", "TOPOSORT", "DAGPATH", "NKTHSTR", "SPOJ2", "ROOTCIPH", "MMATRIX", "LAZYPROG", "SUMFIBO"],
+    "Hard":   ["DYNACON1", "DYNACON2", "VIRTTREE", "QTREE7", "KQUERY3", "ORDSEQ", "NSUBSTR", "STRMATCH", "PALINDR", "EERTREE", "DRIVERS", "KATHTHO", "BABLOG", "PRIMROOT", "POLYSQ", "UFDS", "MBIPART", "MCONTEST", "KNPSK", "NKFLOW", "ADACMPNT", "BALNUM", "CTRICK", "TRICOUNT", "CIRCSEQ"]
+  }
+}

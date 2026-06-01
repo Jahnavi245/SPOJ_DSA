@@ -1,0 +1,13 @@
+{
+  "name": "spoj-dsa-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static SPOJ DSA dashboard and dataset generator",
+  "type": "module",
+  "scripts": {
+    "build:data": "node ./build_dataset.mjs"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  }
+}

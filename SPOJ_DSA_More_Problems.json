@@ -1,0 +1,944 @@
+{
+  "title": "SPOJ DSA Problem Set — Part 3 (Additional Problems)",
+  "note": "Continues from SPOJ_DSA_Extended_Problems.json (serials 64-114). Serials start at 115.",
+  "generated": "May 2026",
+  "additional_problems_count": 38,
+  "new_topics": [
+    {
+      "id": 34,
+      "topic": "Number Theory Extended",
+      "problems": [
+        {
+          "serial": 115,
+          "code": "FCTRL",
+          "title": "Factorial",
+          "link": "https://www.spoj.com/problems/FCTRL/",
+          "independent_difficulty": "Easy",
+          "description": "Given N (up to 10^31 or large), find the number of trailing zeros in N!.",
+          "prerequisite_data_structures": ["Integer arithmetic (64-bit or big int)"],
+          "prerequisite_algorithms_concepts": [
+            "Legendre's formula: trailing zeros = sum(floor(N/5) + floor(N/25) + floor(N/125) + ...)",
+            "Why only factor 5 matters: there are always more factors of 2 than 5 in N!",
+            "Iteration terminates when 5^k > N"
+          ],
+          "learning_requirements": [
+            "Legendre's formula for prime p in N!: sum(floor(N/p^k)) for k=1,2,...",
+            "Trailing zeros = min(count of 2s, count of 5s) = count of 5s",
+            "How to handle very large N using long long or BigInteger"
+          ],
+          "tags": ["Number Theory", "Factorial", "Legendre's Formula", "Math", "Easy"],
+          "difficulty_reasoning": "A classic problem; once Legendre's formula is known, implementation is trivial."
+        },
+        {
+          "serial": 116,
+          "code": "LASTDIG",
+          "title": "The Last Digit",
+          "link": "https://www.spoj.com/problems/LASTDIG/",
+          "independent_difficulty": "Easy",
+          "description": "Given two numbers A and B, find the last digit of A^B.",
+          "prerequisite_data_structures": ["Simple integer variables"],
+          "prerequisite_algorithms_concepts": [
+            "Last digits of powers follow cycles: 2→2,4,8,6 (period 4); 3→3,9,7,1 (period 4); 7→7,9,3,1 (period 4); 8→8,4,2,6 (period 4)",
+            "Digits 0,1,5,6 always end in themselves (period 1); 4,9 have period 2",
+            "Special case: B=0 → last digit is 1 (for A≠0)"
+          ],
+          "learning_requirements": [
+            "Cyclicity of unit digits under repeated multiplication",
+            "Table of cycles for each digit 0–9",
+            "Reduce exponent: use B mod (cycle_length) to find last digit"
+          ],
+          "tags": ["Math", "Number Theory", "Fast Exponentiation", "Cyclic Pattern", "Easy"],
+          "difficulty_reasoning": "Purely pattern-based; learning the cycles for each digit is the only challenge."
+        },
+        {
+          "serial": 117,
+          "code": "ETFD",
+          "title": "Euler's Totient Function Display",
+          "link": "https://www.spoj.com/problems/ETFD/",
+          "independent_difficulty": "Medium",
+          "description": "Compute Euler's totient function phi(N) for multiple test cases efficiently.",
+          "prerequisite_data_structures": ["Sieve array of size N", "Prime factor list"],
+          "prerequisite_algorithms_concepts": [
+            "Euler's totient: phi(n) = n * product(1 - 1/p) for each distinct prime factor p of n",
+            "Sieve-based computation: initialize phi[i]=i; for each prime p (via sieve), multiply phi[multiples of p] by (p-1)/p",
+            "Single number: trial division to find prime factors, apply formula"
+          ],
+          "learning_requirements": [
+            "phi(n) = number of integers in [1,n] coprime to n",
+            "Multiplicative property: phi(mn) = phi(m)*phi(n) for gcd(m,n)=1",
+            "phi(p^k) = p^(k-1) * (p-1) for prime p",
+            "Sieve for phi: for each prime p, for each multiple m of p, phi[m] = phi[m] / p * (p-1)"
+          ],
+          "tags": ["Number Theory", "Euler's Totient", "Sieve", "Math", "Prime Factorization"],
+          "difficulty_reasoning": "Requires understanding the multiplicative structure of phi and implementing a sieve correctly."
+        },
+        {
+          "serial": 118,
+          "code": "VLATTICE",
+          "title": "Visible Lattice Points",
+          "link": "https://www.spoj.com/problems/VLATTICE/",
+          "independent_difficulty": "Hard",
+          "description": "In an N×N×N 3D grid, count lattice points (x,y,z) with 0 ≤ x,y,z ≤ N that are visible from the origin (no other lattice point lies strictly between origin and the point).",
+          "prerequisite_data_structures": ["Euler's totient sieve array", "Prefix sum of phi values"],
+          "prerequisite_algorithms_concepts": [
+            "A point (x,y,z) is visible iff gcd(x,y,z) = 1",
+            "Special cases: axis points (one coordinate nonzero: 3 points), face points (one coordinate zero), interior",
+            "Use Mobius inversion or sum of Euler's totient to count coprime triples",
+            "Answer = 3 (axis) + 3*sum(phi(i), i=2..N) (face edges) + interior count via 3D Euler sum"
+          ],
+          "learning_requirements": [
+            "Visibility = gcd = 1 condition",
+            "Euler's totient sieve up to N",
+            "How to handle all cases: origin, axes, face edges, interior",
+            "3D Mobius inversion: count (x,y,z) with gcd=1 using inclusion-exclusion"
+          ],
+          "tags": ["Number Theory", "Euler's Totient", "Mobius Inversion", "Counting", "3D Geometry", "Hard"],
+          "difficulty_reasoning": "Requires correct case analysis for 0-coordinate points plus totient sieve for interior/face counting."
+        },
+        {
+          "serial": 119,
+          "code": "FIBOSUM",
+          "title": "Fibonacci Sum",
+          "link": "https://www.spoj.com/problems/FIBOSUM/",
+          "independent_difficulty": "Hard",
+          "description": "Given L and R (up to 10^9), compute F(L) + F(L+1) + ... + F(R) mod 10^9+7, where F is the Fibonacci sequence.",
+          "prerequisite_data_structures": ["2×2 matrix for matrix exponentiation"],
+          "prerequisite_algorithms_concepts": [
+            "Matrix exponentiation to compute F(n) in O(log n)",
+            "Fibonacci prefix sum identity: sum(F(1)..F(n)) = F(n+2) - 1",
+            "Answer = (F(R+2) - F(L+1)) mod M using the prefix sum identity"
+          ],
+          "learning_requirements": [
+            "Standard Fibonacci matrix: [[1,1],[1,0]]^n gives [F(n+1), F(n); F(n), F(n-1)]",
+            "Prefix sum identity derivation: F(1)+...+F(n) = F(n+2) - 1",
+            "Modular arithmetic with subtraction: add M before taking mod to avoid negatives"
+          ],
+          "tags": ["Math", "Fibonacci", "Matrix Exponentiation", "Number Theory", "Modular Arithmetic", "Hard"],
+          "difficulty_reasoning": "Matrix exponentiation for Fibonacci is standard; combining with prefix sum identity and large range makes it non-trivial."
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "topic": "Sorting & Array Classics",
+      "problems": [
+        {
+          "serial": 120,
+          "code": "HACKRNDM",
+          "title": "Hacking the Random Number Generator",
+          "link": "https://www.spoj.com/problems/HACKRNDM/",
+          "independent_difficulty": "Easy",
+          "description": "Given N numbers, count the number of pairs (i, j) with i < j such that |A[i] - A[j]| = K.",
+          "prerequisite_data_structures": ["Sorted array", "Hash set (unordered_set)"],
+          "prerequisite_algorithms_concepts": [
+            "Sort + two pointers: maintain two pointers; advance the left if diff < K, right if diff > K, count if diff == K",
+            "Hash set approach: for each element x, check if x+K exists in the set; handles K=0 as special case (count duplicates)",
+            "Handle K=0 separately: count pairs among identical values"
+          ],
+          "learning_requirements": [
+            "Two-pointer technique on sorted arrays for difference problems",
+            "Hash set lookup for O(N) expected solution",
+            "Edge case: K=0 means counting duplicate pairs — use (freq*(freq-1))/2"
+          ],
+          "tags": ["Sorting", "Two Pointers", "Hashing", "Array", "Pair Counting", "Easy"],
+          "difficulty_reasoning": "Classic two-pointer or hash-set problem; K=0 edge case is the main trap."
+        },
+        {
+          "serial": 121,
+          "code": "NOTATRI",
+          "title": "Not a Triangle",
+          "link": "https://www.spoj.com/problems/NOTATRI/",
+          "independent_difficulty": "Easy",
+          "description": "Given N stick lengths, count the number of triplets that CANNOT form a triangle.",
+          "prerequisite_data_structures": ["Sorted array"],
+          "prerequisite_algorithms_concepts": [
+            "Triangle inequality: three sides a ≤ b ≤ c form a triangle iff a+b > c",
+            "Cannot form: a+b ≤ c (for sorted triple)",
+            "After sorting, for fixed (i,j), all k > upper_bound(A[i]+A[j]) fail; binary search to count"
+          ],
+          "learning_requirements": [
+            "Sorting to enforce a ≤ b ≤ c ordering",
+            "Binary search to find cutoff for third element",
+            "Complementary counting: total_triples - valid_triples = non-triangles (or count directly)"
+          ],
+          "tags": ["Sorting", "Binary Search", "Greedy", "Triangle Inequality", "Counting", "Easy"],
+          "difficulty_reasoning": "Sorting + binary search for each pair; straightforward once the non-triangle condition is clear."
+        },
+        {
+          "serial": 122,
+          "code": "JNEXT",
+          "title": "Jnext",
+          "link": "https://www.spoj.com/problems/JNEXT/",
+          "independent_difficulty": "Easy",
+          "description": "Given a sequence of numbers, find the next lexicographically greater permutation.",
+          "prerequisite_data_structures": ["Array"],
+          "prerequisite_algorithms_concepts": [
+            "Next permutation algorithm: (1) find rightmost index i where A[i] < A[i+1]; (2) find rightmost j > i where A[j] > A[i]; (3) swap A[i] and A[j]; (4) reverse the suffix A[i+1..]",
+            "If no such i exists, the sequence is the last permutation (already sorted descending)"
+          ],
+          "learning_requirements": [
+            "Why reversing the suffix after swap gives the lexicographically smallest next arrangement",
+            "The two-step process: find break point, then find successor",
+            "std::next_permutation in C++ implements this algorithm"
+          ],
+          "tags": ["Permutation", "Array", "Lexicographic Order", "Greedy", "Easy"],
+          "difficulty_reasoning": "Standard algorithm; understanding the correctness proof is the main learning."
+        },
+        {
+          "serial": 123,
+          "code": "BSORT",
+          "title": "Bubble Sort",
+          "link": "https://www.spoj.com/problems/BSORT/",
+          "independent_difficulty": "Easy",
+          "description": "Given a sequence, find the minimum number of swaps required to sort it using bubble sort (adjacent swaps only).",
+          "prerequisite_data_structures": ["Array", "BIT (Fenwick Tree)"],
+          "prerequisite_algorithms_concepts": [
+            "Each adjacent swap in bubble sort removes exactly one inversion",
+            "Minimum swaps = number of inversions in the sequence",
+            "Count inversions using merge sort (O(N log N)) or BIT"
+          ],
+          "learning_requirements": [
+            "Inversion definition: pair (i,j) where i < j but A[i] > A[j]",
+            "Merge sort inversion count: during merge, when right element is placed before left elements, add count of remaining left elements",
+            "BIT inversion count: process right to left; for element x, query BIT for count of elements < x already processed; update BIT at position x"
+          ],
+          "tags": ["Sorting", "Inversions", "BIT", "Merge Sort", "Bubble Sort", "Easy"],
+          "difficulty_reasoning": "The connection between bubble sort swaps and inversions is the key insight; BIT makes it O(N log N)."
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "topic": "Extended String Problems",
+      "problems": [
+        {
+          "serial": 124,
+          "code": "TRIP",
+          "title": "Trips",
+          "link": "https://www.spoj.com/problems/TRIP/",
+          "independent_difficulty": "Medium",
+          "description": "Given two strings S1 and S2, find the number of distinct longest common subsequences (LCS).",
+          "prerequisite_data_structures": ["2D DP array for LCS length", "2D DP array for LCS count"],
+          "prerequisite_algorithms_concepts": [
+            "Standard LCS DP: L[i][j] = LCS length of S1[0..i-1] and S2[0..j-1]",
+            "Count DP: if S1[i]==S2[j], cnt[i][j] = cnt[i-1][j-1]; if L[i-1][j] > L[i][j-1]: cnt from top; if L[i][j-1] > L[i-1][j]: cnt from left; if equal: cnt = cnt[i-1][j] + cnt[i][j-1] (with deduplication for shared subproblems)",
+            "Deduplication: if S1[i]==S2[j] and the count was already added via the same character elsewhere, avoid double counting"
+          ],
+          "learning_requirements": [
+            "LCS length DP recurrence",
+            "Why counting distinct LCS is harder than counting all LCS",
+            "Handling duplicate characters requires checking if the character was already used in the same way from an earlier position"
+          ],
+          "tags": ["DP", "LCS", "Counting", "String", "Dynamic Programming", "Medium"],
+          "difficulty_reasoning": "LCS length is standard; counting distinct LCS requires careful deduplication logic — a subtle extension."
+        },
+        {
+          "serial": 125,
+          "code": "ANARC09A",
+          "title": "Seinfeld",
+          "link": "https://www.spoj.com/problems/ANARC09A/",
+          "independent_difficulty": "Medium",
+          "description": "Given a string of '{' and '}' brackets, find the minimum number of bracket flips to make the string a valid bracket sequence.",
+          "prerequisite_data_structures": ["String", "Integer counters"],
+          "prerequisite_algorithms_concepts": [
+            "Greedy scan: maintain open_count; on '{', increment; on '}', if open_count > 0 decrement (matched), else flip it (open_count++, flips++)",
+            "After scan, open_count unmatched '{' remain; each pair needs one flip: flips += open_count/2",
+            "Total flips = flips from unmatched '}' + ceil(remaining_open/2)"
+          ],
+          "learning_requirements": [
+            "Greedy matching of brackets left to right",
+            "Why remaining unmatched '{' at the end must be handled in pairs (flip middle pair to convert '{{' to '{}', etc.)",
+            "Minimum flips = number of unmatched '}' (flip to '{') + unmatched_open/2 (pair them up)"
+          ],
+          "tags": ["Greedy", "Stack", "Brackets", "String", "Medium"],
+          "difficulty_reasoning": "The two-phase greedy (left-to-right matching, then pairing remaining opens) is non-obvious."
+        },
+        {
+          "serial": 126,
+          "code": "YODANESS",
+          "title": "Yodaness Level",
+          "link": "https://www.spoj.com/problems/YODANESS/",
+          "independent_difficulty": "Medium",
+          "description": "Given the standard ordering of N words and a Yoda sentence (same N words, reordered), compute the number of inversions — the 'Yodaness level'.",
+          "prerequisite_data_structures": ["BIT (Fenwick Tree)", "Hash map for word-to-index mapping"],
+          "prerequisite_algorithms_concepts": [
+            "Map each word to its index in the standard ordering",
+            "Translate Yoda sentence to a permutation array using the mapping",
+            "Count inversions in the permutation using BIT: for each position, query how many already-processed elements are larger"
+          ],
+          "learning_requirements": [
+            "BIT-based inversion count: process elements left to right; query BIT for sum in range (x+1, N) to get count of larger previous elements; update BIT at position x",
+            "Word-to-index mapping via std::map or std::unordered_map",
+            "Alternatively: merge sort inversion count"
+          ],
+          "tags": ["BIT", "Inversions", "Permutation", "Counting", "String", "Medium"],
+          "difficulty_reasoning": "Requires the reduction from word-ordering to integer permutation, then standard BIT inversion count."
+        },
+        {
+          "serial": 127,
+          "code": "SUBST1",
+          "title": "New Distinct Substrings",
+          "link": "https://www.spoj.com/problems/SUBST1/",
+          "independent_difficulty": "Hard",
+          "description": "Given a string S, count the number of distinct non-empty substrings.",
+          "prerequisite_data_structures": ["Suffix Array", "LCP array", "or Suffix Automaton (SAM)"],
+          "prerequisite_algorithms_concepts": [
+            "Suffix array approach: build SA; compute LCP array via Kasai's algorithm; answer = N*(N+1)/2 - sum(LCP[i])",
+            "Intuition: each suffix SA[i] contributes (N - SA[i] - LCP[i]) new substrings (those not shared with the previous suffix)",
+            "SAM approach: answer = sum over all states v of (len[v] - len[link[v]])"
+          ],
+          "learning_requirements": [
+            "Suffix array construction (O(N log^2 N) or O(N log N))",
+            "Kasai's LCP algorithm: O(N) using the previous suffix's LCP value (at least LCP[prev]-1)",
+            "Why N*(N+1)/2 - sum(LCP) counts distinct substrings: total substrings minus duplicates",
+            "Suffix Automaton: each state represents a set of substrings; length range [len[link[v]]+1, len[v]]"
+          ],
+          "tags": ["Suffix Array", "LCP", "Suffix Automaton", "String", "Counting", "Advanced String", "Hard"],
+          "difficulty_reasoning": "Requires either SA+LCP or SAM — both are advanced data structures; Kasai's algorithm and the counting formula add complexity."
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "topic": "Combinatorics & Probability",
+      "problems": [
+        {
+          "serial": 128,
+          "code": "BISHOPS",
+          "title": "Bishops",
+          "link": "https://www.spoj.com/problems/BISHOPS/",
+          "independent_difficulty": "Easy",
+          "description": "Find the maximum number of non-attacking bishops that can be placed on an N×N chessboard.",
+          "prerequisite_data_structures": ["None (pure math)"],
+          "prerequisite_algorithms_concepts": [
+            "Bishops attack along diagonals; the board splits into two independent sets (black diagonals, white diagonals)",
+            "Maximum bishops = 2*(N-1) for N ≥ 2: place N-1 on top row (columns 1..N-1) and N-1 on bottom row (columns 2..N)",
+            "For N=1: answer = 1"
+          ],
+          "learning_requirements": [
+            "Diagonal independence: bishops on different-colored diagonal sets never attack each other",
+            "Why 2N-2 is optimal: one bishop per diagonal, and the two corner diagonals of the same color overlap",
+            "The two-color decomposition of a chessboard by diagonal direction"
+          ],
+          "tags": ["Math", "Combinatorics", "Chessboard", "Bishops", "Easy"],
+          "difficulty_reasoning": "Pure combinatorics result; the 2N-2 formula follows from the diagonal independence argument."
+        },
+        {
+          "serial": 129,
+          "code": "FAVDICE",
+          "title": "Favorite Dice",
+          "link": "https://www.spoj.com/problems/FAVDICE/",
+          "independent_difficulty": "Easy",
+          "description": "A fair die has K faces. Find the expected number of rolls until all K different faces have appeared at least once (coupon collector's problem).",
+          "prerequisite_data_structures": ["None (pure math)"],
+          "prerequisite_algorithms_concepts": [
+            "Coupon collector: when j faces already seen, probability of new face = (K-j)/K, so expected additional rolls = K/(K-j)",
+            "Total expected rolls = sum(K/(K-j)) for j=0 to K-1 = K * (1 + 1/2 + 1/3 + ... + 1/K) = K * H_K",
+            "H_K = K-th harmonic number"
+          ],
+          "learning_requirements": [
+            "Geometric distribution: waiting time for each new distinct outcome",
+            "Expected value linearity: E[total] = sum of E[wait for each new face]",
+            "Harmonic numbers grow as O(log K)"
+          ],
+          "tags": ["Probability", "Expected Value", "Coupon Collector", "Math", "Harmonic Numbers", "Easy"],
+          "difficulty_reasoning": "The coupon collector formula is a classic probability result; implementation is straightforward once the formula is known."
+        },
+        {
+          "serial": 130,
+          "code": "PGCD",
+          "title": "Primes in GCD Table",
+          "link": "https://www.spoj.com/problems/PGCD/",
+          "independent_difficulty": "Hard",
+          "description": "Given A and B, count the number of pairs (x, y) with 1 ≤ x ≤ A and 1 ≤ y ≤ B such that gcd(x, y) is a prime number.",
+          "prerequisite_data_structures": ["Euler's totient / Mobius sieve array", "Prefix sum array"],
+          "prerequisite_algorithms_concepts": [
+            "For each prime p, count pairs (x,y) where p | gcd(x,y), i.e., (x,y) both multiples of p AND gcd(x/p, y/p) = 1",
+            "Number of coprime pairs with x ≤ floor(A/p) and y ≤ floor(B/p): use Mobius function sum",
+            "f(n,m) = count of coprime pairs (x,y) with x ≤ n, y ≤ m = sum over d of mu(d) * floor(n/d) * floor(m/d)",
+            "Final answer = sum over all primes p ≤ min(A,B) of f(floor(A/p), floor(B/p))"
+          ],
+          "learning_requirements": [
+            "Mobius function definition and sieve computation",
+            "Inclusion-exclusion via Mobius: count coprime pairs using mu(d)",
+            "Linear sieve for primes and Mobius function simultaneously",
+            "Summing over primes with Mobius: time complexity O(N log log N)"
+          ],
+          "tags": ["Number Theory", "Euler's Totient", "Mobius Function", "Coprime", "Counting", "Sieve", "Hard"],
+          "difficulty_reasoning": "Requires Mobius function, inclusion-exclusion over prime divisors, and efficient prefix sum computation — multi-layered number theory."
+        },
+        {
+          "serial": 131,
+          "code": "INRECT",
+          "title": "Points in Rectangle",
+          "link": "https://www.spoj.com/problems/INRECT/",
+          "independent_difficulty": "Medium",
+          "description": "Given N points in a 2D grid and M queries each asking for the count of points inside rectangle [x1,y1,x2,y2].",
+          "prerequisite_data_structures": ["2D prefix sum array (static)", "2D BIT (with point updates)"],
+          "prerequisite_algorithms_concepts": [
+            "2D prefix sum: P[i][j] = count of points with x ≤ i and y ≤ j",
+            "Range query: answer = P[x2][y2] - P[x1-1][y2] - P[x2][y1-1] + P[x1-1][y1-1] (inclusion-exclusion)",
+            "For large coordinates: coordinate compress x and y independently"
+          ],
+          "learning_requirements": [
+            "2D prefix sum construction and range query formula",
+            "Coordinate compression for sparse large grids",
+            "2D BIT extension for dynamic updates: nested Fenwick trees"
+          ],
+          "tags": ["2D Prefix Sum", "2D BIT", "Geometry", "Range Query", "Coordinate Compression", "Medium"],
+          "difficulty_reasoning": "2D prefix sums are a natural extension of 1D; the 4-corner inclusion-exclusion formula is the key technique."
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "topic": "Extended DP Patterns",
+      "problems": [
+        {
+          "serial": 132,
+          "code": "ZUMA",
+          "title": "Zuma",
+          "link": "https://www.spoj.com/problems/ZUMA/",
+          "independent_difficulty": "Medium",
+          "description": "Given a row of colored gems, find the minimum number of moves to clear all gems. Each move removes a contiguous block of same-colored gems.",
+          "prerequisite_data_structures": ["2D DP array (interval DP)"],
+          "prerequisite_algorithms_concepts": [
+            "Interval DP: dp[i][j] = minimum moves to clear A[i..j]",
+            "Base: dp[i][i] = 1",
+            "If A[i] == A[j]: dp[i][j] = dp[i][j-1] (j can be cleared together with any same-color group containing i)",
+            "Split: dp[i][j] = min over k in [i,j-1] of (dp[i][k] + dp[k+1][j])",
+            "Key insight: if A[i] == A[k] for some k in (i,j), we can merge them: dp[i][j] = min(dp[i][j], dp[i+1][k] + dp[k][j])"
+          ],
+          "learning_requirements": [
+            "Interval DP structure: solve smaller intervals first, build up",
+            "The merging of same-color non-adjacent elements is the core challenge",
+            "Recurrence derivation: when can we avoid one move by combining same-color elements?"
+          ],
+          "tags": ["DP", "Interval DP", "Greedy", "Sequence", "Medium"],
+          "difficulty_reasoning": "Classic interval DP; the merging condition for same-color non-adjacent elements requires careful case analysis."
+        },
+        {
+          "serial": 133,
+          "code": "SQRBR",
+          "title": "Square Brackets",
+          "link": "https://www.spoj.com/problems/SQRBR/",
+          "independent_difficulty": "Medium",
+          "description": "Given 2N bracket positions with some fixed as '[', ']', or '?' (wildcard), count the number of valid bracket sequences filling in the wildcards.",
+          "prerequisite_data_structures": ["2D DP: dp[position][current_balance]"],
+          "prerequisite_algorithms_concepts": [
+            "DP: dp[i][j] = number of ways to fill positions 0..i-1 with j unmatched '['",
+            "Transition for '[': dp[i+1][j+1] += dp[i][j]",
+            "Transition for ']': dp[i+1][j-1] += dp[i][j] (only if j > 0)",
+            "For '?': try both '[' and ']'"
+          ],
+          "learning_requirements": [
+            "Balance-based DP for bracket sequences",
+            "State: (position, open_count) where open_count = unmatched '['",
+            "Valid sequence iff balance never goes negative and ends at 0",
+            "Modular arithmetic for large counts"
+          ],
+          "tags": ["DP", "Brackets", "Counting", "String", "Medium"],
+          "difficulty_reasoning": "Standard bracket DP; fixed characters add constraints but the state design remains the same."
+        },
+        {
+          "serial": 134,
+          "code": "FARIDA",
+          "title": "Princess Farida",
+          "link": "https://www.spoj.com/problems/FARIDA/",
+          "independent_difficulty": "Easy",
+          "description": "Given N rooms arranged in a line, each containing some monsters (coins). You cannot fight in two consecutive rooms. Maximize total monsters defeated.",
+          "prerequisite_data_structures": ["1D DP array"],
+          "prerequisite_algorithms_concepts": [
+            "Classic 'house robber' DP: dp[i] = max monsters collectible from rooms 1..i",
+            "Transition: dp[i] = max(dp[i-1], dp[i-2] + A[i])",
+            "Base: dp[0] = 0, dp[1] = A[1]"
+          ],
+          "learning_requirements": [
+            "Why the recurrence is correct: either skip room i (dp[i-1]) or take room i and skip room i-1 (dp[i-2]+A[i])",
+            "Space optimization: only need previous two values",
+            "This is the foundational 'max sum no two adjacent' DP"
+          ],
+          "tags": ["DP", "Greedy", "1D DP", "House Robber", "Array", "Easy"],
+          "difficulty_reasoning": "Textbook DP problem; the non-adjacency constraint directly gives the two-state recurrence."
+        },
+        {
+          "serial": 135,
+          "code": "GNYR04H",
+          "title": "How many S-expressions?",
+          "link": "https://www.spoj.com/problems/GNYR04H/",
+          "independent_difficulty": "Medium",
+          "description": "Given N and M, count the number of N-bit binary strings containing at most M consecutive 1s.",
+          "prerequisite_data_structures": ["2D DP: dp[bit_position][consecutive_ones]"],
+          "prerequisite_algorithms_concepts": [
+            "DP state: dp[i][j] = count of i-length strings ending with exactly j consecutive 1s (j < M)",
+            "Place 0: dp[i+1][0] += sum(dp[i][k] for k=0..M-1)",
+            "Place 1: dp[i+1][j+1] += dp[i][j] for j < M-1 (would create M consecutive 1s, skip)",
+            "Answer = sum(dp[N][j] for j=0..M-1)"
+          ],
+          "learning_requirements": [
+            "Consecutive-count DP state design",
+            "Transition: placing 0 resets consecutive count; placing 1 increments it",
+            "Optimization: maintain prefix sums to compute dp[i+1][0] in O(1) instead of O(M)"
+          ],
+          "tags": ["DP", "Bit Strings", "Counting", "Combinatorics", "Medium"],
+          "difficulty_reasoning": "The consecutive-ones tracking state is non-trivial; prefix sum optimization is needed for full credit."
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "topic": "Extended Segment Tree Problems",
+      "problems": [
+        {
+          "serial": 136,
+          "code": "KGSS",
+          "title": "Maximum Sum",
+          "link": "https://www.spoj.com/problems/KGSS/",
+          "independent_difficulty": "Medium",
+          "description": "Given array A, handle: (1) update A[i] = v; (2) query: find max(A[i] + A[j]) for i < j in range [l, r].",
+          "prerequisite_data_structures": ["Segment Tree (each node stores top-2 maximum values in range)"],
+          "prerequisite_algorithms_concepts": [
+            "Each segment tree node stores {max1, max2} = top two distinct values in its range",
+            "Merge: combine {max1_L, max2_L} and {max1_R, max2_R} to get new top two",
+            "Max pair sum = max1_L + max1_R (best from each half) — must come from different halves for i < j",
+            "Query: decompose range, extract top two from each segment, compute best pair"
+          ],
+          "learning_requirements": [
+            "Segment tree with custom node data (not just sum/max)",
+            "Merge operation for top-2 tracking",
+            "Why the max pair must come from different subtrees (i < j constraint)"
+          ],
+          "tags": ["Segment Tree", "Range Max", "Data Structures", "Array", "Medium"],
+          "difficulty_reasoning": "Requires a non-standard segment tree node storing two maximum values; the merge is the key design challenge."
+        },
+        {
+          "serial": 137,
+          "code": "MULTQ3",
+          "title": "Multiples of 3",
+          "link": "https://www.spoj.com/problems/MULTQ3/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array of N zeros, handle: (1) add X to all elements in range [l, r]; (2) count elements in range [l, r] divisible by 3.",
+          "prerequisite_data_structures": ["Segment Tree with lazy propagation", "Each node stores (cnt0, cnt1, cnt2) = count of elements ≡ 0, 1, 2 (mod 3)"],
+          "prerequisite_algorithms_concepts": [
+            "Lazy tag = 'shift amount' (0, 1, or 2 mod 3) to add to all elements in subtree",
+            "Applying lazy tag = cyclically rotate (cnt0, cnt1, cnt2) by the shift amount",
+            "Merge: sum corresponding counts from left and right children",
+            "Range add X: lazy tag += X mod 3"
+          ],
+          "learning_requirements": [
+            "Segment tree lazy propagation for range updates",
+            "Bucket rotation trick: adding k mod 3 rotates the three count buckets",
+            "Combining lazy tags: (existing_tag + new_tag) mod 3"
+          ],
+          "tags": ["Segment Tree", "Lazy Propagation", "Range Update", "Modular Arithmetic", "Medium"],
+          "difficulty_reasoning": "The bucket-rotation lazy tag design is a non-obvious extension of standard range-add segment trees."
+        },
+        {
+          "serial": 138,
+          "code": "BRCKTS",
+          "title": "Brackets",
+          "link": "https://www.spoj.com/problems/BRCKTS/",
+          "independent_difficulty": "Hard",
+          "description": "Given a sequence of '(' and ')' brackets, handle: (1) flip bracket at position i; (2) check if substring [l, r] is a valid bracket sequence.",
+          "prerequisite_data_structures": ["Segment Tree (each node stores unmatched_open and unmatched_close counts)"],
+          "prerequisite_algorithms_concepts": [
+            "Node data: (open, close) = count of unmatched '(' and ')' in segment",
+            "Merge left L and right R: matched = min(L.open, R.close); result.close = L.close + R.close - matched; result.open = L.open - matched + R.open",
+            "Valid sequence [l,r] iff query returns (0, 0)",
+            "Point update: flip '[' to ']' or vice versa, propagate upward"
+          ],
+          "learning_requirements": [
+            "Non-trivial segment tree where node data is a pair (unmatched_open, unmatched_close)",
+            "Merge: inner matches cancel; remainder propagates up",
+            "Why this merge correctly computes unmatched counts for concatenated segments"
+          ],
+          "tags": ["Segment Tree", "Brackets", "Stack", "Range Query", "Point Update", "Hard"],
+          "difficulty_reasoning": "The (open, close) node design and merge logic are non-trivial; requires deep understanding of what a segment tree node must represent."
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "topic": "Extended Tree Query Problems",
+      "problems": [
+        {
+          "serial": 139,
+          "code": "QTREE2",
+          "title": "Query on a tree II",
+          "link": "https://www.spoj.com/problems/QTREE2/",
+          "independent_difficulty": "Medium",
+          "description": "Given a weighted tree, answer queries: (1) find the maximum edge weight on the path from u to v; (2) find the K-th node on the path from u to v.",
+          "prerequisite_data_structures": ["Binary Lifting table: up[v][k] = 2^k-th ancestor", "Max edge lifting table: maxEdge[v][k] = max edge weight going 2^k steps up"],
+          "prerequisite_algorithms_concepts": [
+            "Binary lifting for LCA: precompute up[v][k] and maxEdge[v][k] for all v and k up to log(N)",
+            "DIST query: bring u and v to same depth using max edge tracking; then simultaneously lift both to LCA",
+            "KTH query: compute path length = depth[u] + depth[v] - 2*depth[LCA(u,v)] + 1; move the farther node k steps along the path using binary lifting"
+          ],
+          "learning_requirements": [
+            "Binary lifting preprocessing: O(N log N)",
+            "LCA with binary lifting: O(log N) per query",
+            "Extending binary lifting to track max edge on any path segment",
+            "K-th node: which end to start from (u side vs v side) based on K vs dist_to_LCA"
+          ],
+          "tags": ["LCA", "Binary Lifting", "Tree", "Path Query", "Weighted Tree", "Medium"],
+          "difficulty_reasoning": "Extends standard LCA binary lifting to track max edge and find K-th nodes; requires careful index arithmetic."
+        },
+        {
+          "serial": 140,
+          "code": "QTREE3",
+          "title": "Query on a tree III",
+          "link": "https://www.spoj.com/problems/QTREE3/",
+          "independent_difficulty": "Hard",
+          "description": "Given a rooted tree with nodes initially all white, handle: (1) flip color of node v (white ↔ black); (2) find the first (shallowest) black node on the path from root to node v.",
+          "prerequisite_data_structures": ["HLD (Heavy-Light Decomposition)", "Segment Tree with 'minimum position of black node' per range"],
+          "prerequisite_algorithms_concepts": [
+            "HLD decomposes every root-to-v path into O(log N) contiguous chains in the HLD array",
+            "Segment tree on HLD array: each position stores 1 (black) or 0 (white); query = find minimum HLD index that is black in a given chain segment",
+            "Walk the chains from root to v; the first black node found (smallest HLD index = shallowest) is the answer"
+          ],
+          "learning_requirements": [
+            "HLD construction: heavy child, chain heads, DFS order mapping to flat array",
+            "How HLD decomposes a root-to-v path into contiguous segments",
+            "Segment tree with 'first set position' query (minimum index with value 1)"
+          ],
+          "tags": ["HLD", "Heavy-Light Decomposition", "Segment Tree", "Tree", "Path Query", "Hard"],
+          "difficulty_reasoning": "Requires both HLD implementation and a non-standard segment tree query (first colored node); combining them is advanced."
+        },
+        {
+          "serial": 141,
+          "code": "ONEPATH",
+          "title": "One Path",
+          "link": "https://www.spoj.com/problems/ONEPATH/",
+          "independent_difficulty": "Hard",
+          "description": "Given a weighted tree, find the maximum weight subpath (contiguous path in the tree) — the tree path analogue of maximum subarray sum.",
+          "prerequisite_data_structures": ["Tree (adjacency list)", "DFS stack / rerooting DP arrays"],
+          "prerequisite_algorithms_concepts": [
+            "Tree DP: for each node v, compute max path going down into each subtree",
+            "At each node: best path through v = sum of two best downward paths (or just one if negative paths are excluded)",
+            "Rerooting: extend to allow paths that pass through the root by tracking top-2 downward paths at each node"
+          ],
+          "learning_requirements": [
+            "Downward path DP: maxDown[v] = max weight path starting at v going into subtree",
+            "Combining two subtree paths through a node to form the best path",
+            "Handling negative weights: paths can be empty (take max with 0)",
+            "This is the tree version of Kadane's algorithm"
+          ],
+          "tags": ["Tree", "Tree DP", "DFS", "Path Optimization", "Hard"],
+          "difficulty_reasoning": "The tree path DP requires carefully merging two downward paths at each node; negative weights and the 'empty path' case add subtlety."
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "topic": "Extended Graph Problems",
+      "problems": [
+        {
+          "serial": 142,
+          "code": "NKTEAM",
+          "title": "Building Teams",
+          "link": "https://www.spoj.com/problems/NKTEAM/",
+          "independent_difficulty": "Easy",
+          "description": "Given N students and M rival pairs (rivals must be on opposite teams), determine if two teams can be formed satisfying all constraints.",
+          "prerequisite_data_structures": ["Adjacency list", "Color array (0 or 1 per node)"],
+          "prerequisite_algorithms_concepts": [
+            "BFS/DFS 2-coloring for bipartite check: assign alternating colors while traversing",
+            "If a conflict is found (same color on both endpoints of an edge): impossible",
+            "Handle multiple connected components: run BFS/DFS from each unvisited node"
+          ],
+          "learning_requirements": [
+            "Bipartite graph definition: 2-colorable iff no odd-length cycle",
+            "BFS 2-coloring: assign color 0 to root; neighbors get color 1; their neighbors get color 0; etc.",
+            "Output: for each student, print their team number (0 or 1)"
+          ],
+          "tags": ["BFS", "Bipartite Graph", "Graph Coloring", "2-Coloring", "Easy"],
+          "difficulty_reasoning": "Direct BFS bipartite check; handling multiple components is the only extra care needed."
+        },
+        {
+          "serial": 143,
+          "code": "POUR1",
+          "title": "Pouring Water",
+          "link": "https://www.spoj.com/problems/POUR1/",
+          "independent_difficulty": "Medium",
+          "description": "Given three containers with capacities (A, B, C) and initial amounts, find the minimum number of pour operations to reach a state where at least one container has exactly D liters.",
+          "prerequisite_data_structures": ["Visited set (map or 3D boolean array)", "BFS queue of states (a, b, c)"],
+          "prerequisite_algorithms_concepts": [
+            "BFS on state space (a, b, c); a+b+c = constant total",
+            "From state (a,b,c), 6 possible pours: for each pair (i,j), pour as much as possible from i to j",
+            "A pour fills j to its capacity or empties i: new_j = min(j+i, cap_j); new_i = i - (new_j - j)",
+            "BFS gives minimum number of pours (unweighted shortest path in state graph)"
+          ],
+          "learning_requirements": [
+            "State space search: representing (a,b,c) as a state",
+            "Total liquid is conserved: a+b+c = constant, so state is effectively 2D (a,b)",
+            "Visited marking to avoid revisiting states; max states = O(A*B)"
+          ],
+          "tags": ["BFS", "State Space Search", "DFS", "Graph", "Simulation", "Medium"],
+          "difficulty_reasoning": "Classic BFS on state space; the pour transition logic requires careful implementation."
+        },
+        {
+          "serial": 144,
+          "code": "PARITY",
+          "title": "Parity Game",
+          "link": "https://www.spoj.com/problems/PARITY/",
+          "independent_difficulty": "Hard",
+          "description": "An online game: each query states that the count of 1s in range [l, r] of a binary sequence is odd or even. Find the index of the first contradicting query.",
+          "prerequisite_data_structures": ["Weighted DSU (each node stores parity relative to its root)"],
+          "prerequisite_algorithms_concepts": [
+            "Each query [l, r, parity] encodes: prefix_parity(r) XOR prefix_parity(l-1) = parity",
+            "Model as a graph edge between (l-1) and r with weight = parity (XOR relationship)",
+            "Weighted DSU: find(x) returns (root, parity_to_root); if l-1 and r in same component, check consistency; if not, merge with edge weight"
+          ],
+          "learning_requirements": [
+            "Weighted DSU (also called DSU with rollback or parity DSU): stores parity relative to root",
+            "find(x) with path compression updates parities along the path",
+            "union(x, y, w): set parity[root_x] = w XOR parity[x] XOR parity[y]",
+            "First inconsistent query: when find(l-1) and find(r) have same root but parity doesn't match"
+          ],
+          "tags": ["DSU", "Weighted DSU", "Parity", "Offline Query", "XOR", "Hard"],
+          "difficulty_reasoning": "Requires weighted DSU with XOR parity tracking — a non-standard but important DSU variant."
+        },
+        {
+          "serial": 145,
+          "code": "ASTER",
+          "title": "Asteroids",
+          "link": "https://www.spoj.com/problems/ASTER/",
+          "independent_difficulty": "Medium",
+          "description": "Given N asteroids at positions (row, col) in a 2D grid, find the minimum number of row/column laser beams needed to destroy all asteroids.",
+          "prerequisite_data_structures": ["Bipartite graph (rows as left nodes, columns as right nodes)", "Matching array"],
+          "prerequisite_algorithms_concepts": [
+            "Model: asteroid at (r, c) is an edge between row-node r and column-node c",
+            "Problem = minimum vertex cover of this bipartite graph",
+            "König's theorem: minimum vertex cover = maximum bipartite matching",
+            "Run Hopcroft-Karp or augmenting-path matching"
+          ],
+          "learning_requirements": [
+            "König's theorem: in bipartite graphs, min vertex cover = max matching",
+            "Constructing the bipartite graph from the asteroid positions",
+            "Augmenting path algorithm for bipartite matching",
+            "Why shooting a row or column = selecting a vertex that covers all edges in that row/column"
+          ],
+          "tags": ["Bipartite Matching", "König's Theorem", "Min Vertex Cover", "Greedy", "Graph", "Medium"],
+          "difficulty_reasoning": "Requires recognizing the bipartite structure and applying König's theorem — non-obvious problem reduction."
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "topic": "Data Structures — Order Statistics & Misc",
+      "problems": [
+        {
+          "serial": 146,
+          "code": "ORDERSET",
+          "title": "Order Statistics Set",
+          "link": "https://www.spoj.com/problems/ORDERSET/",
+          "independent_difficulty": "Medium",
+          "description": "Implement a dynamic ordered multiset supporting: insert(x), delete(x), find K-th smallest element, count elements strictly less than x.",
+          "prerequisite_data_structures": ["BIT with coordinate compression", "or Policy-based BST (GNU __gnu_pbds::tree)"],
+          "prerequisite_algorithms_concepts": [
+            "BIT approach: coordinate compress values to [1..M]; insert = BIT.update(x, +1); delete = BIT.update(x, -1)",
+            "K-th smallest: binary search on BIT prefix sums to find position where prefix_sum reaches K",
+            "Count less than x: BIT.query(x-1)"
+          ],
+          "learning_requirements": [
+            "Coordinate compression for offline queries",
+            "BIT prefix sum binary search (O(log^2 N) naive or O(log N) using walking technique)",
+            "GNU Policy-Based BST: order_of_key(x) and find_by_order(k) as built-in O(log N) operations"
+          ],
+          "tags": ["BIT", "Order Statistics", "Coordinate Compression", "Data Structures", "Medium"],
+          "difficulty_reasoning": "Requires either BIT with coordinate compression or knowledge of policy-based data structures — both are useful advanced skills."
+        },
+        {
+          "serial": 147,
+          "code": "HAMMING",
+          "title": "Hamming Distance",
+          "link": "https://www.spoj.com/problems/HAMMING/",
+          "independent_difficulty": "Medium",
+          "description": "Given N binary strings of equal length L, find the minimum Hamming distance between any two distinct strings.",
+          "prerequisite_data_structures": ["Array of integers (each string stored as bitmask if L ≤ 64)"],
+          "prerequisite_algorithms_concepts": [
+            "Hamming distance between two strings = number of positions where they differ = popcount(A XOR B)",
+            "For L ≤ 64: represent each string as 64-bit integer; use __builtin_popcountll(a XOR b)",
+            "Brute force O(N^2 * L) for small N; bit parallelism reduces by factor of 64"
+          ],
+          "learning_requirements": [
+            "XOR of two bitmasks gives positions that differ",
+            "popcount (population count) = number of set bits: __builtin_popcount in C++",
+            "For L > 64: use multiple 64-bit words per string (bitset approach)"
+          ],
+          "tags": ["Bit Manipulation", "Hamming Distance", "String", "Brute Force", "Popcount", "Medium"],
+          "difficulty_reasoning": "Conceptually simple (XOR + popcount); efficiency via bit-parallelism (64x speedup) is the key technique."
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "topic": "Stack & Expression Problems",
+      "problems": [
+        {
+          "serial": 148,
+          "code": "INFIX",
+          "title": "Infix to Postfix",
+          "link": "https://www.spoj.com/problems/INFIX/",
+          "independent_difficulty": "Easy",
+          "description": "Convert an arithmetic expression from infix notation to postfix (Reverse Polish Notation).",
+          "prerequisite_data_structures": ["Stack", "Output queue/string"],
+          "prerequisite_algorithms_concepts": [
+            "Shunting-yard algorithm (Dijkstra): process tokens left to right",
+            "Number/operand → output directly",
+            "Operator: pop from stack to output while stack top has >= precedence; then push current operator",
+            "Left paren '(' → push to stack; Right paren ')' → pop to output until '(' is encountered (discard both parens)"
+          ],
+          "learning_requirements": [
+            "Operator precedence: * and / before + and -",
+            "Left-associativity: operators of equal precedence pop before pushing",
+            "Shunting-yard algorithm handles both precedence and associativity correctly"
+          ],
+          "tags": ["Stack", "Expression Evaluation", "Shunting Yard", "Infix to Postfix", "Easy"],
+          "difficulty_reasoning": "Standard algorithm; precedence handling and parenthesis processing are the main implementation details."
+        },
+        {
+          "serial": 149,
+          "code": "CANDY3",
+          "title": "Candy III",
+          "link": "https://www.spoj.com/problems/CANDY3/",
+          "independent_difficulty": "Easy",
+          "description": "N children each have some candies. You can only take (not give) candies. Can you make all children have the same number of candies?",
+          "prerequisite_data_structures": ["Simple integer arithmetic"],
+          "prerequisite_algorithms_concepts": [
+            "If total_candies % N == 0: each child can have total/N candies (remove excess from children with more)",
+            "Otherwise: impossible",
+            "No additions allowed means target must be ≤ minimum child's current count if N=1, but for N>1 it's total/N"
+          ],
+          "learning_requirements": [
+            "Divisibility check: sum % N == 0 is both necessary and sufficient",
+            "The target is floor(sum/N); children with more than the target reduce their count"
+          ],
+          "tags": ["Math", "Greedy", "Divisibility", "Easy"],
+          "difficulty_reasoning": "Trivial once the divisibility insight is clear."
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "topic": "MST & Advanced Graph Misc",
+      "problems": [
+        {
+          "serial": 150,
+          "code": "MAXST",
+          "title": "Maximum Spanning Tree",
+          "link": "https://www.spoj.com/problems/MAXST/",
+          "independent_difficulty": "Easy",
+          "description": "Given a weighted undirected graph, find the weight of its Maximum Spanning Tree.",
+          "prerequisite_data_structures": ["Edge list", "DSU"],
+          "prerequisite_algorithms_concepts": [
+            "Maximum spanning tree: sort edges in descending order, apply Kruskal's",
+            "Equivalently: negate all edge weights and find minimum spanning tree",
+            "Same correctness proof as MST: greedy optimality via matroid theory"
+          ],
+          "learning_requirements": [
+            "MST Kruskal's: sort edges, use DSU to avoid cycles",
+            "Maximum ST: reverse the sort order (descending), keep rest the same",
+            "Why greedy works: same cut property argument applies"
+          ],
+          "tags": ["MST", "Maximum Spanning Tree", "Kruskal", "DSU", "Greedy", "Easy"],
+          "difficulty_reasoning": "A one-line variation on Kruskal's — sort descending instead of ascending."
+        },
+        {
+          "serial": 151,
+          "code": "BOOTH",
+          "title": "Lexicographically Minimum String Rotation",
+          "link": "https://www.spoj.com/problems/BOOTH/",
+          "independent_difficulty": "Medium",
+          "description": "Given a string S of length N, find the starting index of the lexicographically smallest rotation of S.",
+          "prerequisite_data_structures": ["String (concatenated S+S)", "Failure function / Booth's canonical array"],
+          "prerequisite_algorithms_concepts": [
+            "Booth's algorithm: O(N) algorithm using a KMP-like failure function on the doubled string S+S",
+            "Alternative: build suffix array on S+S, find the suffix of length N that is lexicographically smallest",
+            "Alternative: Lyndon factorization of S+S gives the minimum rotation"
+          ],
+          "learning_requirements": [
+            "Booth's algorithm maintains a canonical pointer i; for each j, adjusts i via failure-function-like comparison",
+            "Suffix array approach: SA on S+S, find minimum i where SA[k] < N",
+            "Why working on S+S captures all rotations as substrings of length N"
+          ],
+          "tags": ["String", "Rotation", "Lexicographic Order", "Booth's Algorithm", "Suffix Array", "Medium"],
+          "difficulty_reasoning": "Booth's O(N) algorithm is a non-trivial string algorithm; the suffix array approach is cleaner but O(N log N)."
+        },
+        {
+          "serial": 152,
+          "code": "NKPATH",
+          "title": "Count Paths",
+          "link": "https://www.spoj.com/problems/NKPATH/",
+          "independent_difficulty": "Medium",
+          "description": "Given a directed grid or DAG, count the number of distinct paths from source to destination (mod a prime).",
+          "prerequisite_data_structures": ["2D DP array (for grid)", "1D DP on topological order (for general DAG)"],
+          "prerequisite_algorithms_concepts": [
+            "Grid DP: dp[i][j] = number of paths to cell (i,j) = dp[i-1][j] + dp[i][j-1] (standard)",
+            "With obstacles: set dp[obstacle] = 0",
+            "DAG DP: topological sort, then dp[v] = sum(dp[u]) for all edges u → v",
+            "Modular arithmetic: compute mod prime M throughout"
+          ],
+          "learning_requirements": [
+            "Grid path counting: dp transitions by adding from valid neighbor cells",
+            "Topological sort + DP for general DAGs",
+            "Modular arithmetic prevents integer overflow for large path counts"
+          ],
+          "tags": ["DP", "DAG", "Grid", "Path Counting", "Combinatorics", "Medium"],
+          "difficulty_reasoning": "Standard grid/DAG path counting DP; modular arithmetic and obstacle handling are the implementation details."
+        }
+      ]
+    }
+  ],
+  "part3_summary_table": [
+    { "serial": 115, "code": "FCTRL",    "title": "Factorial Trailing Zeros",       "topic": "Number Theory Extended",        "independent_difficulty": "Easy" },
+    { "serial": 116, "code": "LASTDIG",  "title": "Last Digit of A^B",              "topic": "Number Theory Extended",        "independent_difficulty": "Easy" },
+    { "serial": 117, "code": "ETFD",     "title": "Euler's Totient Function",       "topic": "Number Theory Extended",        "independent_difficulty": "Medium" },
+    { "serial": 118, "code": "VLATTICE", "title": "Visible Lattice Points",         "topic": "Number Theory Extended",        "independent_difficulty": "Hard" },
+    { "serial": 119, "code": "FIBOSUM",  "title": "Fibonacci Sum",                  "topic": "Number Theory Extended",        "independent_difficulty": "Hard" },
+    { "serial": 120, "code": "HACKRNDM", "title": "K-Difference Pairs",             "topic": "Sorting & Array Classics",      "independent_difficulty": "Easy" },
+    { "serial": 121, "code": "NOTATRI",  "title": "Not a Triangle",                 "topic": "Sorting & Array Classics",      "independent_difficulty": "Easy" },
+    { "serial": 122, "code": "JNEXT",    "title": "Next Permutation",               "topic": "Sorting & Array Classics",      "independent_difficulty": "Easy" },
+    { "serial": 123, "code": "BSORT",    "title": "Bubble Sort Inversions",         "topic": "Sorting & Array Classics",      "independent_difficulty": "Easy" },
+    { "serial": 124, "code": "TRIP",     "title": "Count Distinct LCS",             "topic": "Extended Strings",              "independent_difficulty": "Medium" },
+    { "serial": 125, "code": "ANARC09A", "title": "Seinfeld Bracket Flips",         "topic": "Extended Strings",              "independent_difficulty": "Medium" },
+    { "serial": 126, "code": "YODANESS", "title": "Yodaness Level (Inversions)",    "topic": "Extended Strings",              "independent_difficulty": "Medium" },
+    { "serial": 127, "code": "SUBST1",   "title": "Count Distinct Substrings",      "topic": "Extended Strings",              "independent_difficulty": "Hard" },
+    { "serial": 128, "code": "BISHOPS",  "title": "Max Non-Attacking Bishops",      "topic": "Combinatorics & Probability",   "independent_difficulty": "Easy" },
+    { "serial": 129, "code": "FAVDICE",  "title": "Coupon Collector Dice",          "topic": "Combinatorics & Probability",   "independent_difficulty": "Easy" },
+    { "serial": 130, "code": "PGCD",     "title": "Primes in GCD Table",            "topic": "Combinatorics & Probability",   "independent_difficulty": "Hard" },
+    { "serial": 131, "code": "INRECT",   "title": "Points in Rectangle",            "topic": "Combinatorics & Probability",   "independent_difficulty": "Medium" },
+    { "serial": 132, "code": "ZUMA",     "title": "Zuma Ball Clearing",             "topic": "Extended DP",                   "independent_difficulty": "Medium" },
+    { "serial": 133, "code": "SQRBR",    "title": "Count Valid Bracket Sequences",  "topic": "Extended DP",                   "independent_difficulty": "Medium" },
+    { "serial": 134, "code": "FARIDA",   "title": "Princess Farida",                "topic": "Extended DP",                   "independent_difficulty": "Easy" },
+    { "serial": 135, "code": "GNYR04H",  "title": "Count Bit Strings (No K Consec)","topic": "Extended DP",                   "independent_difficulty": "Medium" },
+    { "serial": 136, "code": "KGSS",     "title": "Maximum Pair Sum Query",         "topic": "Extended Segment Trees",        "independent_difficulty": "Medium" },
+    { "serial": 137, "code": "MULTQ3",   "title": "Multiples of 3 Range Update",    "topic": "Extended Segment Trees",        "independent_difficulty": "Medium" },
+    { "serial": 138, "code": "BRCKTS",   "title": "Bracket Validity Segment Tree",  "topic": "Extended Segment Trees",        "independent_difficulty": "Hard" },
+    { "serial": 139, "code": "QTREE2",   "title": "Tree Path Max + K-th Node",      "topic": "Extended Tree Queries",         "independent_difficulty": "Medium" },
+    { "serial": 140, "code": "QTREE3",   "title": "Tree Colored Path HLD",          "topic": "Extended Tree Queries",         "independent_difficulty": "Hard" },
+    { "serial": 141, "code": "ONEPATH",  "title": "One Path Tree DP",               "topic": "Extended Tree Queries",         "independent_difficulty": "Hard" },
+    { "serial": 142, "code": "NKTEAM",   "title": "Building Teams (Bipartite)",     "topic": "Extended Graphs",               "independent_difficulty": "Easy" },
+    { "serial": 143, "code": "POUR1",    "title": "Pouring Water BFS",              "topic": "Extended Graphs",               "independent_difficulty": "Medium" },
+    { "serial": 144, "code": "PARITY",   "title": "Parity Game Weighted DSU",       "topic": "Extended Graphs",               "independent_difficulty": "Hard" },
+    { "serial": 145, "code": "ASTER",    "title": "Asteroids Bipartite Matching",   "topic": "Extended Graphs",               "independent_difficulty": "Medium" },
+    { "serial": 146, "code": "ORDERSET", "title": "Order Statistics Set",           "topic": "Data Structures",               "independent_difficulty": "Medium" },
+    { "serial": 147, "code": "HAMMING",  "title": "Min Hamming Distance",           "topic": "Data Structures",               "independent_difficulty": "Medium" },
+    { "serial": 148, "code": "INFIX",    "title": "Infix to Postfix",               "topic": "Stack & Expressions",           "independent_difficulty": "Easy" },
+    { "serial": 149, "code": "CANDY3",   "title": "Candy Divisibility",             "topic": "Stack & Expressions",           "independent_difficulty": "Easy" },
+    { "serial": 150, "code": "MAXST",    "title": "Maximum Spanning Tree",          "topic": "MST & Advanced Graph Misc",     "independent_difficulty": "Easy" },
+    { "serial": 151, "code": "BOOTH",    "title": "Min Lexicographic Rotation",     "topic": "MST & Advanced Graph Misc",     "independent_difficulty": "Medium" },
+    { "serial": 152, "code": "NKPATH",   "title": "Count Paths in DAG/Grid",        "topic": "MST & Advanced Graph Misc",     "independent_difficulty": "Medium" }
+  ],
+  "combined_grand_totals": {
+    "part1_problems_file1": 63,
+    "part2_problems_file2": 51,
+    "part3_problems_file3": 38,
+    "total_combined": 152,
+    "total_topics_across_all_files": 44
+  },
+  "part3_difficulty_breakdown": {
+    "Easy": ["FCTRL", "LASTDIG", "HACKRNDM", "NOTATRI", "JNEXT", "BSORT", "BISHOPS", "FAVDICE", "FARIDA", "NKTEAM", "INFIX", "CANDY3", "MAXST"],
+    "Medium": ["ETFD", "TRIP", "ANARC09A", "YODANESS", "INRECT", "ZUMA", "SQRBR", "GNYR04H", "KGSS", "MULTQ3", "QTREE2", "POUR1", "ASTER", "ORDERSET", "HAMMING", "BOOTH", "NKPATH"],
+    "Hard": ["VLATTICE", "FIBOSUM", "PGCD", "SUBST1", "BRCKTS", "QTREE3", "ONEPATH", "PARITY"]
+  }
+}

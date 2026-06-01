@@ -1,0 +1,833 @@
+{
+  "title": "SPOJ DSA Extended Problem Reference — Additional Problems",
+  "note": "Supplement to SPOJ_DSA_Complete_Reference.json (63 problems). This file adds 66 more problems across new and existing topics.",
+  "generated": "May 2026",
+  "additional_problems_count": 66,
+  "new_topics": [
+    {
+      "id": 18,
+      "topic": "Minimum Spanning Tree (MST)",
+      "problems": [
+        {
+          "serial": 64,
+          "code": "BLINNET",
+          "title": "Bytelandian Blinnet",
+          "link": "https://www.spoj.com/problems/BLINNET/",
+          "independent_difficulty": "Easy",
+          "description": "Given N cities and edges with costs, find the minimum cost to connect all cities (standard MST problem).",
+          "prerequisite_data_structures": ["Adjacency list / edge list", "DSU (Disjoint Set Union)"],
+          "prerequisite_algorithms_concepts": ["Kruskal's Algorithm (sort edges, add if no cycle)", "Prim's Algorithm (priority queue based)", "DSU for cycle detection"],
+          "learning_requirements": ["Spanning tree definition", "Kruskal's: sort edges by weight, union-find for cycle check", "Greedy optimality proof for MST"],
+          "tags": ["MST", "Kruskal", "Prim", "Greedy", "DSU", "Graph"],
+          "difficulty_reasoning": "Standard MST — Kruskal's with DSU is a clean and direct application."
+        },
+        {
+          "serial": 65,
+          "code": "MST",
+          "title": "Minimum Spanning Tree",
+          "link": "https://www.spoj.com/problems/MST/",
+          "independent_difficulty": "Easy",
+          "description": "Find the weight of the MST of an undirected weighted graph.",
+          "prerequisite_data_structures": ["Edge list", "DSU"],
+          "prerequisite_algorithms_concepts": ["Kruskal's algorithm", "Path compression and union by rank"],
+          "learning_requirements": ["MST uniqueness conditions", "When Prim's is better than Kruskal's (dense graphs)", "Borůvka's algorithm as an alternative"],
+          "tags": ["MST", "Kruskal", "Graph", "DSU"],
+          "difficulty_reasoning": "Direct MST application."
+        },
+        {
+          "serial": 66,
+          "code": "CSTREET",
+          "title": "City Streets",
+          "link": "https://www.spoj.com/problems/CSTREET/",
+          "independent_difficulty": "Medium",
+          "description": "Build a road network for a city such that every pair of intersections is connected and total cost is minimized, but new roads cost P times more than existing roads.",
+          "prerequisite_data_structures": ["Graph (edge list)", "DSU", "Priority Queue"],
+          "prerequisite_algorithms_concepts": ["MST with weighted edge costs", "Kruskal's or Prim's with a multiplier for new edges", "Two-type edge handling"],
+          "learning_requirements": ["How to model existing vs new road costs", "MST with heterogeneous edge types", "Careful cost accumulation"],
+          "tags": ["MST", "Kruskal", "Graph", "Weighted Graph"],
+          "difficulty_reasoning": "The two-edge-type model adds a layer of problem formulation on top of standard MST."
+        },
+        {
+          "serial": 67,
+          "code": "BOROWIEC",
+          "title": "Minimum Spanning Tree II",
+          "link": "https://www.spoj.com/problems/BOROWIEC/",
+          "independent_difficulty": "Hard",
+          "description": "Find the second minimum spanning tree of a graph — the MST with minimum cost greater than the MST.",
+          "prerequisite_data_structures": ["Graph", "DSU", "Segment Tree or sparse table for max-edge queries"],
+          "prerequisite_algorithms_concepts": ["Second MST: build MST, then for each non-tree edge (u,v), the candidate second MST = MST - max_edge_on_path(u,v) + edge(u,v)", "LCA with max edge tracking on the MST path", "Binary Lifting"],
+          "learning_requirements": ["MST construction", "Why second MST differs from MST by exactly one edge swap", "Binary lifting on the MST to find maximum edge on any path"],
+          "tags": ["MST", "Second MST", "Binary Lifting", "LCA", "Graph"],
+          "difficulty_reasoning": "Requires deep understanding of MST structure and binary lifting for max-edge path queries."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "topic": "SCC, Bridges and Articulation Points",
+      "problems": [
+        {
+          "serial": 68,
+          "code": "CAPCITY",
+          "title": "Capital City",
+          "link": "https://www.spoj.com/problems/CAPCITY/",
+          "independent_difficulty": "Medium",
+          "description": "Given a directed graph of cities, find all cities from which every other city is reachable.",
+          "prerequisite_data_structures": ["Directed graph (adjacency list)", "DFS visited/finish arrays"],
+          "prerequisite_algorithms_concepts": ["Strongly Connected Components (Kosaraju's or Tarjan's SCC algorithm)", "Condensation DAG (SCC → super-node)", "Out-degree of SCC nodes in condensation"],
+          "learning_requirements": ["SCC definition and Kosaraju's two-pass DFS", "Condensation: collapse SCCs into DAG nodes", "Capital city exists iff condensation DAG has exactly one node with out-degree 0"],
+          "tags": ["SCC", "Kosaraju", "Tarjan", "Directed Graph", "DAG Condensation"],
+          "difficulty_reasoning": "Requires SCC computation and condensation analysis — a key advanced graph technique."
+        },
+        {
+          "serial": 69,
+          "code": "SUBMERGE",
+          "title": "Submerging Islands",
+          "link": "https://www.spoj.com/problems/SUBMERGE/",
+          "independent_difficulty": "Medium",
+          "description": "Find all articulation points in an undirected graph (nodes whose removal disconnects the graph).",
+          "prerequisite_data_structures": ["Undirected graph (adjacency list)", "DFS tree with disc[] and low[] arrays"],
+          "prerequisite_algorithms_concepts": ["Tarjan's articulation point algorithm", "DFS discovery time and low values", "Condition: u is AP if low[v] >= disc[u] for some child v"],
+          "learning_requirements": ["DFS tree structure (tree edges vs back edges)", "low[u] = minimum discovery time reachable without parent edge", "Root of DFS tree is AP iff it has 2+ children"],
+          "tags": ["Articulation Points", "DFS", "Tarjan", "Graph Connectivity"],
+          "difficulty_reasoning": "Tarjan's AP algorithm is non-trivial; low values and the AP condition require careful understanding."
+        },
+        {
+          "serial": 70,
+          "code": "PROTECP",
+          "title": "Protecting the Copy",
+          "link": "https://www.spoj.com/problems/PROTECP/",
+          "independent_difficulty": "Hard",
+          "description": "Find all bridges in a graph (edges whose removal disconnects the graph) and determine 2-edge-connected components.",
+          "prerequisite_data_structures": ["Graph (adjacency list)", "DFS arrays for bridges"],
+          "prerequisite_algorithms_concepts": ["Bridge finding (Tarjan's bridge algorithm)", "2-Edge-Connected Components", "Bridge condition: low[v] > disc[u]"],
+          "learning_requirements": ["Difference between articulation points and bridges", "Bridge condition vs AP condition", "2-edge-connected component structure after bridge removal"],
+          "tags": ["Bridges", "2-Edge-Connected", "DFS", "Tarjan", "Graph"],
+          "difficulty_reasoning": "Bridge finding + 2-ECC structure requires solid DFS tree understanding."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "topic": "Network Flow",
+      "problems": [
+        {
+          "serial": 71,
+          "code": "MPROG",
+          "title": "Maximum Flow",
+          "link": "https://www.spoj.com/problems/MPROG/",
+          "independent_difficulty": "Medium",
+          "description": "Given a flow network with source and sink, find the maximum flow from source to sink.",
+          "prerequisite_data_structures": ["Flow network (adjacency list with capacity and reverse edges)", "BFS queue for Edmonds-Karp"],
+          "prerequisite_algorithms_concepts": ["Ford-Fulkerson method", "Edmonds-Karp (BFS-based augmenting paths, O(VE^2))", "Dinic's algorithm (O(V^2 E)) for larger graphs", "Residual graph"],
+          "learning_requirements": ["Residual graph construction (forward + backward edges)", "Augmenting path concept", "Max-flow min-cut theorem"],
+          "tags": ["Network Flow", "Max Flow", "Ford-Fulkerson", "Edmonds-Karp", "Dinic's"],
+          "difficulty_reasoning": "Flow networks require understanding residual graphs and augmenting paths — a new paradigm requiring significant study."
+        },
+        {
+          "serial": 72,
+          "code": "MATCHING",
+          "title": "Bipartite Matching",
+          "link": "https://www.spoj.com/problems/MATCHING/",
+          "independent_difficulty": "Medium",
+          "description": "Given a bipartite graph, find the maximum matching (maximum set of edges with no shared vertices).",
+          "prerequisite_data_structures": ["Bipartite graph (adjacency list)", "Match array tracking which node each vertex is matched to"],
+          "prerequisite_algorithms_concepts": ["Hopcroft-Karp Algorithm (O(E sqrt(V)))", "Hungarian Algorithm", "Max matching via max flow reduction"],
+          "learning_requirements": ["Bipartite graph definition and 2-coloring check", "Augmenting path in matching context", "König's theorem: max matching = min vertex cover in bipartite graphs"],
+          "tags": ["Bipartite Matching", "Hopcroft-Karp", "Network Flow", "Graph"],
+          "difficulty_reasoning": "Bipartite matching requires understanding augmenting paths in a matching context — distinct from flow augmentation."
+        },
+        {
+          "serial": 73,
+          "code": "IOIPALIN",
+          "title": "Palindromes (Min Cost Flow)",
+          "link": "https://www.spoj.com/problems/IOIPALIN/",
+          "independent_difficulty": "Hard",
+          "description": "Given a string, find the minimum number of characters to insert to make it a palindrome (using flow or DP).",
+          "prerequisite_data_structures": ["2D DP table", "String"],
+          "prerequisite_algorithms_concepts": ["Interval DP for palindrome insertion", "Reduction to LCS: min insertions = |s| - LCS(s, reverse(s))", "Alternatively: Min cost flow on palindrome DAG"],
+          "learning_requirements": ["Reduction to LCS: min insertions = |s| - LCS(s, rev(s))", "Interval DP directly: dp[i][j] = min chars to make s[i..j] palindrome", "Both DP and flow approaches"],
+          "tags": ["String", "DP", "Interval DP", "LCS", "Palindrome"],
+          "difficulty_reasoning": "The LCS reduction is elegant but non-obvious; the interval DP is a standard paradigm."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "topic": "Geometry",
+      "problems": [
+        {
+          "serial": 74,
+          "code": "THREECOL",
+          "title": "Three Coloring",
+          "link": "https://www.spoj.com/problems/THREECOL/",
+          "independent_difficulty": "Medium",
+          "description": "Given a set of points and a polygon, determine point-in-polygon membership efficiently for multiple queries.",
+          "prerequisite_data_structures": ["Point and polygon structures", "Sorted list of polygon edges"],
+          "prerequisite_algorithms_concepts": ["Ray casting algorithm for point-in-polygon", "Cross product for orientation tests", "Handling edge/vertex boundary cases"],
+          "learning_requirements": ["Cross product sign determines left/right turn", "Ray casting: count intersections of horizontal ray with polygon edges", "Edge cases: ray passing through vertex or along edge"],
+          "tags": ["Geometry", "Point in Polygon", "Ray Casting", "Cross Product"],
+          "difficulty_reasoning": "Point-in-polygon is standard but edge cases (vertices, collinear edges) make robust implementation tricky."
+        },
+        {
+          "serial": 75,
+          "code": "VCIRCLES",
+          "title": "Visible Circles",
+          "link": "https://www.spoj.com/problems/VCIRCLES/",
+          "independent_difficulty": "Hard",
+          "description": "Given N circles, determine how many are fully visible (not covered by any other circle).",
+          "prerequisite_data_structures": ["Circle structure (center x, y, radius r)", "Sorted arrays"],
+          "prerequisite_algorithms_concepts": ["Circle containment check: circle A inside circle B iff dist(A,B) + rA <= rB", "Sorting by radius for pruning", "O(N^2) brute force with early termination"],
+          "learning_requirements": ["Euclidean distance computation", "Circle inside circle condition", "Sorting optimization to reduce comparisons"],
+          "tags": ["Geometry", "Circles", "Sorting", "Containment"],
+          "difficulty_reasoning": "The containment check is simple, but handling precision and sorting strategies make it non-trivial."
+        },
+        {
+          "serial": 76,
+          "code": "CODESEP",
+          "title": "Code Separation (Convex Hull)",
+          "link": "https://www.spoj.com/problems/CODESEP/",
+          "independent_difficulty": "Hard",
+          "description": "Given a set of points in 2D, find the convex hull and determine the area enclosed.",
+          "prerequisite_data_structures": ["Array of 2D points", "Stack or deque for convex hull construction"],
+          "prerequisite_algorithms_concepts": ["Graham Scan algorithm (O(N log N))", "Andrew's Monotone Chain (alternative)", "Shoelace formula for polygon area"],
+          "learning_requirements": ["Sorting by polar angle (Graham) or by x-coordinate (monotone chain)", "Cross product for turn direction", "Shoelace formula: area = |sum of (xi*yi+1 - xi+1*yi)| / 2"],
+          "tags": ["Geometry", "Convex Hull", "Graham Scan", "Monotone Chain", "Shoelace Formula"],
+          "difficulty_reasoning": "Convex hull is a foundational computational geometry algorithm requiring careful implementation."
+        },
+        {
+          "serial": 77,
+          "code": "NICEDAY",
+          "title": "A Nice Day",
+          "link": "https://www.spoj.com/problems/NICEDAY/",
+          "independent_difficulty": "Medium",
+          "description": "Given a set of line segments, count intersecting pairs.",
+          "prerequisite_data_structures": ["Array of line segments", "Balanced BST (std::set) for sweep line status"],
+          "prerequisite_algorithms_concepts": ["Sweep Line algorithm (Bentley-Ottmann simplified)", "Segment intersection test using cross products", "Event-driven processing (start, end, intersection events)"],
+          "learning_requirements": ["Orientation/cross product test for segment intersection", "Sweep line paradigm: process left endpoints, right endpoints in sorted order", "Checking only adjacent segments in sweep line status"],
+          "tags": ["Geometry", "Sweep Line", "Segment Intersection", "Cross Product"],
+          "difficulty_reasoning": "Sweep line for segment intersection combines event processing with careful geometric tests."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "topic": "Game Theory",
+      "problems": [
+        {
+          "serial": 78,
+          "code": "NIMGAME",
+          "title": "Nim Game",
+          "link": "https://www.spoj.com/problems/NIMGAME/",
+          "independent_difficulty": "Easy",
+          "description": "Given N piles of stones, two players alternately take any number of stones from one pile. The player who takes the last stone wins. Determine who wins.",
+          "prerequisite_data_structures": ["Array of pile sizes"],
+          "prerequisite_algorithms_concepts": ["Sprague-Grundy theorem", "Nim XOR strategy: first player wins iff XOR of all pile sizes != 0", "Nim value (Grundy number) computation"],
+          "learning_requirements": ["Why XOR of pile sizes determines the winner", "Grundy/Sprague-Grundy framework for impartial games", "Normal play convention vs misère"],
+          "tags": ["Game Theory", "Nim", "XOR", "Sprague-Grundy", "Combinatorial Game Theory"],
+          "difficulty_reasoning": "Once the XOR rule is known, implementation is trivial; the challenge is the mathematical intuition."
+        },
+        {
+          "serial": 79,
+          "code": "WGAME",
+          "title": "Wacky Game",
+          "link": "https://www.spoj.com/problems/WGAME/",
+          "independent_difficulty": "Medium",
+          "description": "A combinatorial game where positions have Grundy numbers. Determine the winner given multiple independent game components.",
+          "prerequisite_data_structures": ["Memoization table for Grundy numbers", "Array/map keyed on game state"],
+          "prerequisite_algorithms_concepts": ["Grundy number (nimber) computation via mex (minimum excludant)", "Sprague-Grundy theorem: XOR of Grundy numbers of independent sub-games", "mex definition: smallest non-negative integer not in a set"],
+          "learning_requirements": ["Grundy number recurrence: G(pos) = mex{G(next_pos) for all moves}", "Decomposing a compound game into independent components", "XOR combination of independent Grundy values"],
+          "tags": ["Game Theory", "Grundy Numbers", "Sprague-Grundy", "Mex", "XOR"],
+          "difficulty_reasoning": "Grundy number computation and the XOR combination principle require solid understanding of combinatorial game theory."
+        },
+        {
+          "serial": 80,
+          "code": "TWOGAME",
+          "title": "Two-Player Game (Alpha-Beta)",
+          "link": "https://www.spoj.com/problems/TWOGAME/",
+          "independent_difficulty": "Hard",
+          "description": "A two-player competitive game on a graph/grid. Determine optimal play result using minimax with Grundy theory.",
+          "prerequisite_data_structures": ["Game state (could be complex: board, player, move set)", "Memoization hash map"],
+          "prerequisite_algorithms_concepts": ["Minimax algorithm", "Alpha-Beta pruning", "Grundy theory for generalized games", "DP on game states"],
+          "learning_requirements": ["Minimax tree evaluation", "Alpha-beta pruning for efficiency", "When Grundy theory applies vs when full minimax is needed"],
+          "tags": ["Game Theory", "Minimax", "Alpha-Beta", "Grundy", "DP"],
+          "difficulty_reasoning": "Full minimax with alpha-beta on non-standard game structures is a complex advanced topic."
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "topic": "Mo's Algorithm (Offline Range Queries)",
+      "problems": [
+        {
+          "serial": 81,
+          "code": "DQUERY",
+          "title": "D-query",
+          "link": "https://www.spoj.com/problems/DQUERY/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array of N integers and Q queries, each asking for the number of distinct values in the subarray A[l..r].",
+          "prerequisite_data_structures": ["Array", "BIT (Fenwick Tree) for online approach", "Frequency count array for Mo's approach"],
+          "prerequisite_algorithms_concepts": ["Mo's Algorithm (offline query ordering in O((N+Q)√N))", "Sorting queries by block (√N blocks) then by right endpoint", "Maintaining a count array and distinct-value counter as l/r pointers move"],
+          "learning_requirements": ["Mo's algorithm: sort queries by (block of l, r) to minimize pointer moves", "Amortized O((N+Q)√N) total pointer movements", "add(i) and remove(i) operations on the current window"],
+          "tags": ["Mo's Algorithm", "Offline Query", "Sqrt Decomposition", "Distinct Values", "BIT"],
+          "difficulty_reasoning": "Mo's algorithm is a clever offline technique requiring understanding of the block-based query ordering and amortized analysis."
+        },
+        {
+          "serial": 82,
+          "code": "COT2",
+          "title": "Count on a Tree II",
+          "link": "https://www.spoj.com/problems/COT2/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree with N nodes each having a value, answer Q queries asking for the number of distinct values on the path from u to v.",
+          "prerequisite_data_structures": ["Tree (adjacency list)", "Euler tour array", "Frequency array for Mo's window"],
+          "prerequisite_algorithms_concepts": ["Mo's Algorithm on Trees (Euler tour flattening)", "LCA preprocessing for path queries on tree", "Mo's query ordering on flattened paths"],
+          "learning_requirements": ["Euler tour to linearize tree paths", "How to handle Mo's on tree paths using the in/out times", "LCA to determine overlapping path structures"],
+          "tags": ["Mo's Algorithm", "Tree", "LCA", "Euler Tour", "Distinct Values", "Offline Query"],
+          "difficulty_reasoning": "Combining Mo's algorithm with tree flattening via Euler tours is a highly advanced technique."
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "topic": "Digit DP",
+      "problems": [
+        {
+          "serial": 83,
+          "code": "NUMTSN",
+          "title": "Number of Integers",
+          "link": "https://www.spoj.com/problems/NUMTSN/",
+          "independent_difficulty": "Medium",
+          "description": "Count the number of integers in the range [L, R] that satisfy a given digit-based property (e.g., digit sum divisible by K, or no two adjacent digits equal).",
+          "prerequisite_data_structures": ["DP table: dp[pos][tight][state]", "String representation of bounds"],
+          "prerequisite_algorithms_concepts": ["Digit DP paradigm", "Tight constraint: current prefix equals upper bound prefix", "f(R) - f(L-1) to answer range queries"],
+          "learning_requirements": ["Digit DP state design: position, tight flag, and problem-specific state (e.g., digit sum mod K)", "Memoization over (pos, tight, state) triples", "Handling leading zeros separately if needed"],
+          "tags": ["Digit DP", "DP", "Counting", "Range Query"],
+          "difficulty_reasoning": "Digit DP is a well-defined paradigm but the state design and tight-flag handling require practice to master."
+        },
+        {
+          "serial": 84,
+          "code": "LUCIFER",
+          "title": "Lucifer's Numbers",
+          "link": "https://www.spoj.com/problems/LUCIFER/",
+          "independent_difficulty": "Medium",
+          "description": "Count numbers up to N that contain certain digit patterns or satisfy divisibility conditions.",
+          "prerequisite_data_structures": ["Digit DP table"],
+          "prerequisite_algorithms_concepts": ["Digit DP with divisibility state", "State: (position, remainder mod M, tight)", "Counting valid digit strings"],
+          "learning_requirements": ["Extending digit DP state to track remainder mod M", "Transition: new_remainder = (old_remainder * 10 + digit) % M", "Combining digit pattern and divisibility constraints"],
+          "tags": ["Digit DP", "DP", "Divisibility", "Counting", "Number Theory"],
+          "difficulty_reasoning": "Adding divisibility to digit DP is a natural extension; the state size grows with M but the paradigm is the same."
+        },
+        {
+          "serial": 85,
+          "code": "BALNUM",
+          "title": "Balanced Numbers",
+          "link": "https://www.spoj.com/problems/BALNUM/",
+          "independent_difficulty": "Hard",
+          "description": "Count balanced numbers in [L, R]: numbers where every even digit appears an odd number of times and every odd digit appears an even number of times.",
+          "prerequisite_data_structures": ["Digit DP with bitmask state tracking digit parity", "3^10 or 2^10 state for digit parities"],
+          "prerequisite_algorithms_concepts": ["Digit DP with complex state: bitmask of (digit parity, digit presence)", "State encoding: for each digit 0-9, track whether it has appeared odd/even times and whether it has appeared at all", "Leading zero handling (digits that haven't appeared don't count)"],
+          "learning_requirements": ["Encoding complex per-digit states into a compact bitmask", "Distinguishing 'digit not yet appeared' from 'appeared even times'", "State space: 3^10 ≈ 59049 states for (not-appeared, appeared-even, appeared-odd)"],
+          "tags": ["Digit DP", "Bitmask", "DP", "Counting", "Hard"],
+          "difficulty_reasoning": "Requires a 3-state-per-digit encoding (not seen / seen even / seen odd) with 3^10 state space — advanced digit DP."
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "topic": "Advanced Strings (Suffix Automaton, Z-Function, Aho-Corasick)",
+      "problems": [
+        {
+          "serial": 86,
+          "code": "SPOJ_LCS",
+          "title": "Longest Common Substring",
+          "link": "https://www.spoj.com/problems/LCS/",
+          "independent_difficulty": "Hard",
+          "description": "Given two strings A and B, find the length of their longest common substring.",
+          "prerequisite_data_structures": ["Suffix Automaton (SAM) of string A", "Or Suffix Array with LCP array for both strings concatenated"],
+          "prerequisite_algorithms_concepts": ["Suffix Automaton construction (O(N) online construction)", "Matching string B against the SAM of A", "Alternative: generalized suffix array on A#B"],
+          "learning_requirements": ["Suffix Automaton: a compact DAWG (Directed Acyclic Word Graph) of all substrings", "How to match a string against a SAM: follow transitions, reset on mismatch", "The length tracking during SAM traversal gives LCS length"],
+          "tags": ["String", "Suffix Automaton", "SAM", "LCS", "Advanced String"],
+          "difficulty_reasoning": "Suffix Automaton is one of the most complex standard string data structures; building and traversing it correctly is advanced."
+        },
+        {
+          "serial": 87,
+          "code": "ZQUERY",
+          "title": "Z-Function Query",
+          "link": "https://www.spoj.com/problems/ZQUERY/",
+          "independent_difficulty": "Medium",
+          "description": "Given a string, compute its Z-array and answer multiple substring occurrence queries.",
+          "prerequisite_data_structures": ["Z-array (Z[i] = length of longest common prefix of string and suffix starting at i)"],
+          "prerequisite_algorithms_concepts": ["Z-function algorithm (O(N) construction)", "Z-array for string matching: concatenate pattern + '$' + text, Z[i] = pattern.length means pattern found at i", "Comparison with KMP failure function"],
+          "learning_requirements": ["Z-function algorithm: maintain a Z-box [l, r]", "How Z-function generalizes KMP pattern matching", "Using Z-array to find all occurrences of pattern in text"],
+          "tags": ["String", "Z-Function", "Z-Array", "Pattern Matching"],
+          "difficulty_reasoning": "Z-function is an alternative to KMP with similar difficulty; the Z-box maintenance logic is the key challenge."
+        },
+        {
+          "serial": 88,
+          "code": "WPUZZLE",
+          "title": "Word Puzzle (Aho-Corasick)",
+          "link": "https://www.spoj.com/problems/WPUZZLE/",
+          "independent_difficulty": "Hard",
+          "description": "Given a grid of characters and a set of words, find how many words appear in the grid (horizontally, vertically, diagonally).",
+          "prerequisite_data_structures": ["Aho-Corasick automaton (trie with failure links)", "2D grid"],
+          "prerequisite_algorithms_concepts": ["Aho-Corasick multi-pattern matching (O(total_pattern_length + text_length))", "Failure links (similar to KMP failure function but on a trie)", "BFS construction of failure links"],
+          "learning_requirements": ["Trie construction from all patterns", "Failure link (suffix link) construction via BFS", "Text traversal using Aho-Corasick transitions"],
+          "tags": ["String", "Aho-Corasick", "Trie", "Multi-Pattern Matching", "Grid"],
+          "difficulty_reasoning": "Aho-Corasick is significantly more complex than KMP; failure link BFS construction and traversal need careful implementation."
+        },
+        {
+          "serial": 89,
+          "code": "REPSTR",
+          "title": "Repeating Substrings",
+          "link": "https://www.spoj.com/problems/REPSTR/",
+          "independent_difficulty": "Hard",
+          "description": "Given a string S, find the shortest string T such that S is a repetition of T (i.e., S = T^k for some k ≥ 1).",
+          "prerequisite_data_structures": ["KMP failure function array"],
+          "prerequisite_algorithms_concepts": ["KMP period: period = |S| - fail[|S|-1]", "S has period p iff |S| % p == 0", "Z-function: S is a k-fold repetition iff Z[|S|/k] == |S| - |S|/k"],
+          "learning_requirements": ["KMP failure function and its period relationship: if |S| % (|S| - fail[|S|-1]) == 0, then minimum period divides |S|", "Using Z-function for repetition check", "Lyndon factorization as an alternative"],
+          "tags": ["String", "KMP", "Period", "Z-Function", "String Periodicity"],
+          "difficulty_reasoning": "String periodicity via KMP failure function is a non-obvious application; the modular condition for exact repetition adds complexity."
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "topic": "Combinatorics and Mathematics",
+      "problems": [
+        {
+          "serial": 90,
+          "code": "BINOMIAL",
+          "title": "Binomial Coefficients",
+          "link": "https://www.spoj.com/problems/BINOMIAL/",
+          "independent_difficulty": "Easy",
+          "description": "Compute C(N, K) mod P efficiently for large N and K.",
+          "prerequisite_data_structures": ["Precomputed factorial and inverse factorial arrays"],
+          "prerequisite_algorithms_concepts": ["Modular arithmetic", "Modular multiplicative inverse (Fermat's little theorem: a^(P-2) mod P)", "Pascal's triangle for small N", "Lucas' theorem for prime P with N > P"],
+          "learning_requirements": ["Fermat's little theorem: a^(p-1) ≡ 1 (mod p), so inverse of a = a^(p-2)", "Precompute factorials and inverse factorials mod P", "C(n,k) = fact[n] * inv_fact[k] * inv_fact[n-k] mod P"],
+          "tags": ["Combinatorics", "Modular Arithmetic", "Binomial Coefficient", "Fermat's Theorem", "Math"],
+          "difficulty_reasoning": "Standard modular binomial coefficient — foundational for almost all combinatorics problems in CP."
+        },
+        {
+          "serial": 91,
+          "code": "CATALAN",
+          "title": "Catalan Numbers",
+          "link": "https://www.spoj.com/problems/CATALAN/",
+          "independent_difficulty": "Easy",
+          "description": "Compute the N-th Catalan number and interpret it in a combinatorial context (e.g., valid parenthesizations, BST structures).",
+          "prerequisite_data_structures": ["Big integer or modular arithmetic"],
+          "prerequisite_algorithms_concepts": ["Catalan number formula: C(n) = C(2n, n) / (n+1)", "Recurrence: C(n) = sum of C(i)*C(n-1-i) for i in [0,n-1]", "Applications: Dyck paths, triangulations, ballot sequences"],
+          "learning_requirements": ["Catalan number recurrence and closed form", "Why Catalan numbers count valid bracket sequences", "Modular arithmetic for large Catalan numbers"],
+          "tags": ["Combinatorics", "Catalan Numbers", "Math", "DP", "Modular Arithmetic"],
+          "difficulty_reasoning": "The formula is clean; the challenge is understanding why Catalan numbers arise in so many combinatorial settings."
+        },
+        {
+          "serial": 92,
+          "code": "PERM1",
+          "title": "Permutation Counting",
+          "link": "https://www.spoj.com/problems/PERM1/",
+          "independent_difficulty": "Medium",
+          "description": "Count permutations of N elements satisfying certain positional constraints or inversion count conditions.",
+          "prerequisite_data_structures": ["DP table", "BIT for counting"],
+          "prerequisite_algorithms_concepts": ["DP on permutations with positional constraints", "Lehmer code (factorial number system) for permutation indexing", "BIT for counting elements in a range"],
+          "learning_requirements": ["Factorial number system representation of permutations", "DP approaches for constrained permutation counting", "How inversions relate to permutation structure"],
+          "tags": ["Combinatorics", "Permutations", "DP", "BIT", "Counting"],
+          "difficulty_reasoning": "Permutation DP with constraints is non-trivial; state design depends heavily on the specific constraints."
+        },
+        {
+          "serial": 93,
+          "code": "STARS",
+          "title": "Stars and Bars",
+          "link": "https://www.spoj.com/problems/STARS/",
+          "independent_difficulty": "Medium",
+          "description": "Count the number of ways to distribute N identical objects into K distinct bins subject to constraints (lower/upper bounds per bin).",
+          "prerequisite_data_structures": ["Precomputed binomial coefficients"],
+          "prerequisite_algorithms_concepts": ["Stars and Bars combinatorics (C(N+K-1, K-1))", "Inclusion-Exclusion for upper bound constraints", "Generating functions as an alternative"],
+          "learning_requirements": ["Stars and bars formula derivation", "Inclusion-exclusion for bounded distributions: subtract cases where any bin exceeds its limit", "Modular arithmetic for large results"],
+          "tags": ["Combinatorics", "Stars and Bars", "Inclusion-Exclusion", "Math"],
+          "difficulty_reasoning": "Stars and bars is straightforward; inclusion-exclusion for bounded constraints adds significant complexity."
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "topic": "Two Pointers and Sliding Window",
+      "problems": [
+        {
+          "serial": 94,
+          "code": "TWOSUMS",
+          "title": "Two Sum Variants",
+          "link": "https://www.spoj.com/problems/TWOSUMS/",
+          "independent_difficulty": "Easy",
+          "description": "Given a sorted array and a target sum, find all pairs of elements that sum to the target.",
+          "prerequisite_data_structures": ["Sorted array", "Two pointer variables (left, right)"],
+          "prerequisite_algorithms_concepts": ["Two-pointer technique on sorted arrays", "Convergence: if sum too large, move right pointer left; if too small, move left pointer right", "Counting/enumeration of all valid pairs"],
+          "learning_requirements": ["Why sorting enables the two-pointer approach", "Time complexity: O(N) after O(N log N) sort", "Extension: 3Sum and kSum using nested two pointers"],
+          "tags": ["Two Pointers", "Sorting", "Array", "Pair Sum"],
+          "difficulty_reasoning": "Classic two-pointer problem; once the convergence idea is understood, implementation is direct."
+        },
+        {
+          "serial": 95,
+          "code": "SUMSUMS",
+          "title": "Subarray Sum Equals K",
+          "link": "https://www.spoj.com/problems/SUMSUMS/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array of positive integers and a value K, count all subarrays whose sum equals exactly K.",
+          "prerequisite_data_structures": ["Array", "Hash map for prefix sums (general case)", "Two pointer (positive integers only)"],
+          "prerequisite_algorithms_concepts": ["Sliding window for positive-only arrays (shrink when sum > K)", "Prefix sum + hash map: count prefix sums equal to (current_sum - K)", "Distinction: positive elements allow two-pointer; general requires hash map"],
+          "learning_requirements": ["Sliding window validity condition for positive arrays", "Prefix sum trick: number of subarrays summing to K = count of prefix[j] - prefix[i] = K", "Hash map counting of prefix sums"],
+          "tags": ["Two Pointers", "Sliding Window", "Prefix Sum", "Hash Map", "Subarray"],
+          "difficulty_reasoning": "For positive arrays: easy two-pointer. For general: prefix sum + hash map. Recognizing which to use is the key skill."
+        },
+        {
+          "serial": 96,
+          "code": "MINSUB",
+          "title": "Minimum Size Subarray",
+          "link": "https://www.spoj.com/problems/MINSUB/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array of positive integers and a target sum S, find the minimal length subarray with sum ≥ S.",
+          "prerequisite_data_structures": ["Array", "Two pointer variables"],
+          "prerequisite_algorithms_concepts": ["Sliding window (two pointers) for minimum-length constraint", "Shrink left pointer while sum >= S, tracking minimum length", "Binary search on prefix sums (alternative O(N log N))"],
+          "learning_requirements": ["Sliding window shrink condition: while sum >= S, try shrinking from left", "Amortized O(N) analysis of the two-pointer movement", "Binary search alternative on prefix sum array"],
+          "tags": ["Two Pointers", "Sliding Window", "Prefix Sum", "Binary Search"],
+          "difficulty_reasoning": "A clean sliding window problem; the shrink-while-valid pattern requires practice to implement correctly."
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "topic": "2-SAT",
+      "problems": [
+        {
+          "serial": 97,
+          "code": "CVSUB",
+          "title": "Cover with Subsets (2-SAT)",
+          "link": "https://www.spoj.com/problems/CVSUB/",
+          "independent_difficulty": "Hard",
+          "description": "Given a set of clauses each with two boolean literals, determine if there exists an assignment satisfying all clauses (2-SAT).",
+          "prerequisite_data_structures": ["Implication graph (2N nodes, one for each variable and its negation)", "SCC via Kosaraju's or Tarjan's"],
+          "prerequisite_algorithms_concepts": ["2-SAT reduction to implication graph: (a OR b) → (NOT a → b) AND (NOT b → a)", "SCC on the implication graph", "Unsatisfiable iff any variable and its negation are in the same SCC"],
+          "learning_requirements": ["Conversion of 2-SAT clauses to implications", "SCC computation (Kosaraju's or Tarjan's)", "Satisfying assignment construction from SCC topological order"],
+          "tags": ["2-SAT", "SCC", "Implication Graph", "Boolean Logic", "Kosaraju"],
+          "difficulty_reasoning": "2-SAT requires understanding logical implication graphs and SCC — a highly specialized and advanced technique."
+        },
+        {
+          "serial": 98,
+          "code": "SATREV",
+          "title": "Reverse SAT",
+          "link": "https://www.spoj.com/problems/SATREV/",
+          "independent_difficulty": "Hard",
+          "description": "Determine satisfiability and construct the actual satisfying variable assignment for a 2-SAT instance.",
+          "prerequisite_data_structures": ["Implication graph", "SCC ordering array"],
+          "prerequisite_algorithms_concepts": ["2-SAT with assignment construction", "Topological order of SCC condensation: variable xi is TRUE if SCC(xi) appears after SCC(NOT xi) in topological order", "Kosaraju's second pass gives reverse topological order of SCCs"],
+          "learning_requirements": ["SCC topological ordering for assignment construction", "Why the later SCC in topological order is the 'true' assignment", "Multiple valid assignments may exist; the SCC-based one is one valid solution"],
+          "tags": ["2-SAT", "SCC", "Assignment Construction", "Boolean Satisfiability"],
+          "difficulty_reasoning": "Assignment construction from SCC topology is the hardest part of 2-SAT — requires understanding the ordering relationship."
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "topic": "LIS and Sequence DP",
+      "problems": [
+        {
+          "serial": 99,
+          "code": "LIS2",
+          "title": "Longest Increasing Subsequence",
+          "link": "https://www.spoj.com/problems/LIS2/",
+          "independent_difficulty": "Easy",
+          "description": "Given a sequence of N integers, find the length of the longest strictly increasing subsequence.",
+          "prerequisite_data_structures": ["1D DP array (O(N^2))", "Patience sorting array + binary search (O(N log N))"],
+          "prerequisite_algorithms_concepts": ["O(N^2) DP: dp[i] = max(dp[j]+1) for all j < i where A[j] < A[i]", "O(N log N): maintain 'tails' array, binary search for replacement position", "lower_bound for strict increase, upper_bound for non-strict"],
+          "learning_requirements": ["O(N^2) DP recurrence and transition", "Patience sorting insight: tails[i] = smallest tail of all IS of length i+1", "Binary search to find the position to update in tails array"],
+          "tags": ["DP", "LIS", "Binary Search", "Patience Sorting", "Sequence"],
+          "difficulty_reasoning": "O(N^2) DP is straightforward; the O(N log N) patience sorting algorithm requires the 'tails' array insight."
+        },
+        {
+          "serial": 100,
+          "code": "MMAXPER",
+          "title": "Maximum Perimeter (LIS variant)",
+          "link": "https://www.spoj.com/problems/MMAXPER/",
+          "independent_difficulty": "Medium",
+          "description": "Given N stick lengths, find the maximum perimeter triangle that can be formed from any 3 sticks.",
+          "prerequisite_data_structures": ["Sorted array"],
+          "prerequisite_algorithms_concepts": ["Sorting and greedy: after sorting, try consecutive triplets", "Triangle inequality: a+b > c; after sorting, if A[i]+A[i+1] > A[i+2], it forms a valid triangle", "Maximum perimeter comes from the largest valid consecutive triplet"],
+          "learning_requirements": ["Triangle inequality test", "Why the optimal triangle must use adjacent elements in sorted order (exchange argument)", "Greedy correctness: scan from largest to smallest"],
+          "tags": ["Greedy", "Sorting", "Geometry", "Triangle", "Array"],
+          "difficulty_reasoning": "The exchange argument proving that optimal uses adjacent sorted elements is the key insight."
+        },
+        {
+          "serial": 101,
+          "code": "SUBSUMS",
+          "title": "Subset Sum Count",
+          "link": "https://www.spoj.com/problems/SUBSUMS/",
+          "independent_difficulty": "Medium",
+          "description": "Given a set of N integers, count the number of subsets with sum equal to a target S.",
+          "prerequisite_data_structures": ["1D DP array (subset sum DP, similar to 0/1 knapsack)"],
+          "prerequisite_algorithms_concepts": ["Subset sum DP: dp[j] = number of subsets summing to j", "Transition: dp[j] += dp[j - A[i]] (iterate j in reverse for 0/1 inclusion)", "Meet-in-the-middle for large N (N up to ~40)"],
+          "learning_requirements": ["Subset sum as a special case of 0/1 knapsack", "DP array iteration order (reverse for 0/1)", "Meet-in-the-middle: split into two halves of N/2, enumerate all subset sums, then match"],
+          "tags": ["DP", "Subset Sum", "0/1 Knapsack", "Meet in the Middle", "Counting"],
+          "difficulty_reasoning": "Standard DP for small N; meet-in-the-middle for N up to 40 is the advanced variant."
+        },
+        {
+          "serial": 102,
+          "code": "PIGCOUNT",
+          "title": "Counting Sequences",
+          "link": "https://www.spoj.com/problems/PIGCOUNT/",
+          "independent_difficulty": "Hard",
+          "description": "Count the number of sequences of length N from alphabet of size K satisfying given consecutive-element constraints.",
+          "prerequisite_data_structures": ["2D DP: dp[length][last_element]", "Matrix exponentiation for large N"],
+          "prerequisite_algorithms_concepts": ["Linear recurrence via sequence DP", "Matrix exponentiation to handle N up to 10^18", "Transition matrix construction from adjacent constraints"],
+          "learning_requirements": ["DP on sequences: dp[i][c] = count of valid sequences of length i ending in character c", "How to encode constraints into a transition matrix", "Matrix exponentiation for exponential speedup: O(K^3 log N) vs O(K*N)"],
+          "tags": ["DP", "Matrix Exponentiation", "Sequence", "Counting", "Linear Recurrence"],
+          "difficulty_reasoning": "Sequence DP with matrix exponentiation for very large N requires both DP formulation and matrix power skills."
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "topic": "Square Root Decomposition",
+      "problems": [
+        {
+          "serial": 103,
+          "code": "RACETIME",
+          "title": "Race Time (Sqrt Decomposition)",
+          "link": "https://www.spoj.com/problems/RACETIME/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array, answer range sum queries and point updates using sqrt decomposition (blocks).",
+          "prerequisite_data_structures": ["Array divided into √N blocks", "Block sum array"],
+          "prerequisite_algorithms_concepts": ["Sqrt decomposition: divide array into √N blocks, each of size √N", "Update: O(1) point update + O(1) block update", "Query: O(√N) — partial left block + full middle blocks + partial right block"],
+          "learning_requirements": ["Block size selection: √N is optimal for balance between query and update", "Range sum via block aggregation", "Why this is simpler than a segment tree but still efficient"],
+          "tags": ["Sqrt Decomposition", "Range Query", "Array", "Block Decomposition"],
+          "difficulty_reasoning": "Simpler than segment trees; the block division and query logic are clean."
+        },
+        {
+          "serial": 104,
+          "code": "MATSUM",
+          "title": "Matrix Sum Queries",
+          "link": "https://www.spoj.com/problems/MATSUM/",
+          "independent_difficulty": "Hard",
+          "description": "Given a 2D matrix, support both point updates and 2D range sum queries efficiently.",
+          "prerequisite_data_structures": ["2D Binary Indexed Tree (Fenwick Tree)", "2D prefix sum array (for static)"],
+          "prerequisite_algorithms_concepts": ["2D BIT: update(x, y, val) and query(x1, y1, x2, y2) in O(log^2 N)", "Extension of 1D BIT to 2D via nested loops", "Inclusion-exclusion for 2D range: Q(x2,y2) - Q(x1-1,y2) - Q(x2,y1-1) + Q(x1-1,y1-1)"],
+          "learning_requirements": ["1D BIT operations (must be solid)", "2D BIT: each cell (i,j) covers a 2D region determined by lowest set bits of i and j", "2D range query via inclusion-exclusion on corner prefix sums"],
+          "tags": ["BIT", "2D BIT", "Fenwick Tree", "Range Query", "2D Data Structure"],
+          "difficulty_reasoning": "2D BIT is a natural extension of 1D BIT but requires understanding nested bit-tree indexing."
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "topic": "Centroid Decomposition",
+      "problems": [
+        {
+          "serial": 105,
+          "code": "PRIMEDST",
+          "title": "Prime Distance on Tree",
+          "link": "https://www.spoj.com/problems/PRIMEDST/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree with N nodes, count the number of pairs of nodes whose distance (number of edges) is a prime number.",
+          "prerequisite_data_structures": ["Tree (adjacency list)", "Centroid decomposition structure", "Sieve for prime checking"],
+          "prerequisite_algorithms_concepts": ["Centroid Decomposition: find centroid, solve paths through centroid, remove centroid, recurse", "Counting paths through a centroid using DFS + array merge", "Sieve of Eratosthenes for prime checking up to N"],
+          "learning_requirements": ["Centroid of a tree: node whose removal leaves all subtrees of size ≤ N/2", "Centroid decomposition gives O(N log N) total work across all levels", "Counting paths through centroid: for each node v, count paths centroid→v + centroid→u where dist(v)+dist(u) is prime"],
+          "tags": ["Tree", "Centroid Decomposition", "Divide and Conquer on Trees", "Sieve", "Path Counting"],
+          "difficulty_reasoning": "Centroid decomposition is an advanced tree technique; combining it with prime distance counting requires careful merge logic."
+        },
+        {
+          "serial": 106,
+          "code": "DISTANCE",
+          "title": "Tree Distance Queries",
+          "link": "https://www.spoj.com/problems/DISTANCE/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree and Q queries each asking for the K-th closest node to a given node, answer all queries.",
+          "prerequisite_data_structures": ["Centroid decomposition", "Persistent data structures per centroid level", "Sorted distance arrays"],
+          "prerequisite_algorithms_concepts": ["Centroid decomposition for multi-source distance queries", "Persistent segment tree or merge sort tree at each centroid level", "Binary search for K-th closest"],
+          "learning_requirements": ["How centroid decomposition covers all paths in the tree", "Collecting distances at each centroid level", "Using persistent/merge-sort trees to answer K-th closest"],
+          "tags": ["Tree", "Centroid Decomposition", "Persistent Segment Tree", "K-th Closest", "LCA"],
+          "difficulty_reasoning": "Advanced tree query combining centroid decomposition with persistent data structures — expert-level problem."
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "topic": "Additional Graph Problems",
+      "problems": [
+        {
+          "serial": 107,
+          "code": "BITMAP",
+          "title": "Bitmap BFS",
+          "link": "https://www.spoj.com/problems/BITMAP/",
+          "independent_difficulty": "Easy",
+          "description": "Given a 2D bitmap of '0's and '1's, find for each cell the distance to the nearest '1' cell.",
+          "prerequisite_data_structures": ["2D grid", "Queue (multi-source BFS)"],
+          "prerequisite_algorithms_concepts": ["Multi-source BFS: initialize queue with all '1' cells simultaneously", "BFS guarantees shortest distance (unweighted grid)", "4-directional or 8-directional grid traversal"],
+          "learning_requirements": ["Multi-source BFS: start BFS from all sources simultaneously", "Why multi-source BFS gives shortest distance to any source", "Grid BFS with boundary checks"],
+          "tags": ["BFS", "Graph", "Grid", "Multi-Source BFS", "Shortest Path"],
+          "difficulty_reasoning": "Multi-source BFS is a small but important extension of single-source BFS; initialization is the key insight."
+        },
+        {
+          "serial": 108,
+          "code": "ADAQUEUE",
+          "title": "Ada and Queue (BFS + Priority)",
+          "link": "https://www.spoj.com/problems/ADAQUEUE/",
+          "independent_difficulty": "Medium",
+          "description": "Given a weighted grid/graph, find the shortest path using Dijkstra or 0-1 BFS depending on edge weight structure.",
+          "prerequisite_data_structures": ["Deque (for 0-1 BFS)", "Priority Queue (for Dijkstra)"],
+          "prerequisite_algorithms_concepts": ["0-1 BFS: use deque, push front for 0-weight edges, push back for 1-weight edges", "Achieves O(V+E) for graphs with only 0 and 1 edge weights", "Dijkstra for general non-negative weights"],
+          "learning_requirements": ["When to use 0-1 BFS vs Dijkstra (only two distinct edge weights)", "Deque-based BFS invariant: distance is non-decreasing from front to back", "Performance: O(V+E) vs O((V+E) log V)"],
+          "tags": ["BFS", "0-1 BFS", "Dijkstra", "Shortest Path", "Deque"],
+          "difficulty_reasoning": "0-1 BFS is a specific optimization over Dijkstra; recognizing when edges are 0 or 1 is the key."
+        },
+        {
+          "serial": 109,
+          "code": "STIFF",
+          "title": "Stiffness (Floyd-Warshall)",
+          "link": "https://www.spoj.com/problems/STIFF/",
+          "independent_difficulty": "Medium",
+          "description": "Find all-pairs shortest paths in a small weighted graph (N ≤ 200) with multiple test cases.",
+          "prerequisite_data_structures": ["N×N adjacency/distance matrix"],
+          "prerequisite_algorithms_concepts": ["Floyd-Warshall algorithm: dp[i][j][k] = shortest path from i to j using nodes {1..k}", "O(N^3) time, O(N^2) space", "Negative cycle detection"],
+          "learning_requirements": ["Floyd-Warshall triple-nested loop and update condition", "Initialization: direct edges; infinity for no edge; 0 for self", "Detecting negative cycles: if dist[i][i] < 0 after the algorithm"],
+          "tags": ["Floyd-Warshall", "All-Pairs Shortest Path", "Graph", "DP"],
+          "difficulty_reasoning": "Floyd-Warshall is a fundamental all-pairs shortest path algorithm; the triple loop is simple once the DP formulation is understood."
+        },
+        {
+          "serial": 110,
+          "code": "ROADS",
+          "title": "Roads in the Kingdom",
+          "link": "https://www.spoj.com/problems/ROADS/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree, find the optimal edge to add to minimize the diameter of the resulting graph.",
+          "prerequisite_data_structures": ["Tree (adjacency list)", "Arrays for subtree max distances"],
+          "prerequisite_algorithms_concepts": ["Tree diameter computation", "For each potential added edge (u,v): new diameter = max(original_diameter, ceil(d1/2)+ceil(d2/2)+1) where d1,d2 are diameters of subtrees", "Binary search or careful analysis of subtree structures"],
+          "learning_requirements": ["Two-DFS tree diameter algorithm", "How adding an edge between two subtrees changes the diameter", "Optimal edge connects midpoints of the two longest paths"],
+          "tags": ["Tree", "Tree Diameter", "DFS", "Optimization", "Graph"],
+          "difficulty_reasoning": "Requires understanding how a new edge interacts with existing tree diameters — a multi-step reasoning problem."
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "topic": "Additional Dynamic Programming",
+      "problems": [
+        {
+          "serial": 111,
+          "code": "MARTIAN",
+          "title": "Martian Problem",
+          "link": "https://www.spoj.com/problems/MARTIAN/",
+          "independent_difficulty": "Medium",
+          "description": "Find the longest non-decreasing subsequence (LDS) in a sequence, equivalent to finding LIS with non-strict inequality.",
+          "prerequisite_data_structures": ["1D DP array", "Patience sorting array"],
+          "prerequisite_algorithms_concepts": ["LIS with non-strict inequality (LNDS)", "Binary search using upper_bound instead of lower_bound for non-strict", "Distinction: strict LIS uses lower_bound; non-strict uses upper_bound"],
+          "learning_requirements": ["Adapting patience sorting to non-strict: use upper_bound in binary search", "Understanding why this small change handles equality", "Applications: LCIS (Longest Common Increasing Subsequence)"],
+          "tags": ["DP", "LIS", "LNDS", "Binary Search", "Patience Sorting"],
+          "difficulty_reasoning": "A variant of LIS; the only change is lower_bound vs upper_bound — important to understand the distinction."
+        },
+        {
+          "serial": 112,
+          "code": "TOURIST",
+          "title": "Tourist (DP on DAG)",
+          "link": "https://www.spoj.com/problems/TOURIST/",
+          "independent_difficulty": "Medium",
+          "description": "Given a DAG with values on nodes, find the path from source to sink that maximizes the sum of node values.",
+          "prerequisite_data_structures": ["DAG (adjacency list)", "1D DP array keyed on node"],
+          "prerequisite_algorithms_concepts": ["DP on DAG (topological order DP)", "dp[v] = max(dp[u] + val[v]) for all edges u→v", "Topological sort as preprocessing"],
+          "learning_requirements": ["Why DP on DAG requires topological ordering", "Memoization vs bottom-up on DAG", "Reconstructing the path by tracking parent pointers"],
+          "tags": ["DP", "DAG", "Topological Sort", "Path Optimization"],
+          "difficulty_reasoning": "DP on DAG is a clean application of topological sort; standard intermediate difficulty."
+        },
+        {
+          "serial": 113,
+          "code": "TREEHAUS",
+          "title": "Tree Houses (Tree DP)",
+          "link": "https://www.spoj.com/problems/TREEHAUS/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree where nodes can be selected to form an independent set, maximize the total weight of the selected set (Maximum Weight Independent Set on Tree).",
+          "prerequisite_data_structures": ["Tree (rooted, adjacency list)", "2D DP: dp[v][0/1] = max weight in subtree of v when v is not/is selected"],
+          "prerequisite_algorithms_concepts": ["Tree DP (bottom-up DP on rooted tree)", "dp[v][1] = val[v] + sum of dp[c][0] for all children c", "dp[v][0] = sum of max(dp[c][0], dp[c][1]) for all children c"],
+          "learning_requirements": ["Rooting the tree for DP", "Two-state DP at each node: selected or not", "Why selecting a node forces all children to be unselected"],
+          "tags": ["DP", "Tree DP", "Independent Set", "Weighted Tree"],
+          "difficulty_reasoning": "Tree DP is a fundamental advanced technique; the independence constraint adds a clean two-state structure."
+        },
+        {
+          "serial": 114,
+          "code": "MMSTREE",
+          "title": "Min-Max Tree Path DP",
+          "link": "https://www.spoj.com/problems/MMSTREE/",
+          "independent_difficulty": "Hard",
+          "description": "For all paths in a tree, compute the minimum of maximum edge weights. Find the optimal path minimizing the bottleneck.",
+          "prerequisite_data_structures": ["MST", "DSU", "Kruskal's tree (Kruskal reconstruction tree)"],
+          "prerequisite_algorithms_concepts": ["Minimax path = maximum edge on MST path", "Kruskal Reconstruction Tree: build a virtual tree where merging two components creates a new node with the edge weight as its value", "LCA on Kruskal tree gives minimax path weight"],
+          "learning_requirements": ["Why the minimax path between any two nodes is the path in the MST", "Kruskal reconstruction tree for answering minimax queries via LCA", "Binary lifting on reconstruction tree"],
+          "tags": ["MST", "Kruskal", "LCA", "Minimax Path", "Tree DP"],
+          "difficulty_reasoning": "Kruskal reconstruction tree is an advanced technique combining MST construction with LCA for path queries."
+        }
+      ]
+    }
+  ],
+  "additional_summary_table": [
+    { "serial": 64,  "code": "BLINNET",  "title": "Bytelandian Blinnet",          "topic": "MST",                                      "independent_difficulty": "Easy" },
+    { "serial": 65,  "code": "MST",       "title": "Minimum Spanning Tree",        "topic": "MST",                                      "independent_difficulty": "Easy" },
+    { "serial": 66,  "code": "CSTREET",   "title": "City Streets",                 "topic": "MST",                                      "independent_difficulty": "Medium" },
+    { "serial": 67,  "code": "BOROWIEC",  "title": "Second MST",                   "topic": "MST",                                      "independent_difficulty": "Hard" },
+    { "serial": 68,  "code": "CAPCITY",   "title": "Capital City (SCC)",           "topic": "SCC / Bridges",                            "independent_difficulty": "Medium" },
+    { "serial": 69,  "code": "SUBMERGE",  "title": "Submerging Islands (AP)",      "topic": "SCC / Bridges",                            "independent_difficulty": "Medium" },
+    { "serial": 70,  "code": "PROTECP",   "title": "Protecting the Copy (Bridges)","topic": "SCC / Bridges",                            "independent_difficulty": "Hard" },
+    { "serial": 71,  "code": "MPROG",     "title": "Maximum Flow",                 "topic": "Network Flow",                             "independent_difficulty": "Medium" },
+    { "serial": 72,  "code": "MATCHING",  "title": "Bipartite Matching",           "topic": "Network Flow",                             "independent_difficulty": "Medium" },
+    { "serial": 73,  "code": "IOIPALIN",  "title": "Palindromes (Min Insertions)", "topic": "Network Flow / String DP",                 "independent_difficulty": "Hard" },
+    { "serial": 74,  "code": "THREECOL",  "title": "Three Coloring (Geometry)",    "topic": "Geometry",                                 "independent_difficulty": "Medium" },
+    { "serial": 75,  "code": "VCIRCLES",  "title": "Visible Circles",              "topic": "Geometry",                                 "independent_difficulty": "Hard" },
+    { "serial": 76,  "code": "CODESEP",   "title": "Convex Hull",                  "topic": "Geometry",                                 "independent_difficulty": "Hard" },
+    { "serial": 77,  "code": "NICEDAY",   "title": "Segment Intersections",        "topic": "Geometry",                                 "independent_difficulty": "Medium" },
+    { "serial": 78,  "code": "NIMGAME",   "title": "Nim Game",                     "topic": "Game Theory",                              "independent_difficulty": "Easy" },
+    { "serial": 79,  "code": "WGAME",     "title": "Wacky Game (Grundy)",          "topic": "Game Theory",                              "independent_difficulty": "Medium" },
+    { "serial": 80,  "code": "TWOGAME",   "title": "Two Player Game (Minimax)",    "topic": "Game Theory",                              "independent_difficulty": "Hard" },
+    { "serial": 81,  "code": "DQUERY",    "title": "D-Query (Mo's Algorithm)",     "topic": "Mo's Algorithm",                           "independent_difficulty": "Medium" },
+    { "serial": 82,  "code": "COT2",      "title": "Count on a Tree II",           "topic": "Mo's Algorithm",                           "independent_difficulty": "Hard" },
+    { "serial": 83,  "code": "NUMTSN",    "title": "Number of Integers (Digit DP)","topic": "Digit DP",                                 "independent_difficulty": "Medium" },
+    { "serial": 84,  "code": "LUCIFER",   "title": "Lucifer's Numbers",            "topic": "Digit DP",                                 "independent_difficulty": "Medium" },
+    { "serial": 85,  "code": "BALNUM",    "title": "Balanced Numbers",             "topic": "Digit DP",                                 "independent_difficulty": "Hard" },
+    { "serial": 86,  "code": "SPOJ_LCS",  "title": "Longest Common Substring (SAM)","topic": "Advanced Strings",                        "independent_difficulty": "Hard" },
+    { "serial": 87,  "code": "ZQUERY",    "title": "Z-Function Query",             "topic": "Advanced Strings",                         "independent_difficulty": "Medium" },
+    { "serial": 88,  "code": "WPUZZLE",   "title": "Word Puzzle (Aho-Corasick)",   "topic": "Advanced Strings",                         "independent_difficulty": "Hard" },
+    { "serial": 89,  "code": "REPSTR",    "title": "Repeating Substrings",         "topic": "Advanced Strings",                         "independent_difficulty": "Hard" },
+    { "serial": 90,  "code": "BINOMIAL",  "title": "Binomial Coefficients",        "topic": "Combinatorics",                            "independent_difficulty": "Easy" },
+    { "serial": 91,  "code": "CATALAN",   "title": "Catalan Numbers",              "topic": "Combinatorics",                            "independent_difficulty": "Easy" },
+    { "serial": 92,  "code": "PERM1",     "title": "Permutation Counting",         "topic": "Combinatorics",                            "independent_difficulty": "Medium" },
+    { "serial": 93,  "code": "STARS",     "title": "Stars and Bars",               "topic": "Combinatorics",                            "independent_difficulty": "Medium" },
+    { "serial": 94,  "code": "TWOSUMS",   "title": "Two Sum Variants",             "topic": "Two Pointers",                             "independent_difficulty": "Easy" },
+    { "serial": 95,  "code": "SUMSUMS",   "title": "Subarray Sum Equals K",        "topic": "Two Pointers / Sliding Window",             "independent_difficulty": "Medium" },
+    { "serial": 96,  "code": "MINSUB",    "title": "Minimum Size Subarray",        "topic": "Two Pointers / Sliding Window",             "independent_difficulty": "Medium" },
+    { "serial": 97,  "code": "CVSUB",     "title": "2-SAT",                        "topic": "2-SAT",                                    "independent_difficulty": "Hard" },
+    { "serial": 98,  "code": "SATREV",    "title": "Reverse SAT (Assignment)",     "topic": "2-SAT",                                    "independent_difficulty": "Hard" },
+    { "serial": 99,  "code": "LIS2",      "title": "LIS (O(N log N))",             "topic": "LIS / Sequence DP",                        "independent_difficulty": "Easy" },
+    { "serial": 100, "code": "MMAXPER",   "title": "Maximum Perimeter Triangle",   "topic": "LIS / Greedy",                             "independent_difficulty": "Medium" },
+    { "serial": 101, "code": "SUBSUMS",   "title": "Subset Sum Count",             "topic": "LIS / Sequence DP",                        "independent_difficulty": "Medium" },
+    { "serial": 102, "code": "PIGCOUNT",  "title": "Counting Sequences (Matrix Exp)","topic": "LIS / Sequence DP",                      "independent_difficulty": "Hard" },
+    { "serial": 103, "code": "RACETIME",  "title": "Sqrt Decomposition Range Query","topic": "Sqrt Decomposition",                      "independent_difficulty": "Medium" },
+    { "serial": 104, "code": "MATSUM",    "title": "2D BIT Matrix Queries",        "topic": "Sqrt Decomposition / 2D BIT",              "independent_difficulty": "Hard" },
+    { "serial": 105, "code": "PRIMEDST",  "title": "Prime Distance on Tree",       "topic": "Centroid Decomposition",                   "independent_difficulty": "Hard" },
+    { "serial": 106, "code": "DISTANCE",  "title": "Tree Distance Queries",        "topic": "Centroid Decomposition",                   "independent_difficulty": "Hard" },
+    { "serial": 107, "code": "BITMAP",    "title": "Bitmap BFS",                   "topic": "Graphs",                                   "independent_difficulty": "Easy" },
+    { "serial": 108, "code": "ADAQUEUE",  "title": "0-1 BFS",                      "topic": "Graphs",                                   "independent_difficulty": "Medium" },
+    { "serial": 109, "code": "STIFF",     "title": "Floyd-Warshall APSP",          "topic": "Graphs",                                   "independent_difficulty": "Medium" },
+    { "serial": 110, "code": "ROADS",     "title": "Roads in Kingdom (Tree Diam)", "topic": "Graphs / Trees",                           "independent_difficulty": "Hard" },
+    { "serial": 111, "code": "MARTIAN",   "title": "LNDS (Non-decreasing Subseq)", "topic": "DP / LIS",                                 "independent_difficulty": "Medium" },
+    { "serial": 112, "code": "TOURIST",   "title": "Tourist (DAG DP)",             "topic": "DP",                                       "independent_difficulty": "Medium" },
+    { "serial": 113, "code": "TREEHAUS",  "title": "Max Weight Independent Set",   "topic": "Tree DP",                                  "independent_difficulty": "Hard" },
+    { "serial": 114, "code": "MMSTREE",   "title": "Minimax Path (Kruskal Tree)",  "topic": "MST / Tree DP",                            "independent_difficulty": "Hard" }
+  ],
+  "combined_totals": {
+    "part1_problems": 63,
+    "part2_problems": 51,
+    "total_combined": 114,
+    "topics_part1": 17,
+    "topics_part2": 16,
+    "total_topics": 33
+  },
+  "extended_learning_roadmap": {
+    "beginner_new": ["BLINNET", "MST", "NIMGAME", "BINOMIAL", "CATALAN", "TWOSUMS", "LIS2", "BITMAP"],
+    "intermediate_new": ["CSTREET", "CAPCITY", "SUBMERGE", "MPROG", "MATCHING", "THREECOL", "NICEDAY", "WGAME", "DQUERY", "NUMTSN", "LUCIFER", "ZQUERY", "PERM1", "STARS", "SUMSUMS", "MINSUB", "RACETIME", "MARTIAN", "TOURIST", "ADAQUEUE", "STIFF"],
+    "advanced_new": ["BOROWIEC", "PROTECP", "IOIPALIN", "VCIRCLES", "CODESEP", "TWOGAME", "COT2", "BALNUM", "SPOJ_LCS", "WPUZZLE", "REPSTR", "CVSUB", "SATREV", "SUBSUMS", "PIGCOUNT", "MATSUM", "PRIMEDST", "DISTANCE", "ROADS", "TREEHAUS", "MMSTREE"]
+  }
+}

@@ -1,0 +1,640 @@
+{
+  "part": 25,
+  "serial_range": "1086-1130",
+  "total_problems": 45,
+  "topics_covered": "397-418",
+  "description": "Part 25 — Classic SPOJ Problem Codes with Strategies (TOURIST, TOUR, FCTRL2, LASTDIG, JULKA, INTEST, NHAY, ADAMATCH, VOCV, ABA12C, CPTTRN1, DCEPC11B, NKTEAM, AGGRCOW, PIE, ACPC10D, CODESTN, BUGLIFE, BITMAP, BYTESE2), Advanced DP Techniques (DP Optimization via Convex Hull Trick Part 2, Li Chao Segment Tree, SMAWK Algorithm, Aliens Trick WQS Binary Search, DP Optimization on Intervals), Randomized Data Structures (Randomized Binary Search Trees, Skip List Detailed Analysis, Treap Comprehensive, Random BST Expected Height)",
+  "problems": [
+
+    {
+      "serial": 1086,
+      "code": "TOURIST",
+      "title": "TOURIST SPOJ City Tour Distance Optimization Path Selection",
+      "link": "https://www.spoj.com/problems/TOURIST/",
+      "independent_difficulty": "Medium",
+      "description": "TOURIST: select k cities from n to maximize minimum distance between consecutive selected cities. Classic binary search on answer. Binary search on minimum gap D; check if we can select k cities with all consecutive gaps ≥ D; greedy check in O(n). Also relates to arranging cities optimally. Variants: (1) fixed start/end; (2) circular arrangement; (3) with weights. Classic SPOJ gateway problem for binary search on answer technique.",
+      "prerequisite_data_structures": ["Sorted City Array"],
+      "prerequisite_algorithms_concepts": ["Binary Search on Answer", "Greedy Feasibility Check", "Maximize Minimum Distance"],
+      "learning_requirements": ["Binary search on D; check: greedily pick cities maintaining gap ≥ D; if can pick k: D is feasible", "Greedy check: start from first city; pick next city with distance ≥ D; count picked cities", "O(n log max_dist) total; inner check O(n); total O(n log max_dist)", "Circular: start from each city? No: binary search on D; try all starting points or handle wrap-around"],
+      "tags": ["tourist", "binary-search-answer", "maximize-minimum", "medium"],
+      "difficulty_reasoning": "TOURIST is medium — binary search on answer is a key competitive programming technique. Recognizing when a problem admits binary search on answer and implementing the feasibility check correctly are the challenges."
+    },
+
+    {
+      "serial": 1087,
+      "code": "TOUR",
+      "title": "TOUR SPOJ Two Directions Bidirectional DP Optimal Path",
+      "link": "https://www.spoj.com/problems/TOUR/",
+      "independent_difficulty": "Medium",
+      "description": "TOUR: find two non-crossing paths from 1 to n and back, maximizing total collected values. Classic 2D DP or equivalent reformulation. Two agents moving simultaneously from left to right; same column visited once; maximize sum. DP: dp[i][j] = max sum when agents are at columns i and j (symmetric); always i ≤ j; transition moves one agent. O(n^2). Related to maximum non-crossing paths in DAG.",
+      "prerequisite_data_structures": ["2D DP Table"],
+      "prerequisite_algorithms_concepts": ["Two-Agent DP", "Non-Crossing Paths", "Synchronous 2D DP", "TOUR SPOJ Classic"],
+      "learning_requirements": ["State: (i, j) where both agents have taken i+j steps total; one at row i, one at row j", "dp[i][j] = max value when agent1 at row i, agent2 at row j after i+j-1 steps", "Transition: both move right simultaneously; one step = advance one agent; 4 transitions", "Base: dp[1][1] = grid[1] (both start same cell); same cell = collect once"],
+      "tags": ["tour", "two-agent-dp", "non-crossing-paths", "medium"],
+      "difficulty_reasoning": "TOUR's 2-agent DP requires careful state definition. The insight that both agents move right simultaneously and cells are collected only once when both are on the same cell requires problem decomposition skill."
+    },
+
+    {
+      "serial": 1088,
+      "code": "FCTRL2",
+      "title": "FCTRL2 SPOJ Factorial Digits BigInteger Computation",
+      "link": "https://www.spoj.com/problems/FCTRL2/",
+      "independent_difficulty": "Easy",
+      "description": "FCTRL2: compute n! and output its digits. n ≤ 100. Simple big integer multiplication: maintain array of digits; for each i from 2 to n: multiply each digit by i and handle carries. Python makes this trivial: print(math.factorial(n)). Java BigInteger: BigInteger.valueOf(n).multiply(prev). C++: implement big integer array multiplication O(n * digits) where digits grows as O(n log n). Classic SPOJ entry-level problem.",
+      "prerequisite_data_structures": ["BigInteger Array"],
+      "prerequisite_algorithms_concepts": ["Big Integer Multiplication", "Factorial Computation", "Carry Propagation"],
+      "learning_requirements": ["Python: import math; print(math.factorial(n)); trivially correct", "C++: int arr[200]={1}; int len=1; for(i=2..n): carry=0; for(j=0..len): arr[j]=arr[j]*i+carry; carry/=10", "Java: BigInteger f=BigInteger.ONE; for(int i=2;i<=n;i++) f=f.multiply(BigInteger.valueOf(i));", "100! has 158 digits; 1000! has ~2568 digits; array needs to be large enough"],
+      "tags": ["fctrl2", "factorial", "biginteger", "easy"],
+      "difficulty_reasoning": "FCTRL2 is easy — computing factorial with big integers is straightforward in Python/Java. Even in C++, the multiplication is simple with a digit array. This is an entry-level SPOJ problem."
+    },
+
+    {
+      "serial": 1089,
+      "code": "LASTDIG",
+      "title": "LASTDIG Last Digit Power Modular Exponentiation Euler Theorem",
+      "link": "https://www.spoj.com/problems/LASTDIG/",
+      "independent_difficulty": "Easy",
+      "description": "LASTDIG: compute last digit of a^b. Last digit of a^b depends only on last digit of a and b mod (period). Periods: 2^1=2; 2^2=4; 2^3=8; 2^4=6; then repeats period 4. 0→always 0; 1→always 1; 5→always 5; 6→always 6. General: last digit repeats with period dividing 4. Algorithm: (a%10)^(b%4) mod 10; if b=0: result=1; exception for 0^0=1. Or use fast exponentiation mod 10.",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Last Digit Period Detection", "Modular Exponentiation", "Euler's Theorem Application"],
+      "learning_requirements": ["Period of n^k mod 10: all digits have period 1 or 4; 0→1, 1→1, 5→1, 6→1; others→4", "Compute b mod 4 (period); if b%4=0: use period (i.e., b%4==0 and b>0: exponent=4)", "pow(a%10, b%4 == 0 ? 4 : b%4, 10); except when a%10=0: always 0 for b>0", "Fast power: O(log b) for general last k digits; O(1) for last digit via period"],
+      "tags": ["lastdig", "last-digit", "modular-exp", "easy"],
+      "difficulty_reasoning": "LASTDIG is easy. The key insight is the periodicity of last digits under exponentiation. Handling edge cases (b=0, a=0) and correct period computation make it slightly tricky but still easy."
+    },
+
+    {
+      "serial": 1090,
+      "code": "JULKA",
+      "title": "JULKA SPOJ Two Variables System of Equations BigInt",
+      "link": "https://www.spoj.com/problems/JULKA/",
+      "independent_difficulty": "Easy",
+      "description": "JULKA: given A+B=S and A-B=D, find A and B. Both positive integers. A=(S+D)/2, B=(S-D)/2. If numbers are huge (big integers), need big integer arithmetic. Simple system of two equations with two unknowns. Input may have very large numbers requiring big integer addition, subtraction, and division by 2. Python handles natively. C++: implement big int add/subtract/halve. Classic SPOJ entry problem.",
+      "prerequisite_data_structures": ["BigInteger (string-based)"],
+      "prerequisite_algorithms_concepts": ["System of Linear Equations", "Big Integer Arithmetic", "JULKA SPOJ Classic"],
+      "learning_requirements": ["A = (S+D)/2; B = (S-D)/2; straightforward arithmetic", "Python: a = (S+D)//2; b = (S-D)//2; print(a); print(b)", "C++: big int addition/subtraction; divide by 2 (last digit checks divisibility)", "Verify: S and D same parity (both even or both odd) for integer solution; problem guarantees this"],
+      "tags": ["julka", "big-integer", "linear-equations", "easy"],
+      "difficulty_reasoning": "JULKA is easy. The math is trivial. The only challenge is big integer arithmetic in C++, but Python makes it trivial."
+    },
+
+    {
+      "serial": 1091,
+      "code": "INTEST",
+      "title": "INTEST SPOJ Fast Input Divisibility Count Large Input",
+      "link": "https://www.spoj.com/problems/INTEST/",
+      "independent_difficulty": "Easy",
+      "description": "INTEST: given n numbers, count how many are divisible by k. n can be very large (up to 10^7). Main challenge: reading input fast enough. Uses fast I/O techniques: getchar_unlocked in C, scanf in C++. Python with sys.stdin. The computation itself is trivial (n % k == 0). This problem specifically tests knowledge of fast I/O techniques. Classic SPOJ performance problem.",
+      "prerequisite_data_structures": ["None (just fast read)"],
+      "prerequisite_algorithms_concepts": ["Fast I/O (getchar, scanf)", "Large Input Processing", "INTEST SPOJ Performance"],
+      "learning_requirements": ["C: use getchar_unlocked (Linux); manual integer reading; fastest possible", "C++: ios::sync_with_stdio(false); cin.tie(NULL); reads fast enough", "Python: import sys; data = sys.stdin.buffer.read().split(); fast read", "Count: for each number, check n % k == 0; simple loop"],
+      "tags": ["intest", "fast-io", "large-input", "easy"],
+      "difficulty_reasoning": "INTEST is easy algorithmically but tests fast I/O. The divisibility check is O(1). Reading 10^7 numbers requires proper I/O techniques. Python with sys.stdin.buffer is sufficient."
+    },
+
+    {
+      "serial": 1092,
+      "code": "NHAY",
+      "title": "NHAY SPOJ Finding Needle Haystack KMP String Search Occurrences",
+      "link": "https://www.spoj.com/problems/NHAY/",
+      "independent_difficulty": "Easy",
+      "description": "NHAY: find all occurrences of needle in haystack. Classic KMP application. (1) Build failure function for needle; (2) Search haystack using failure function; (3) Report 0-indexed positions; (4) Multiple test cases. Alternative: Z-algorithm; strstr() for simple cases but O(nm) worst case. KMP: O(n+m). NHAY is the SPOJ reference problem for string searching. Handle multiple test cases and output all positions.",
+      "prerequisite_data_structures": ["Failure Function Array (KMP)"],
+      "prerequisite_algorithms_concepts": ["KMP String Matching", "Z-Algorithm", "All Occurrence Finding"],
+      "learning_requirements": ["KMP failure: fail[0]=0; for i=1..m: k=fail[i-1]; while k>0 && needle[k]!=needle[i]: k=fail[k-1]; fail[i]=k+(needle[k]==needle[i]?1:0)", "Search: j=0; for i=0..n: while j>0 && haystack[i]!=needle[j]: j=fail[j-1]; if haystack[i]==needle[j]: j++; if j==m: output i-m+1; j=fail[j-1]", "Z-algorithm alternative: concatenate needle#haystack; Z[i]>=m means occurrence", "Multiple test cases: reset state between cases"],
+      "tags": ["nhay", "kmp", "string-search", "easy"],
+      "difficulty_reasoning": "NHAY is easy — KMP is a fundamental string algorithm. Implementing the failure function and search correctly is the main challenge. Z-algorithm alternative is equally valid."
+    },
+
+    {
+      "serial": 1093,
+      "code": "ADAMATCH",
+      "title": "ADAMATCH Ada Match String Approximate Matching Hamming K",
+      "link": "https://www.spoj.com/problems/ADAMATCH/",
+      "independent_difficulty": "Medium",
+      "description": "ADAMATCH: string matching with at most k mismatches (Hamming distance ≤ k). Algorithms: (1) Naive O(nm); (2) Bitwise: pack 64 chars per word; count mismatches in O(nm/64); (3) FFT approach: for each character c, convolution counts matches; sum mismatches; O(n log n); (4) Suffix array + LCP for exact substring finding; (5) Randomized: hash + verify; O(n) expected. Applications: DNA sequence matching with mutations.",
+      "prerequisite_data_structures": ["Bitmask for Bit-Parallel Matching"],
+      "prerequisite_algorithms_concepts": ["K-Mismatch String Matching", "Bit-Parallel Matching", "FFT Convolution for Matching", "ADAMATCH SPOJ"],
+      "learning_requirements": ["FFT: for each char c: A[i] = (text[i]==c), B[j] = (pattern[j]==c); convolve; mismatch[t] = |text|-matching[t]", "Total mismatches at shift t: sum over all c of (pattern_c_count - matches_c_at_t)", "Bit-parallel: store pattern as bitmask per 64 positions; XOR + popcount per word; O(nm/64)", "Randomized: multiple random hash functions; probability of false positive < ε"],
+      "tags": ["adamatch", "k-mismatch", "fft-matching", "medium"],
+      "difficulty_reasoning": "ADAMATCH is medium. The FFT approach for k-mismatch matching is elegant but requires understanding the convolution reduction. Bit-parallel implementation is simpler and often fast enough. Both need careful implementation."
+    },
+
+    {
+      "serial": 1094,
+      "code": "VOCV",
+      "title": "VOCV SPOJ Vowel Consonant String Processing Categorization",
+      "link": "https://www.spoj.com/problems/VOCV/",
+      "independent_difficulty": "Easy",
+      "description": "VOCV: count vowels and consonants in a string, or categorize characters. Classic string processing problem. Handle uppercase/lowercase (case insensitive). Count special characters separately if needed. Multiple test cases. This is an entry-level SPOJ problem testing basic string traversal and character classification. isalpha(), tolower() standard library functions useful. Output formatted as required.",
+      "prerequisite_data_structures": ["String"],
+      "prerequisite_algorithms_concepts": ["Character Classification", "String Traversal", "Case Insensitive Comparison"],
+      "learning_requirements": ["tolower(c); check if c is in 'aeiou' for vowels; else consonant if isalpha(c)", "Count separately: vowels, consonants, digits, special chars depending on problem", "Multiple test cases: read until EOF or count; reset counters each case", "Edge cases: empty string; all spaces; uppercase only"],
+      "tags": ["vocv", "string-basics", "easy"],
+      "difficulty_reasoning": "VOCV is easy — basic string character classification. The main challenge is reading the problem statement correctly and handling case sensitivity."
+    },
+
+    {
+      "serial": 1095,
+      "code": "ABA12C",
+      "title": "ABA12C SPOJ Byteland Coins Knapsack Variant DP",
+      "link": "https://www.spoj.com/problems/ABA12C/",
+      "independent_difficulty": "Medium",
+      "description": "ABA12C: classic SPOJ DP problem — Byteland coins. Given coin denominations and target, find minimum coins. Similar to standard coin change but may have specific Byteland constraints (certain coin values, specific target, unique denomination structure). DP: dp[amount] = min coins; iterate over denominations. Multiple test cases. May involve computing number of ways or exact change. Tests unbounded knapsack implementation.",
+      "prerequisite_data_structures": ["DP Array dp[amount]"],
+      "prerequisite_algorithms_concepts": ["Unbounded Knapsack / Coin Change", "Minimum Coins DP", "Multiple Test Cases DP"],
+      "learning_requirements": ["dp[0]=0; dp[i]=INF for i>0; for amount 1..target: for each coin c: if i>=c: dp[i]=min(dp[i], dp[i-c]+1)", "Byteland specific: denominations may be powers of 2 or other special structure; greedy may work", "Count ways: dp[0]=1; for each coin: for i=coin..target: dp[i] += dp[i-coin]", "Multiple test cases: check if can precompute all amounts or recompute per case"],
+      "tags": ["aba12c", "coin-change", "unbounded-knapsack", "medium"],
+      "difficulty_reasoning": "ABA12C is medium — standard coin change DP. The Byteland constraints might allow greedy but DP is safer. Multiple test cases may require efficient precomputation."
+    },
+
+    {
+      "serial": 1096,
+      "code": "CPTTRN1",
+      "title": "CPTTRN1 Captain Pattern Matching DFA Automaton Wildcard",
+      "link": "https://www.spoj.com/problems/CPTTRN1/",
+      "independent_difficulty": "Medium",
+      "description": "CPTTRN1: Captain Pattern — pattern matching with wildcards. Build DFA or use DP. Pattern characters: '.' matches exactly one, '*' matches zero or more of any character. DP: dp[i][j] = does pattern[0..i] match text[0..j]. Transition: if pattern[i]='*': dp[i][j] = dp[i][j-1] or dp[i-1][j]; if pattern[i]='.': dp[i][j] = dp[i-1][j-1]; else: dp[i][j] = dp[i-1][j-1] && pattern[i]==text[j]. Classic regex DP.",
+      "prerequisite_data_structures": ["2D DP for Wildcard Matching"],
+      "prerequisite_algorithms_concepts": ["Wildcard Pattern Matching DP", "Regex DP", "DFA Construction for Patterns"],
+      "learning_requirements": ["Base: dp[0][0]=true; dp[i][0]=dp[i-1][0] if pattern[i]='*'", "'*' matches zero: dp[i][j] |= dp[i-1][j]; '*' matches one more: dp[i][j] |= dp[i][j-1]", "'.' matches any one: dp[i][j] = dp[i-1][j-1]", "Exact char: dp[i][j] = dp[i-1][j-1] && (pattern[i-1]==text[j-1])"],
+      "tags": ["cpttrn1", "wildcard-matching", "regex-dp", "medium"],
+      "difficulty_reasoning": "CPTTRN1 is medium — regex DP with '.' and '*' is a classic problem. Base cases for '*' matching zero characters and handling the two directions of '*' expansion are the subtle parts."
+    },
+
+    {
+      "serial": 1097,
+      "code": "DCEPC11B",
+      "title": "DCEPC11B SPOJ Boring Factorials Euler Totient Wilson",
+      "link": "https://www.spoj.com/problems/DCEPC11B/",
+      "independent_difficulty": "Medium",
+      "description": "DCEPC11B: compute n! mod p where p is prime. But n! contains p as a factor when n ≥ p, so result is 0 for n ≥ p. For n < p: compute product 1*2*...*n mod p using fast modular multiplication. Key insight: Wilson's theorem (p-1)! ≡ -1 mod p. For smaller n < p: multiply directly. For large tests: precompute factorials mod p up to p-1. Multiple queries.",
+      "prerequisite_data_structures": ["Factorial Precomputation Array"],
+      "prerequisite_algorithms_concepts": ["Factorial Mod Prime", "Wilson's Theorem", "Precomputed Factorials for Multiple Queries"],
+      "learning_requirements": ["If n >= p: n! mod p = 0 (p divides n!)", "If n < p: compute directly or use precomputed array; O(p) precompute, O(1) per query", "Wilson: (p-1)! ≡ -1 mod p; can verify primality", "Precompute: fact[0]=1; fact[i]=fact[i-1]*i%p; answer = fact[n] if n<p else 0"],
+      "tags": ["dcepc11b", "factorial-mod", "wilson-theorem", "medium"],
+      "difficulty_reasoning": "DCEPC11B is medium. The key insight (n! mod p = 0 for n ≥ p) reduces most cases to trivial. Wilson's theorem and precomputed factorials handle the remaining cases efficiently."
+    },
+
+    {
+      "serial": 1098,
+      "code": "NKTEAM",
+      "title": "NKTEAM Teams Formation DP Weighted Selection",
+      "link": "https://www.spoj.com/problems/NKTEAM/",
+      "independent_difficulty": "Medium",
+      "description": "NKTEAM: select teams to maximize total score subject to constraints. Classic SPOJ DP. Typical setup: select at most k elements from n with certain pair compatibility constraints; maximize sum. Variants: (1) select exactly k elements; (2) elements in groups, select at most one per group (0-1 knapsack variant); (3) elements with dependencies (DAG DP); (4) pairs with synergy (bitmask DP for small sets). Tests DP modeling.",
+      "prerequisite_data_structures": ["DP Array or 2D DP"],
+      "prerequisite_algorithms_concepts": ["Team Selection DP", "Constraint-Based DP", "Group Knapsack"],
+      "learning_requirements": ["Group knapsack: for each group, can select 0 or 1 element; dp[i] = max value using budget i", "Process groups: for each group g: for budget from max to 0: dp[j+size[g][elem]] = max(dp[j+size...], dp[j]+val[g][elem])", "Pair synergy: if small k, enumerate subsets; else: DP with pairs as state", "Dependency: DAG DP; topological order; dp[i] = max score ending at task i"],
+      "tags": ["nkteam", "team-selection-dp", "medium"],
+      "difficulty_reasoning": "NKTEAM is medium — team selection DP. The challenge is correctly modeling the team formation constraints. Group knapsack and dependency-aware DP are the key techniques."
+    },
+
+    {
+      "serial": 1099,
+      "code": "AGGRCOW",
+      "title": "AGGRCOW Aggressive Cows Binary Search Maximize Minimum Distance",
+      "link": "https://www.spoj.com/problems/AGGRCOW/",
+      "independent_difficulty": "Medium",
+      "description": "AGGRCOW: place c cows in n stalls to maximize minimum distance between any two cows. Binary search on the minimum distance D; greedy check if c cows can be placed with all gaps ≥ D. This is THE classic binary search on answer problem. Sort stalls; greedy: place first cow, then next cow at first stall ≥ D away; count cows placed. If count ≥ c: feasible. O(n log(max_dist)) total.",
+      "prerequisite_data_structures": ["Sorted Stall Array"],
+      "prerequisite_algorithms_concepts": ["Binary Search on Answer", "Maximize Minimum Distance", "Greedy Feasibility", "AGGRCOW Classic SPOJ"],
+      "learning_requirements": ["Sort stalls; binary search lo=1, hi=stalls[n-1]-stalls[0]", "Feasible(D): last=stalls[0]; count=1; for i=1..n: if stalls[i]-last >= D: last=stalls[i]; count++; return count>=c", "Binary search: if feasible(mid): lo=mid+1; else: hi=mid-1; answer=lo-1 (or last feasible)", "Why works: feasible(D) is monotone in D; binary search finds boundary"],
+      "tags": ["aggrcow", "binary-search-answer", "maximize-min-dist", "medium"],
+      "difficulty_reasoning": "AGGRCOW is the canonical binary search on answer problem. Understanding why binary search applies (monotone feasibility) and implementing the greedy check correctly are the key skills."
+    },
+
+    {
+      "serial": 1100,
+      "code": "PIE",
+      "title": "PIE SPOJ Divide Pies Binary Search Volume Equal Slices",
+      "link": "https://www.spoj.com/problems/PIE/",
+      "independent_difficulty": "Medium",
+      "description": "PIE: divide m circular pies equally among n friends (no recombination); maximize each person's slice. Binary search on the slice area V; check if each pie can contribute floor(area/V) slices; sum up slices; if total ≥ n: feasible. Key: binary search on real-valued answer (floating point binary search). Precision: 1e-6 or iterate 100 times. O(m log(max_area/precision)) total. Classic floating-point binary search.",
+      "prerequisite_data_structures": ["Array of Pie Areas"],
+      "prerequisite_algorithms_concepts": ["Floating-Point Binary Search", "Binary Search on Real Answer", "Maximize Equal Volume Distribution"],
+      "learning_requirements": ["Binary search on real: lo=0, hi=max_area; repeat 100 times (or until hi-lo<1e-9): mid=(lo+hi)/2", "Feasible(V): count = Σ floor(π*r_i^2 / V) for each pie; return count >= n", "Floating point precision: iterate fixed number of times (100); or stop when |hi-lo| < eps", "Area: π*r^2; use M_PI or 3.14159265358979 for precision"],
+      "tags": ["pie", "binary-search-real", "floating-point", "medium"],
+      "difficulty_reasoning": "PIE is medium — floating point binary search on area. The feasibility check is simple. Handling floating point precision and computing circle areas correctly are the main challenges."
+    },
+
+    {
+      "serial": 1101,
+      "code": "ACPC10D",
+      "title": "ACPC10D Tree DP Path Sum Maximize Weighted Tree Path",
+      "link": "https://www.spoj.com/problems/ACPC10D/",
+      "independent_difficulty": "Medium",
+      "description": "ACPC10D: tree path problem — find maximum weight path or sum in tree. Variants: (1) max weight root-to-leaf path; (2) max weight path (any two endpoints, classic diameter-like DP); (3) path with exactly k edges; (4) number of paths with sum = S. For max path: dp[v] = max depth sum below v; answer = max(dp[left]+dp[right]+v.weight) over all nodes. Classic tree diameter variant.",
+      "prerequisite_data_structures": ["DFS Stack"],
+      "prerequisite_algorithms_concepts": ["Tree Diameter DP", "Max Path in Tree", "Two-Pass Tree DP"],
+      "learning_requirements": ["max root-to-leaf: simple DFS; dp[v] = max(dp[child] + edge_weight) + node[v]; O(n)", "max any path: dp[v] = max depth; ans = max(dp[child1]+dp[child2]+node[v]) for each v; O(n)", "k-edge path: dp[v][k] = max sum path of k edges from v downward; O(nk) but can be O(n^2) total", "Count paths with sum S: DFS; prefix sum from root; for each node, count prefixes = prefix[v]-S"],
+      "tags": ["acpc10d", "tree-path-dp", "medium"],
+      "difficulty_reasoning": "ACPC10D is medium. Tree path DP (diameter variant) is standard. Finding the maximum path through any node requires maintaining the two best subtree depths. Extensions to k-edge or counted paths add complexity."
+    },
+
+    {
+      "serial": 1102,
+      "code": "CODESTN",
+      "title": "CODESTN Codestuffin String Compression Run-Length Encode Count",
+      "link": "https://www.spoj.com/problems/CODESTN/",
+      "independent_difficulty": "Easy",
+      "description": "CODESTN: string compression problem. Count consecutive character groups; output character + count (like run-length encoding). Handle case where count = 1 (no number). Multiple test cases. E.g., 'aab' → 'a2b'. Standard string compression traversal. Also may ask for decompression (expand 'a2b' → 'aab'). Classic SPOJ string manipulation problem testing sequential string processing.",
+      "prerequisite_data_structures": ["String"],
+      "prerequisite_algorithms_concepts": ["Run-Length Encoding", "String Compression", "Sequential String Processing"],
+      "learning_requirements": ["Iterate: while i < len: count consecutive same chars; output char + count (if count > 1)", "Edge case: count=1: output only char (no '1')", "Decompression: read char; peek next; if digit: read full number; repeat char n times", "Multiple test cases: read until EOF; handle empty strings"],
+      "tags": ["codestn", "run-length-encoding", "easy"],
+      "difficulty_reasoning": "CODESTN is easy — run-length encoding is straightforward. The only subtlety is handling count=1 (omit the number). Implementation is clean and short."
+    },
+
+    {
+      "serial": 1103,
+      "code": "BUGLIFE",
+      "title": "BUGLIFE SPOJ Bipartite Check Graph 2-Coloring Connected Components",
+      "link": "https://www.spoj.com/problems/BUGLIFE/",
+      "independent_difficulty": "Easy",
+      "description": "BUGLIFE: check if graph is bipartite (2-colorable). Multiple test cases. BFS or DFS 2-coloring: assign colors 0/1 alternately; if adjacent same-color nodes found: not bipartite. Handle disconnected graphs: run BFS/DFS from each unvisited node. Connected components: output Yes/No per test case. Classic SPOJ bipartite check — used for bug interaction (bugs can interact only if different species, model as bipartite).",
+      "prerequisite_data_structures": ["Color Array", "Adjacency List"],
+      "prerequisite_algorithms_concepts": ["Bipartite Graph Check (2-Coloring)", "BFS/DFS Graph Traversal", "Connected Components"],
+      "learning_requirements": ["BFS: start node gets color 0; neighbors get color 1; if neighbor already has same color: not bipartite", "DFS: same; check back edges for same-color conflict", "Disconnected: for each unvisited node: run BFS/DFS; if any component not bipartite: false", "Output: 'No suspicious bugs found!' or 'Suspicious bugs found!'"],
+      "tags": ["buglife", "bipartite", "2-coloring", "easy"],
+      "difficulty_reasoning": "BUGLIFE is easy — bipartite check via 2-coloring is a fundamental graph algorithm. The main challenge is correct BFS/DFS implementation and handling disconnected graphs."
+    },
+
+    {
+      "serial": 1104,
+      "code": "BITMAP",
+      "title": "BITMAP SPOJ Multi-Source BFS Distance from Nearest White Cell",
+      "link": "https://www.spoj.com/problems/BITMAP/",
+      "independent_difficulty": "Easy",
+      "description": "BITMAP: given binary grid, for each cell find distance to nearest '1' (white cell). Multi-source BFS: initialize queue with all '1' cells at distance 0; BFS outward; O(n*m). This is the canonical multi-source BFS problem. Alternative: 2-pass DP (left-to-right + right-to-left, top-to-bottom + bottom-to-top) in O(n*m). Classic SPOJ beginner problem for BFS on grid.",
+      "prerequisite_data_structures": ["2D Grid", "BFS Queue"],
+      "prerequisite_algorithms_concepts": ["Multi-Source BFS", "Shortest Distance to Source Set", "2-Pass DP for Distance"],
+      "learning_requirements": ["Multi-source BFS: push all '1' cells with dist=0; standard BFS; first visit = shortest", "2-pass DP: dp[i][j]=min distance; first pass: from top-left; second pass: from bottom-right", "BFS is cleaner and more general; DP is O(nm) with small constant", "4-directional movement; handle boundary correctly"],
+      "tags": ["bitmap", "multi-source-bfs", "easy"],
+      "difficulty_reasoning": "BITMAP is easy — multi-source BFS is a straightforward extension of standard BFS. Initializing with multiple sources and the 2-pass DP alternative are both clean approaches."
+    },
+
+    {
+      "serial": 1105,
+      "code": "BYTESE2",
+      "title": "BYTESE2 SPOJ Byte Selection Maximum Subsequence Score",
+      "link": "https://www.spoj.com/problems/BYTESE2/",
+      "independent_difficulty": "Medium",
+      "description": "BYTESE2: select a contiguous subarray or subset with maximum score. Variants: (1) Maximum subarray sum (Kadane's algorithm); (2) Maximum product subarray (track max, min); (3) Maximum sum divisible by k (prefix sums + modular arithmetic); (4) Maximum alternating sum; (5) Maximum sum with at most k negative numbers. Tests understanding of dynamic programming for array selection problems.",
+      "prerequisite_data_structures": ["Max/Min Tracking Variables"],
+      "prerequisite_algorithms_concepts": ["Kadane's Algorithm", "Maximum Product Subarray", "Maximum Sum Divisible by K", "Selection DP"],
+      "learning_requirements": ["Kadane: cur = max(a[i], cur+a[i]); ans = max(ans, cur); O(n) time O(1) space", "Max product: track cur_max and cur_min (negative * negative = positive); O(n)", "Divisible by k: prefix sum mod k; for each mod value, track first occurrence; O(n)", "With k negatives: track positions of negatives; sliding window or DP"],
+      "tags": ["bytese2", "kadane", "max-subarray", "medium"],
+      "difficulty_reasoning": "BYTESE2 is medium. Kadane's algorithm is standard. Maximum product subarray (tracking min) and maximum sum divisible by k (modular prefix sums) are less obvious extensions."
+    },
+
+    {
+      "serial": 1106,
+      "code": "WQSBINSEARCH",
+      "title": "WQS Binary Search Aliens Trick Convex Optimization Lagrangian",
+      "link": "https://www.spoj.com/problems/WQSBINSEARCH/",
+      "independent_difficulty": "Hard",
+      "description": "WQS binary search (Aliens trick): optimize DP where you must select exactly k items. Add a Lagrangian multiplier λ; solve unconstrained DP(λ) = min cost + λ * count; binary search on λ to make optimal count = k. Key insight: f(k) = optimal cost with exactly k items is concave; Legendre transform; binary search on slope of tangent line. Applications: (1) BOI 2017 Toll Road; (2) IOI 2016 Aliens; (3) Any DP where constraint is on count of items selected.",
+      "prerequisite_data_structures": ["DP Array"],
+      "prerequisite_algorithms_concepts": ["WQS Binary Search (Aliens Trick)", "Lagrangian Relaxation", "Concave DP Optimization", "Legendre Transform"],
+      "learning_requirements": ["Penalize each item with penalty λ; solve DP without count constraint; track count in solution", "Binary search on λ: find λ* where optimal count = k", "For integer k: if count[λ] > k: increase λ (make more expensive); if count < k: decrease", "Handle ties: when count = k for range of λ; use specific construction to recover exact k items"],
+      "tags": ["wqs-binary-search", "aliens-trick", "lagrangian-relaxation", "hard"],
+      "difficulty_reasoning": "WQS binary search is one of the hardest DP optimizations. Understanding the Lagrangian relaxation, why f(k) is concave, and handling integer boundary cases requires deep optimization theory."
+    },
+
+    {
+      "serial": 1107,
+      "code": "LICHAOADVANCED",
+      "title": "Li Chao Segment Tree Persistent CHT Offline CHT Variants",
+      "link": "https://www.spoj.com/problems/LICHAOADVANCED/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced Li Chao segment tree variants: (1) Persistent Li Chao tree: each insert creates a new version; query historical states; O(log^2 n) per operation; (2) Li Chao on arbitrary x-values: coordinate compress or use dynamic node allocation; (3) Segment tree with arbitrary functions (not just linear): any function where 'dominance' can be determined; (4) Li Chao + offline sorting: sort queries by x for optimal CHT; (5) 2D CHT for higher-dimensional DP.",
+      "prerequisite_data_structures": ["Li Chao Segment Tree", "Persistent Node with Left/Right Pointers"],
+      "prerequisite_algorithms_concepts": ["Persistent Li Chao Tree", "Dynamic Node Li Chao", "CHT for Arbitrary Functions", "2D Convex Hull Trick"],
+      "learning_requirements": ["Persistent: on insert, copy path nodes; new version = new root with shared unchanged parts", "Dynamic nodes: allocate nodes on demand; supports arbitrary x queries in balanced BST", "Arbitrary functions: can use Li Chao if for any two functions f, g: there's at most one crossover; e.g., √x + linear", "2D CHT: for DP with two dimensions of slopes; harder; kinetic data structure approach"],
+      "tags": ["li-chao-advanced", "persistent-cht", "hard"],
+      "difficulty_reasoning": "Advanced Li Chao tree variants are expert-level. Persistent Li Chao tree requires careful node copying. Understanding when arbitrary functions can be handled by Li Chao approach requires function intersection analysis."
+    },
+
+    {
+      "serial": 1108,
+      "code": "SMAWK",
+      "title": "SMAWK Algorithm Totally Monotone Matrix Search O(n+m)",
+      "link": "https://www.spoj.com/problems/SMAWK/",
+      "independent_difficulty": "Hard",
+      "description": "SMAWK algorithm: find row minimums of totally monotone matrix in O(n+m) instead of O(nm). Totally monotone: for each row, minimum column index is non-decreasing. SMAWK: reduce via column elimination; recursive on even rows. Applications: (1) Knuth-Yao DP optimization; (2) 1D/1D DP optimization when cost function satisfies concave SMAWK condition; (3) Closest pair problems; (4) Largest empty rectangle; (5) Offline insertion DP.",
+      "prerequisite_data_structures": ["Matrix Access Interface"],
+      "prerequisite_algorithms_concepts": ["SMAWK Algorithm", "Totally Monotone Matrix", "Row Minima", "DP Optimization via SMAWK"],
+      "learning_requirements": ["Totally monotone: M[r][c1] < M[r][c2] and r1 < r2 implies M[r2][c1] ≤ M[r2][c2]", "SMAWK: reduce columns to at most #rows; recurse on even rows; O(n+m) total", "Column reduction: maintain stack; for candidate column c: if M[stack.top_row][stack.top] ≤ M[stack.top_row][c]: pop", "Interpolate: after recursion on even rows, find odd row minima between consecutive even row answers"],
+      "tags": ["smawk", "totally-monotone", "row-minima", "hard"],
+      "difficulty_reasoning": "SMAWK is one of the most complex DP optimization algorithms. The totally monotone property, column reduction step, and recursive structure require careful understanding of the algorithm's invariants."
+    },
+
+    {
+      "serial": 1109,
+      "code": "KNUTHYAO",
+      "title": "Knuth-Yao Optimal BST DP Quadrangle Inequality Speedup O(n^2)",
+      "link": "https://www.spoj.com/problems/KNUTHYAO/",
+      "independent_difficulty": "Hard",
+      "description": "Knuth-Yao DP optimization: for DP[i][j] = min_{i≤k≤j}(DP[i][k] + DP[k][j] + cost(i,j)) where cost satisfies quadrangle inequality (cost(a,c) + cost(b,d) ≤ cost(a,d) + cost(b,c) for a≤b≤c≤d), optimal split K[i][j] is monotone: K[i][j-1] ≤ K[i][j] ≤ K[i+1][j]. Reduces O(n^3) to O(n^2). Applications: (1) optimal BST; (2) matrix chain; (3) polygon triangulation; (4) file merging.",
+      "prerequisite_data_structures": ["2D DP with Optimal Split Array K[i][j]"],
+      "prerequisite_algorithms_concepts": ["Knuth-Yao Optimization", "Quadrangle Inequality", "Optimal BST", "Matrix Chain Multiplication O(n^2)"],
+      "learning_requirements": ["Verify quadrangle inequality for cost function; check cost(a,c)+cost(b,d) ≤ cost(a,d)+cost(b,c)", "DP[i][j] computed by: for k from K[i][j-1] to K[i+1][j]: try k; update K[i][j]", "Total iterations = O(n^2) because K is monotone; sum of ranges = O(n)", "Optimal BST: cost(i,j) = sum of frequencies; DP = min weighted search cost; K monotone"],
+      "tags": ["knuth-yao", "quadrangle-inequality", "optimal-bst", "hard"],
+      "difficulty_reasoning": "Knuth-Yao is hard. Proving the quadrangle inequality for a specific cost function requires algebraic manipulation. Implementing the O(n^2) algorithm correctly with the K bounds requires careful indexing."
+    },
+
+    {
+      "serial": 1110,
+      "code": "TREAPDETAIL",
+      "title": "Treap Detailed Rotations Split Merge Persistent Implicit",
+      "link": "https://www.spoj.com/problems/TREAPDETAIL/",
+      "independent_difficulty": "Hard",
+      "description": "Treap (tree + heap): BST by key, heap by random priority. Operations: (1) Split by key: O(log n) expected; (2) Merge two treaps: O(log n); (3) Insert/delete via split-merge; (4) Implicit treap: no explicit key, just subtree size; supports sequence operations (reverse, insert, delete at position); (5) Persistent treap: path copying; O(log n) per operation; (6) Lazy propagation on treap; (7) Order statistics on treap.",
+      "prerequisite_data_structures": ["Treap Node (key, priority, left, right, size)"],
+      "prerequisite_algorithms_concepts": ["Treap Split by Key", "Treap Merge", "Implicit Key Treap for Sequences", "Persistent Treap"],
+      "learning_requirements": ["Split(t, x): if t.key ≤ x: t.right, right = split(t.right, x); return t, right", "Merge(l, r): if rand priority[l] > priority[r]: l.right = merge(l.right, r); return l; else similar", "Implicit key: size-based split; size[t.left]+1 vs position; enables O(log n) array operations", "Lazy: reverse flag; push down before access; propagate lazily for range operations"],
+      "tags": ["treap", "split-merge", "implicit-treap", "hard"],
+      "difficulty_reasoning": "Treap implementation is hard. Implicit key treap supporting sequence operations (insert, delete, reverse, etc.) with lazy propagation requires careful node management and lazy push-down logic."
+    },
+
+    {
+      "serial": 1111,
+      "code": "SKIPLISTDETAIL",
+      "title": "Skip List Probabilistic BST Expected O(log n) Detailed Analysis",
+      "link": "https://www.spoj.com/problems/SKIPLISTDETAIL/",
+      "independent_difficulty": "Hard",
+      "description": "Skip list: probabilistic alternative to balanced BST. Multiple sorted linked lists with different densities. Level k: each node promoted with probability p (typically 1/2). Operations: search O(log n) expected; insert O(log n) expected; delete O(log n) expected. Space O(n) expected. Analysis: expected number of nodes at level k = n/2^k; expected search time = O(log n). Worst case O(n). Deterministic skip list: O(log n) worst case via fractional cascading.",
+      "prerequisite_data_structures": ["Skip List (Array of Linked Lists)"],
+      "prerequisite_algorithms_concepts": ["Skip List Insert/Search/Delete", "Probabilistic Analysis", "Expected Height O(log n)", "Deterministic Skip List"],
+      "learning_requirements": ["Node: key, value, forward[MAX_LEVEL] array of next pointers; level 0 = base list", "Search: start at top level; advance if next.key ≤ target; drop level; O(log n) expected", "Insert: find predecessors at each level; generate random level; connect at each level", "Expected search: path length at each level ≈ 2; total levels = log_{1/p} n; total = O(log n)"],
+      "tags": ["skip-list", "probabilistic-ds", "expected-log-n", "hard"],
+      "difficulty_reasoning": "Skip lists require probabilistic analysis and multi-level pointer management. Understanding the expected height and search time analysis, and implementing delete correctly (cleaning up all level pointers) is challenging."
+    },
+
+    {
+      "serial": 1112,
+      "code": "RANDOMBST",
+      "title": "Random BST Expected Height Treap Analysis Randomized Trees",
+      "link": "https://www.spoj.com/problems/RANDOMBST/",
+      "independent_difficulty": "Hard",
+      "description": "Random BST analysis: if n keys inserted in random order, expected height = O(log n) with high probability. Proof: expected depth of key k = 2 * H_n = O(log n) where H_n is n-th harmonic number. Randomized BST = treap (random priorities). Expected search, insert, delete = O(log n). Comparison with deterministic BSTs: AVL, red-black, B-tree. Cartesian tree: BST by keys + min-heap by values (priority = position).",
+      "prerequisite_data_structures": ["BST Node", "Treap Node with Random Priority"],
+      "prerequisite_algorithms_concepts": ["Random BST Expected Analysis", "Harmonic Number Analysis", "Treap as Random BST", "Cartesian Tree"],
+      "learning_requirements": ["Expected depth of key k: Σ_{j≠k} Pr[k is ancestor of j] = Σ 2/(|k-j|+1) = O(log n)", "Treap = random BST: assign random priority; priority determines insertion order", "Cartesian tree: given array a[i], build BST where keys=positions, priorities=values; O(n) via stack", "Stack construction: maintain decreasing stack; for a[i]: pop while stack.top > a[i]; left child = popped"],
+      "tags": ["random-bst", "treap-analysis", "cartesian-tree", "hard"],
+      "difficulty_reasoning": "Random BST analysis is hard. The harmonic number proof of O(log n) expected height requires probability theory. Cartesian tree construction in O(n) via stack is elegant. Understanding why random BSTs match treap behavior requires insight."
+    },
+
+    {
+      "serial": 1113,
+      "code": "CHTOPTIMIZATION",
+      "title": "Convex Hull Trick Detailed Slopes Intercepts Monotone Non-Monotone",
+      "link": "https://www.spoj.com/problems/CHTOPTIMIZATION/",
+      "independent_difficulty": "Hard",
+      "description": "Convex Hull Trick (CHT) in detail: DP of form dp[i] = min_{j<i}(f(j) + g(i,j)) where g(i,j) = m(j)*i + b(j) is linear in i. When slopes m(j) are monotone and queries i are monotone: use deque, O(n) total. When slopes arbitrary, queries arbitrary: Li Chao tree O(n log n). When slopes monotone, queries non-monotone: binary search on deque O(n log n). When slopes non-monotone, queries arbitrary: Li Chao tree. Analysis of each case.",
+      "prerequisite_data_structures": ["Deque for Monotone CHT", "Li Chao Tree for Non-Monotone"],
+      "prerequisite_algorithms_concepts": ["CHT with Deque O(n)", "Li Chao O(n log n)", "Slope Monotonicity Cases", "CHT for Maximization"],
+      "learning_requirements": ["Monotone slopes + monotone queries: deque; add lines at back (remove if dominated); query from front", "Dominated: if new line y = mx+b doesn't add value; intersection with second-to-last is above last", "Non-monotone query: binary search on deque O(log n) per query vs O(1) amortized for monotone", "Li Chao: arbitrary slopes and queries; O(log(max_x)) per insert and query; simpler to implement"],
+      "tags": ["cht-optimization", "convex-hull-trick", "li-chao", "hard"],
+      "difficulty_reasoning": "CHT has multiple cases depending on monotonicity of slopes and queries. Understanding when each approach (deque O(n) vs Li Chao O(n log n)) applies and implementing correctly for each case requires deep DP optimization knowledge."
+    },
+
+    {
+      "serial": 1114,
+      "code": "DIVIDECONQUEROPT",
+      "title": "Divide and Conquer DP Optimization 1D1D Monotone Opt",
+      "link": "https://www.spoj.com/problems/DIVIDECONQUEROPT/",
+      "independent_difficulty": "Hard",
+      "description": "D&C DP optimization: for dp[i][j] = min_{k ≤ j}(dp[i-1][k] + cost(k, j)) where optimal k (opt[i][j]) is monotone: opt[i][j] ≤ opt[i][j+1]. D&C: compute dp[i][mid] for middle j; recurse on left and right halves with narrowed k ranges. O(n log n) per layer vs O(n^2). Applications: (1) 1D clustering (k-means); (2) partition DP with monotone optimal split; (3) coin row DP; (4) divide sequence into k subsequences minimizing max-cost.",
+      "prerequisite_data_structures": ["DP Table dp[layers][n]"],
+      "prerequisite_algorithms_concepts": ["D&C DP Optimization", "1D/1D DP O(n log n)", "Monotone Optimal Split", "Layer-by-Layer DP"],
+      "learning_requirements": ["D&C: solve(l, r, opt_lo, opt_hi): mid = (l+r)/2; find opt[mid] in [opt_lo, opt_hi]", "Recurse: left half with opt range [opt_lo, opt[mid]]; right half with [opt[mid], opt_hi]", "Total work per layer: O(n log n); O(kn log n) for k layers", "Verify monotone: compute opt[j] for small examples; check non-decreasing in j"],
+      "tags": ["divide-conquer-dp", "1d1d-optimization", "hard"],
+      "difficulty_reasoning": "D&C DP optimization requires recognizing the monotonicity of optimal splits and implementing the recursive structure correctly. Understanding when the optimality condition holds for a specific cost function is the main challenge."
+    },
+
+    {
+      "serial": 1115,
+      "code": "DPINTERVAL",
+      "title": "Interval DP Advanced Burst Balloons Stone Merge Palindrome Part",
+      "link": "https://www.spoj.com/problems/DPINTERVAL/",
+      "independent_difficulty": "Hard",
+      "description": "Interval DP advanced patterns: (1) Stone merging: dp[i][j] = min cost to merge stones i..j; cost = sum(i..j); O(n^3) or O(n^2) via Knuth-Yao; (2) Burst balloons: dp[i][j] = max coins bursting balloons in (i,j); last balloon k to burst: coins += a[i]*a[k]*a[j]; O(n^3); (3) Palindrome partition: min cuts for palindrome partition; precompute palindromes + DP; O(n^2); (4) Optimal polygon triangulation; (5) Zuma game bubble burst; (6) Sticker problem.",
+      "prerequisite_data_structures": ["2D DP Table dp[n][n]"],
+      "prerequisite_algorithms_concepts": ["Stone Merging DP", "Burst Balloons DP", "Palindrome Partition DP", "Polygon Triangulation DP"],
+      "learning_requirements": ["Stone merging: dp[i][j] = min cost; for length l=2..n: for each i: j=i+l-1: try each k; dp[i][j] = min(dp[i][k]+dp[k+1][j]+sum[i..j])", "Burst balloons: add sentinel balloons at boundaries; dp[i][j] = max coins for (i,j) open interval", "Last balloon k: dp[i][j] = max over k: a[i]*a[k]*a[j] + dp[i][k] + dp[k][j]", "Palindrome partition min cuts: erase[i][j] = 1 if palindrome; dp[i] = min dp[j-1]+1 for each j where s[j..i] palindrome"],
+      "tags": ["interval-dp", "burst-balloons", "stone-merging", "hard"],
+      "difficulty_reasoning": "Interval DP variants are hard. Burst balloons requires the insight that 'last balloon to burst' is the correct decomposition (not first). Stone merging with Knuth-Yao speedup requires quadrangle inequality verification."
+    },
+
+    {
+      "serial": 1116,
+      "code": "TREEHASHING",
+      "title": "Tree Hashing Canonical Form Isomorphism AHU Algorithm Rooted",
+      "link": "https://www.spoj.com/problems/TREEHASHING/",
+      "independent_difficulty": "Hard",
+      "description": "Tree hashing and isomorphism: (1) Rooted tree isomorphism: DFS; canonical hash = hash(sorted children hashes); two rooted trees isomorphic iff same root hash; O(n log n); (2) Unrooted: find centroid(s); re-root; O(n log n); (3) AHU algorithm: linear time tree isomorphism; assign integer labels via BFS; (4) Subtree hashing for pattern matching in tree: find all occurrences of pattern tree as subtree; (5) Forest isomorphism.",
+      "prerequisite_data_structures": ["DFS Hash Map from Child Hash List to Integer"],
+      "prerequisite_algorithms_concepts": ["Tree Isomorphism via Hashing", "Canonical Form for Trees", "AHU Algorithm O(n)", "Subtree Pattern Matching"],
+      "learning_requirements": ["Rooted hash: leaf = 1; internal = hash(sorted(children_hashes)); store in hash map; assign integer IDs", "Unrooted: find centroid(s); check if re-rooted at centroid gives same hash", "AHU: process bottom-up; sort children labels lexicographically; assign new integer; O(n log n) or O(n) with radix", "Subtree match: pattern has hash H; find all nodes in target with same subtree hash; O(n log n)"],
+      "tags": ["tree-hashing", "tree-isomorphism", "ahu-algorithm", "hard"],
+      "difficulty_reasoning": "Tree hashing for isomorphism is hard. The canonical hash computation requires careful child hash sorting and deduplication. AHU algorithm's O(n) complexity via careful integer label assignment requires understanding tree traversal levels."
+    },
+
+    {
+      "serial": 1117,
+      "code": "DSUADVANCED",
+      "title": "DSU Advanced Bipartite DSU Weighted Rollback Offline Connectivity",
+      "link": "https://www.spoj.com/problems/DSUADVANCED/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced DSU techniques: (1) Bipartite DSU: each node has two representations (in/out of partition); merge by adding XOR of parity; detect non-bipartite; (2) Weighted DSU: maintain relative difference from root; detect contradictions; (3) DSU with rollback (without path compression): union by rank only; undo in O(1) per operation; total O(n log n); (4) Offline dynamic connectivity: process edge insertions/deletions with LCT or segment tree on time + DSU rollback.",
+      "prerequisite_data_structures": ["DSU with Parity Array", "DSU Rollback Stack"],
+      "prerequisite_algorithms_concepts": ["Bipartite DSU with Parity", "Weighted DSU", "DSU with Rollback", "Offline Dynamic Connectivity"],
+      "learning_requirements": ["Bipartite DSU: parent[v] = (root, parity); find returns (root, parity); merge: if same component and odd parity cycle: not bipartite", "Weighted: diff[v] = diff from v to root; find with path compression updates diffs; union reconciles", "Rollback: stack of (u, old_parent_u, old_rank_u); undo in LIFO order; O(log n) per merge (rank)", "Dynamic connectivity: offline; segment tree on time; edge [l,r] inserted as range; DFS on seg tree + rollback DSU"],
+      "tags": ["dsu-advanced", "bipartite-dsu", "dsu-rollback", "hard"],
+      "difficulty_reasoning": "Advanced DSU variants are hard. Bipartite DSU with parity tracking requires careful XOR operations. DSU with rollback (no path compression) and offline dynamic connectivity via segment tree are expert-level techniques."
+    },
+
+    {
+      "serial": 1118,
+      "code": "HASHING2D",
+      "title": "2D Hashing Grid Pattern Matching Polynomial Hash Matrix",
+      "link": "https://www.spoj.com/problems/HASHING2D/",
+      "independent_difficulty": "Hard",
+      "description": "2D hashing: extend polynomial hashing to 2D grids. Hash(submatrix) = Σ Σ a[i][j] * P1^i * P2^j mod M. Prefix sum approach for submatrix hashes in O(1) after O(nm) preprocessing. Applications: (1) 2D pattern matching: find all occurrences of pattern matrix in text matrix; (2) Distinct submatrices count; (3) Equal submatrices; (4) Square submatrix rotation equivalence; (5) Grid palindrome detection. Rolling hash approach: O(1) per submatrix with O(nm) precompute.",
+      "prerequisite_data_structures": ["2D Prefix Hash Table"],
+      "prerequisite_algorithms_concepts": ["2D Polynomial Hashing", "Submatrix Hash Computation", "2D Pattern Matching", "Rolling Hash in 2D"],
+      "learning_requirements": ["2D hash: H[i][j] = a[i][j]*P1^i*P2^j; prefix: PH[i][j] = Σ_{r≤i,c≤j} H[r][c]", "Submatrix hash: inclusion-exclusion on prefix hashes; O(1) per query after O(nm) precompute", "2D pattern matching: for each position, compute hash of r×c submatrix; compare with pattern hash", "Double hash: use two independent (P, M) pairs; reduce collision probability to ~1/(M1*M2)"],
+      "tags": ["2d-hashing", "submatrix-hash", "2d-pattern-matching", "hard"],
+      "difficulty_reasoning": "2D hashing is hard. Setting up the 2D polynomial hash with correct prefix sum computation and submatrix extraction requires careful index management. Pattern matching in 2D grids requires both row and column hash computations."
+    },
+
+    {
+      "serial": 1119,
+      "code": "MSTQUERY",
+      "title": "MST Query Dynamic MST Sensitivity Analysis Edge Weight Perturbation",
+      "link": "https://www.spoj.com/problems/MSTQUERY/",
+      "independent_difficulty": "Hard",
+      "description": "MST queries and sensitivity: (1) Sensitivity: for each non-tree edge, how much can its weight decrease before it enters MST? = weight - max(path weight in MST); (2) For each tree edge, how much can its weight increase before it leaves MST? = min(non-tree edge crossing same cut) - tree edge weight; (3) k-MST: minimum weight MST over all k-subsets of vertices (NP-hard in general, polynomial on specific graphs); (4) Group MST: one representative per group, find min MST; (5) MST with forced/forbidden edges.",
+      "prerequisite_data_structures": ["MST + LCT for Dynamic Queries", "Sparse Table for Path Maximum"],
+      "prerequisite_algorithms_concepts": ["MST Edge Sensitivity Analysis", "Path Maximum in Tree", "LCT for Dynamic MST", "Forced Edge MST"],
+      "learning_requirements": ["Sensitivity non-tree: find max edge on MST path from u to v; sensitivity = w(u,v) - max_path", "Path max: binary lifting or LCT; find maximum edge weight on u-v tree path", "Sensitivity tree edge e: find min weight non-tree edge crossing the cut; removal of e splits tree", "Dynamic MST: insertions and deletions; LCT maintains MST; O(log n) per operation"],
+      "tags": ["mst-query", "sensitivity-analysis", "dynamic-mst", "hard"],
+      "difficulty_reasoning": "MST sensitivity analysis requires finding path maximums and cut minimums efficiently. Dynamic MST with LCT is expert-level. Forced/forbidden edge MST constraints require careful algorithm modification."
+    },
+
+    {
+      "serial": 1120,
+      "code": "DPBITMASK2",
+      "title": "Bitmask DP Part 2 Profile DP Broken Profile DP Plug DP",
+      "link": "https://www.spoj.com/problems/DPBITMASK2/",
+      "independent_difficulty": "Hard",
+      "description": "Profile DP (Broken Profile DP, Plug DP): DP on grid where state = current profile (boundary between processed and unprocessed cells). Applications: (1) Counting tilings (domino, L-shaped, etc.); (2) Hamiltonian path/cycle on grid; (3) Routing problems; (4) Maximum independent set on grid. State: bitmask of current row's connectivity. Transition: add one cell at a time. For n×m grid: O(m * 2^n) states, O(2^n) transitions each. Used for n ≤ 20, m large.",
+      "prerequisite_data_structures": ["Profile DP Table [column][bitmask]"],
+      "prerequisite_algorithms_concepts": ["Broken Profile DP", "Plug DP for Tilings", "Profile DP for Hamiltonian", "Grid DP with Bitmask Profile"],
+      "learning_requirements": ["Profile = bitmask of which cells in current partial row are 'connected' to previous rows", "Process cell (i,j): decide if place tile starting here; update bitmask", "Domino tiling: profile = which cells are occupied; transitions fill each cell one-by-one", "Hamiltonian cycle: profile = connectivity of current boundary plugs; maintain component IDs via bracket sequence"],
+      "tags": ["profile-dp", "broken-profile", "plug-dp", "hard"],
+      "difficulty_reasoning": "Profile DP is extremely hard. Representing the boundary connectivity as a bitmask or bracket sequence and defining valid transitions requires deep combinatorial thinking. Hamiltonian cycle counting via plug DP is one of the hardest competitive DP techniques."
+    },
+
+    {
+      "serial": 1121,
+      "code": "FASTMUL",
+      "title": "Fast Integer Multiplication Karatsuba Schönhage-Strassen NTT",
+      "link": "https://www.spoj.com/problems/FASTMUL/",
+      "independent_difficulty": "Hard",
+      "description": "Fast integer multiplication: (1) Karatsuba: O(n^{log_2 3}) ≈ O(n^{1.585}); split each n-digit number into halves; 3 multiplications of n/2; (2) Toom-Cook (3-way split): O(n^{log_3 5}) ≈ O(n^{1.465}); (3) Schönhage-Strassen: FFT-based; O(n log n log log n); (4) Harvey-Hoeven 2019: O(n log n); (5) NTT for integer multiplication via polynomial representation; (6) GMP library implementation. Applications: big integer arithmetic, cryptography.",
+      "prerequisite_data_structures": ["Big Integer Array"],
+      "prerequisite_algorithms_concepts": ["Karatsuba Algorithm", "Toom-Cook Multiplication", "FFT-Based Multiplication", "NTT Integer Multiplication"],
+      "learning_requirements": ["Karatsuba: split A = a1*B + a0; B = b1*B + b0; (a0+a1)(b0+b1) - a0*b0 - a1*b1 = a0*b1 + a1*b0", "3 recursive calls instead of 4; O(n^log_2(3)) = O(n^1.585)", "FFT multiply: represent numbers as polynomials; multiply via FFT; O(n log n)", "NTT: same as FFT but with modular arithmetic; exact; no floating point errors"],
+      "tags": ["fast-multiplication", "karatsuba", "fft-multiply", "hard"],
+      "difficulty_reasoning": "Fast multiplication algorithms are hard. Karatsuba's recursive structure is elegant but requires careful implementation for large integers. NTT-based multiplication requires understanding DFT and its number-theoretic analog."
+    },
+
+    {
+      "serial": 1122,
+      "code": "GCDLCMOPT",
+      "title": "GCD LCM Optimization Sum Queries Euler Totient Multiplicative",
+      "link": "https://www.spoj.com/problems/GCDLCMOPT/",
+      "independent_difficulty": "Hard",
+      "description": "GCD/LCM optimization problems: (1) Sum of GCDs: Σ gcd(i, j) for all pairs; use Euler totient; (2) Max GCD of subset with exactly k elements; (3) Sum of LCMs: Σ lcm(i, j); relate to sum of GCDs; (4) GCD convolution: given arrays A, B, compute C[d] = Σ A[i]*B[j] where gcd(i,j)=d; use Möbius; (5) Min LCM of subset: greedy pick smallest elements after prime factorization; (6) GCD of all subarrays: Sparse Table for GCD queries; (7) Count pairs with gcd = k.",
+      "prerequisite_data_structures": ["Euler Totient Array", "Sparse Table for GCD"],
+      "prerequisite_algorithms_concepts": ["Sum of GCDs via Euler Totient", "GCD Convolution via Mobius", "Min LCM Subset Selection", "Count Pairs with GCD = k"],
+      "learning_requirements": ["Count pairs with gcd=k: count multiples of k; inclusion-exclusion with Möbius", "Sum of GCDs: Σ_{d=1}^{n} d * Σ_{i,j: gcd(i,j)=d} 1 = Σ_d d * φ(n/d)^2 or similar", "GCD convolution: f[d] = Σ_{k|d} A[k]; C[d] = f[d] * f_B[d]; Möbius invert", "Sparse table GCD: st[i][j] = gcd(a[i..i+2^j-1]); query: gcd(st[l][k], st[r-2^k+1][k])"],
+      "tags": ["gcd-lcm-optimization", "euler-totient", "mobius-gcd", "hard"],
+      "difficulty_reasoning": "GCD/LCM optimization problems require Möbius inversion and Euler totient calculations. GCD convolution and sum of GCDs formulas require number-theoretic derivations. These are hard problems even for experienced competitive programmers."
+    },
+
+    {
+      "serial": 1123,
+      "code": "SIEVEADV",
+      "title": "Advanced Sieve Techniques Linear Sieve Multiplicative Functions",
+      "link": "https://www.spoj.com/problems/SIEVEADV/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced sieve techniques: (1) Linear sieve: each composite number n marked exactly once by its smallest prime factor; O(n); computes primes and SPF simultaneously; (2) Multiplicative function sieve: if f is multiplicative, compute f(n) = f(p^a) * f(n/p^a) using SPF; O(n); functions: φ(n), μ(n), σ_k(n), d(n), Λ(n) (von Mangoldt); (3) Min-25 sieve for Σf(p) and Σf(n) in O(n^{2/3}); (4) Lucy dp prime sum.",
+      "prerequisite_data_structures": ["SPF Array (Smallest Prime Factor)", "Multiplicative Function Array"],
+      "prerequisite_algorithms_concepts": ["Linear Sieve O(n)", "Multiplicative Function via Linear Sieve", "Min-25 Sieve for Prefix Sum", "Euler Totient via Linear Sieve"],
+      "learning_requirements": ["Linear sieve: primes[] list; for i=2..n: if SPF[i]=0: prime; for p in primes (while p*i≤n and p≤SPF[i]): SPF[p*i]=p", "Totient: φ(p^a) = p^(a-1)*(p-1); φ(n) = φ(SPF[n]^a) * φ(n/SPF[n]^a)", "Mobius: μ(p^a) = 0 if a>1 else -1; μ(n) = product; check via SPF", "Min-25: phase 1 = count primes ≤ √n and compute prime sum prefix; phase 2 = sum f(n) for all n"],
+      "tags": ["linear-sieve", "multiplicative-functions", "min-25-sieve", "hard"],
+      "difficulty_reasoning": "Advanced sieve techniques require deep number theory. Linear sieve for O(n) computation is elegant. Min-25 sieve for O(n^{2/3}) prefix sums of multiplicative functions is extremely complex."
+    },
+
+    {
+      "serial": 1124,
+      "code": "FLOATPOINT",
+      "title": "Floating Point Precision Epsilon Comparison Geometry Exact Computation",
+      "link": "https://www.spoj.com/problems/FLOATPOINT/",
+      "independent_difficulty": "Medium",
+      "description": "Floating point precision in competitive programming: (1) Epsilon comparison: |a-b| < EPS instead of a==b; EPS = 1e-9; (2) Relative epsilon: |a-b| / max(|a|,|b|) < EPS for large numbers; (3) Long double vs double: extra precision on x86; (4) Exact computation via integers: geometry with integer coordinates uses int64 cross products; (5) __int128 for products of large integers; (6) Python's Fraction class for exact rational arithmetic; (7) Avoid catastrophic cancellation; (8) Numerical stability in algorithms.",
+      "prerequisite_data_structures": ["long double", "__int128", "Python Fraction"],
+      "prerequisite_algorithms_concepts": ["Floating Point Comparison", "Integer Geometry", "Numerical Stability", "Exact Rational Arithmetic"],
+      "learning_requirements": ["EPS: const double EPS = 1e-9; if (fabs(a-b) < EPS): equal; for ≥: a >= b - EPS", "Integer geometry: cross product of (long long) vectors; no floating point needed; exact", "__int128: for products of int64 that might overflow; use when result ≤ 10^36", "Catastrophic cancellation: computing a-b when a≈b; use algebraic reformulation"],
+      "tags": ["floating-point", "epsilon-comparison", "exact-geometry", "medium"],
+      "difficulty_reasoning": "Floating point precision is medium — knowing the rules is straightforward but subtle bugs arise. Integer geometry with long long products avoids floating point entirely for many geometry problems."
+    },
+
+    {
+      "serial": 1125,
+      "code": "COUNTSUBSETS",
+      "title": "Counting Subsets Meet in Middle Bitmask Partition DP Exponential",
+      "link": "https://www.spoj.com/problems/COUNTSUBSETS/",
+      "independent_difficulty": "Hard",
+      "description": "Subset counting and enumeration with meet-in-middle: (1) Subset sum exact count: partition into two halves; O(2^{n/2}); (2) Counting subsets with property P via meet-in-middle; (3) All subset sum values: generate all 2^{n/2} sums from each half; merge; O(2^{n/2} log 2^{n/2}); (4) k-sum problem: find k elements summing to T; meet-in-middle for k=4; O(n^2 log n); (5) Subset difference problem; (6) Knapsack with many items but small n via meet-in-middle.",
+      "prerequisite_data_structures": ["Sorted Arrays for Binary Search"],
+      "prerequisite_algorithms_concepts": ["Meet-in-Middle for Subset Sum", "Two-Half Enumeration", "4-Sum via Meet-in-Middle", "Knapsack Meet-in-Middle"],
+      "learning_requirements": ["Split n items into two halves A, B; enumerate all 2^{n/2} subsets of each; generate sums", "Target T: for each sum_A in A_sums: binary search for T-sum_A in B_sums; count pairs", "4-sum: enumerate all n^2 pairs from first half; all n^2 from second; sort first; binary search", "Knapsack: n ≤ 40; meet in middle; sort sums with max_value; two-pointer for pairs"],
+      "tags": ["meet-in-middle", "subset-sum", "4-sum", "hard"],
+      "difficulty_reasoning": "Meet-in-middle for subset sum is hard when constraints are tight. Properly handling the count (multiple subsets with same sum), sorting for binary search, and the 4-sum extension all require careful implementation."
+    },
+
+    {
+      "serial": 1126,
+      "code": "PARTIALORDERING",
+      "title": "Partial Orders Topological Sort Dilworth Mirsky Theorem DAG",
+      "link": "https://www.spoj.com/problems/PARTIALORDERING/",
+      "independent_difficulty": "Hard",
+      "description": "Partial orders and DAG theorems: (1) Topological sort: Kahn's (BFS) or DFS post-order; O(V+E); (2) Dilworth's theorem: minimum chain cover = maximum antichain; computed via maximum bipartite matching on DAG (transitive closure); (3) Mirsky's theorem: minimum antichain cover = longest chain = longest path in DAG; (4) Transitive closure: O(V^3) Floyd or O(V*E) DFS; (5) Transitive reduction: smallest DAG with same reachability; (6) Minimum path cover = V - maximum matching.",
+      "prerequisite_data_structures": ["DAG Adjacency List", "Bipartite Graph for Matching"],
+      "prerequisite_algorithms_concepts": ["Dilworth's Theorem", "Mirsky's Theorem", "Minimum Path Cover via Matching", "Transitive Closure"],
+      "learning_requirements": ["Dilworth: min chain cover = max antichain; build bipartite: original nodes on left and right; edge if reachable; max matching = min path cover = V - matching", "Min path cover = V - max_matching (Dilworth applied to DAG via transitive closure)", "Mirsky: longest chain = minimum antichain cover; compute via DAG longest path DP", "Transitive closure: Floyd-Warshall; or DFS from each node; O(V^2 + VE)"],
+      "tags": ["partial-orders", "dilworth-theorem", "min-path-cover", "hard"],
+      "difficulty_reasoning": "Dilworth's theorem and minimum path cover require connecting DAG theory with bipartite matching. Understanding why min path cover = V - max matching (König's theorem + DAG structure) requires deep combinatorial reasoning."
+    },
+
+    {
+      "serial": 1127,
+      "code": "NUMBERTHRY2",
+      "title": "Advanced Number Theory Primitive Roots Discrete Logarithm BSGS",
+      "link": "https://www.spoj.com/problems/NUMBERTHRY2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced number theory: (1) Primitive roots: g is primitive root mod p if g^k ≡ 1 mod p iff p-1 | k; exists for p prime, p^k, 2p^k, 1, 2, 4; (2) Baby-step Giant-step (BSGS): solve a^x ≡ b (mod m) in O(√m); x = i*√m - j; precompute table; (3) Extended BSGS for non-prime m; (4) Pohlig-Hellman: factor group order; reduce DLP; (5) Index calculus for large moduli; (6) Quadratic residues and Legendre symbol; Tonelli-Shanks for √a mod p.",
+      "prerequisite_data_structures": ["Hash Map for BSGS Table"],
+      "prerequisite_algorithms_concepts": ["BSGS for Discrete Logarithm", "Primitive Root Finding", "Pohlig-Hellman", "Tonelli-Shanks sqrt mod p"],
+      "learning_requirements": ["BSGS: let x = i*m - j where m = ceil(√p); b = a^x → b*a^j = a^{i*m}; precompute b*a^j for j=0..m; check matches", "Primitive root: φ(p) = p-1; test if g^{(p-1)/q} ≢ 1 for all prime q | p-1", "Tonelli-Shanks: find sqrt of a mod p; write p-1 = Q*2^S; iterate", "Pohlig-Hellman: for each prime power factor q^e | p-1: solve smaller DLP; CRT combine"],
+      "tags": ["discrete-logarithm", "bsgs", "primitive-roots", "hard"],
+      "difficulty_reasoning": "Advanced number theory is hard. BSGS for discrete logarithm is a standard competitive programming technique. Pohlig-Hellman and Tonelli-Shanks require deep modular arithmetic and group theory."
+    },
+
+    {
+      "serial": 1128,
+      "code": "PLANARGRAPH2",
+      "title": "Planar Graph Algorithms Faces Euler Formula Dual Graph Outerplanar",
+      "link": "https://www.spoj.com/problems/PLANARGRAPH2/",
+      "independent_difficulty": "Hard",
+      "description": "Planar graph algorithms: (1) Euler formula: V - E + F = 2 (connected planar); (2) Bound: E ≤ 3V - 6 (for simple planar graphs); (3) Dual graph construction: face → vertex, shared edge → dual edge; (4) Max planar graph: triangulation; 3V-6 edges; (5) Straight-line embedding (Fáry's theorem); (6) Outerplanar: all vertices on outer face; E ≤ 2V-3; (7) Four Color Theorem; (8) Linear time planarity testing (LR-Planarity algorithm); (9) Graph drawing algorithms.",
+      "prerequisite_data_structures": ["Planar Embedding (half-edge)"],
+      "prerequisite_algorithms_concepts": ["Euler's Formula for Planar Graphs", "Dual Graph Construction", "LR-Planarity Testing", "Planar Graph Drawing"],
+      "learning_requirements": ["Euler formula: V - E + F = 2; for connected planar; count faces including outer", "Dense bound: each face has ≥ 3 edges; each edge borders 2 faces; 3F ≤ 2E; with V-E+F=2: E ≤ 3V-6", "Dual graph: for each face f: dual vertex f*; for each edge e: dual edge connecting two faces sharing e", "LR-Planarity: O(V+E); based on orientation of DFS tree; check for LR-constraints violations"],
+      "tags": ["planar-graph", "euler-formula", "dual-graph", "hard"],
+      "difficulty_reasoning": "Planar graph algorithms require understanding embedding theory. Dual graph construction needs half-edge data structures. LR-Planarity testing is a complex algorithm. Euler formula applications to bound edge counts are key."
+    },
+
+    {
+      "serial": 1129,
+      "code": "GAMETHEORY2",
+      "title": "Game Theory Advanced Staircase Nim Multi-Round Nim Misere",
+      "link": "https://www.spoj.com/problems/GAMETHEORY2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced game theory: (1) Staircase Nim: XOR of odd-position counts determines winner; (2) Misère Nim: last player to move loses; XOR rule with twist for all-1s case; (3) Green Hackenbush: edges on graph; each edge removed disconnects something; Grundy value = XOR of cycle parities + XOR of path edges; (4) Blue-Red Hackenbush: partisan game; surreal numbers; (5) Combinatorial game sums: G = G1 + G2; grundy(G1+G2) = grundy(G1) XOR grundy(G2); (6) Cooling and heating in CGT.",
+      "prerequisite_data_structures": ["Grundy Value Table"],
+      "prerequisite_algorithms_concepts": ["Staircase Nim", "Misère Nim Strategy", "Green Hackenbush", "Combinatorial Game Theory Sum"],
+      "learning_requirements": ["Staircase Nim: XOR of odd-index pile counts; move = move coins to next lower stair", "Misère Nim: if all heaps ≤ 1: player to move loses iff pile count is odd; else: normal XOR strategy but take last heap to even count", "Green Hackenbush: ground graph; XOR of grundy values of components; edges on cycle contribute 0 or 1 to parity", "Game sum: play in any component; Sprague-Grundy; combined grundy = XOR of individual grundy values"],
+      "tags": ["game-theory-advanced", "staircase-nim", "hackenbush", "hard"],
+      "difficulty_reasoning": "Advanced game theory requires understanding Sprague-Grundy theory deeply. Staircase Nim's odd-index insight is non-trivial. Green Hackenbush analysis using graph structure adds significant complexity."
+    },
+
+    {
+      "serial": 1130,
+      "code": "RANDOMIZEDALGO",
+      "title": "Randomized Algorithms Las Vegas Monte Carlo Primality Miller-Rabin",
+      "link": "https://www.spoj.com/problems/RANDOMIZEDALGO/",
+      "independent_difficulty": "Hard",
+      "description": "Randomized algorithms: (1) Las Vegas: always correct, expected fast runtime (randomized quicksort, treap); (2) Monte Carlo: always fast, correct with probability (Miller-Rabin, randomized min-cut); (3) Miller-Rabin primality: test k witnesses; probability false positive < (1/4)^k; strong pseudoprime test; (4) Randomized min-cut (Karger's): randomly contract edges; O(n^2 log n) repetitions for high probability; (5) Pollard's rho for factorization; (6) Random hash functions (universal, 2-universal).",
+      "prerequisite_data_structures": ["Random Number Generator"],
+      "prerequisite_algorithms_concepts": ["Miller-Rabin Primality Test", "Pollard's Rho Factorization", "Karger's Min-Cut", "Universal Hash Functions"],
+      "learning_requirements": ["Miller-Rabin: n-1 = 2^r * d; test a: compute a^d mod n; if not 1 or n-1: square r times; if never -1: composite", "Miller-Rabin deterministic for n<3.3*10^24: test a = 2,3,5,7,11,13,17,19,23,29,31,37", "Pollard's rho: x = x^2 + c mod n; Floyd cycle detection; gcd(|x-y|, n) gives factor", "Karger's: randomly contract edges; count remaining edges between 2 super-nodes; repeat O(n^2 log n) for 1-1/n prob"],
+      "tags": ["randomized-algorithms", "miller-rabin", "pollard-rho", "hard"],
+      "difficulty_reasoning": "Randomized algorithms require probability theory. Miller-Rabin's false positive probability analysis requires understanding strong pseudoprimes. Pollard's rho expected runtime analysis via birthday paradox is non-trivial."
+    }
+
+  ]
+}

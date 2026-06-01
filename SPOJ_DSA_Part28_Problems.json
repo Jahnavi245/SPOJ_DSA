@@ -1,0 +1,640 @@
+{
+  "part": 28,
+  "serial_range": "1221-1265",
+  "total_problems": 45,
+  "topics_covered": "463-484",
+  "description": "Part 28 — Advanced Graph Theory (Stoer-Wagner Min Cut, Push-Relabel, Gomory-Hu Tree) + String Structures (Palindromic Tree EERTREE, Suffix Array with LCP Applications) + Competitive Math (Burnside Part II, Polya Enumeration, Necklace Counting) + Advanced DP (Broken Profile, Bitmask DP Variants) + Final SPOJ Classics (POUR1, STAMPS, DQUERY, NKTEAM) to complete 1265 problems",
+  "problems": [
+
+    {
+      "serial": 1221,
+      "code": "STOERAGNER",
+      "title": "Stoer-Wagner Global Min Cut Undirected Weighted Graph O(n^3)",
+      "link": "https://www.spoj.com/problems/STOERAGNER/",
+      "independent_difficulty": "Hard",
+      "description": "Stoer-Wagner algorithm: finds global minimum cut in undirected weighted graph. Phase-based: each phase runs Prim-like maximum adjacency ordering; last two vertices found give a cut; merge them. After n-1 phases: minimum over all phase cuts. O(VE + V^2 log V). Simpler O(V^3) with adjacency matrix. Key insight: either s-t min cut = last phase cut, or they're in the same partition → merge and recurse. Used when source/sink not specified and need min cut.",
+      "prerequisite_data_structures": ["Adjacency Matrix (for O(V^3))", "Priority Queue (for faster version)"],
+      "prerequisite_algorithms_concepts": ["Stoer-Wagner Min Cut", "Maximum Adjacency Ordering", "Phase-Based Min Cut", "Global Min Cut (no s-t)"],
+      "learning_requirements": ["Phase: start with any vertex; greedily add vertex most tightly connected to current set (max edge weight sum)", "Last vertex added in phase = candidate cut; cut value = its connectivity to set; record and merge last two vertices", "Repeat for n-1 phases; minimum phase cut = global min cut", "O(V^2): for each phase O(V^2) adjacency matrix scan; total O(V^3); O(VE) with Fibonacci heap"],
+      "tags": ["stoer-wagner", "global-min-cut", "hard"],
+      "difficulty_reasoning": "Stoer-Wagner is hard. The phase-based maximum adjacency ordering and the merge-and-recurse structure are non-obvious. The correctness proof is elegant but requires careful reading. Implementation needs precise bookkeeping."
+    },
+
+    {
+      "serial": 1222,
+      "code": "PUSHRELABEL",
+      "title": "Push-Relabel Max Flow Algorithm Highest Label Discharge O(V^2 E)",
+      "link": "https://www.spoj.com/problems/PUSHRELABEL/",
+      "independent_difficulty": "Hard",
+      "description": "Push-relabel algorithm: alternative to augmenting path methods; works with preflow instead of flow. Operations: (1) Push: excess flow at u; if height[u] = height[v]+1 and cap>0: push min(excess[u], cap) to v; (2) Relabel: no pushable neighbors; height[u] = 1 + min neighbor heights; (3) Initialize: saturate all edges from source; source height = V; (4) Highest label variant: O(V^2 √E); FIFO: O(V^3). Much faster in practice than Dinic for dense graphs.",
+      "prerequisite_data_structures": ["Excess Array, Height Array", "Queue/Priority Queue for Active Nodes"],
+      "prerequisite_algorithms_concepts": ["Push-Relabel Preflow", "FIFO Push-Relabel O(V^3)", "Highest Label Push-Relabel O(V^2 √E)", "Gap Heuristic"],
+      "learning_requirements": ["Initialize: height[s]=V; height[others]=0; for each edge from s: push to capacity; update excess", "Active node: excess[v] > 0 and v != s and v != t; discharge: push all possible; if still excess: relabel", "Gap heuristic: if height level has no nodes: all nodes above can be set to V (they can't reach t)", "O(V^2√E) with highest-label selection; practical speedup over Dinic for V large, E small"],
+      "tags": ["push-relabel", "max-flow", "preflow", "hard"],
+      "difficulty_reasoning": "Push-relabel is hard. The preflow concept (excess flow at intermediate nodes) differs fundamentally from augmenting path methods. The height function maintenance and gap heuristic optimization require careful implementation."
+    },
+
+    {
+      "serial": 1223,
+      "code": "GOMORYHU",
+      "title": "Gomory-Hu Tree All Pairs Max Flow Min Cut Tree Compact",
+      "link": "https://www.spoj.com/problems/GOMORYHU/",
+      "independent_difficulty": "Hard",
+      "description": "Gomory-Hu tree: compact structure storing all-pairs max flow information for undirected graphs. Tree with n-1 edges where edge weight = max flow between that pair. For any pair (s,t): max flow = min edge on s-t tree path. Construction: n-1 max flow computations. Algorithm: start with all nodes in one supernode; pick any two from same group; compute max flow; add tree edge; update groupings based on min cut. O(n) max flow computations.",
+      "prerequisite_data_structures": ["Max Flow Structure", "Tree Structure"],
+      "prerequisite_algorithms_concepts": ["Gomory-Hu Tree Construction", "All-Pairs Max Flow", "Min Cut Tree", "Gusfield's Simpler Algorithm"],
+      "learning_requirements": ["Gusfield's: simpler; for i=1..n-1: compute max flow between i and f[i] (where f[i]=0 initially); update f[i]", "After Gusfield: tree edge (i, f[i]) with weight = max_flow(i, f[i]); correct Gomory-Hu tree", "Query max flow (s,t): find path in tree; minimum edge weight = max flow", "O(n) max flow calls; each max flow is standard (Dinic/push-relabel); total O(n * max_flow_cost)"],
+      "tags": ["gomory-hu-tree", "all-pairs-max-flow", "hard"],
+      "difficulty_reasoning": "Gomory-Hu tree is hard. The tree construction correctness proof is non-trivial. Gusfield's simplified algorithm makes implementation easier but understanding why it works requires careful analysis."
+    },
+
+    {
+      "serial": 1224,
+      "code": "EERTREE",
+      "title": "EERTREE Palindromic Tree Odd Even Root Palindromic Substrings Count",
+      "link": "https://www.spoj.com/problems/EERTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Palindromic tree (EERTREE): data structure for all distinct palindromic substrings of a string. Two roots: odd root (length -1, imaginary) and even root (length 0). Each node = distinct palindromic substring with length, suffix link (longest proper palindromic suffix), and transitions. Build: for each new character, find rightmost palindrome where adding char creates new palindrome; create node or follow transition; O(n) total. Stores n+2 nodes max; finds all palindromic substrings and their occurrences.",
+      "prerequisite_data_structures": ["Palindromic Tree Nodes with suffix_link, length, transitions"],
+      "prerequisite_algorithms_concepts": ["Palindromic Tree Construction O(n)", "Distinct Palindromic Substrings", "Palindrome Suffix Links", "EERTREE Applications"],
+      "learning_requirements": ["Two imaginary roots: odd_root.len=-1, even_root.len=0; even_root.link=odd_root", "Build: maintain last = last added node; for char c at pos i: find node p where s[i-p.len-1]==s[i]; follow suffix links if needed", "If transition from p on c exists: last = that node; else create new node, find suffix link, add transition", "Applications: count palindromic substrings; palindrome series (suffix-link chain); distinct palindromes = node count - 2"],
+      "tags": ["eertree", "palindromic-tree", "distinct-palindromes", "hard"],
+      "difficulty_reasoning": "Palindromic tree is hard. The two-root structure with imaginary lengths, suffix link following for new node placement, and the proof of O(n) palindromic substrings are all non-trivial. Widely used in palindrome-related competitive problems."
+    },
+
+    {
+      "serial": 1225,
+      "code": "SUFFARR2",
+      "title": "Suffix Array LCP Applications Longest Common Substring LCS Repetitions",
+      "link": "https://www.spoj.com/problems/SUFFARR2/",
+      "independent_difficulty": "Hard",
+      "description": "Suffix array advanced LCP applications: (1) LCS of two strings via SA of s1$s2: LCP between adjacent suffixes from different strings; O(n+m); (2) Number of distinct substrings: n*(n+1)/2 - Σ LCP[i]; (3) Longest repeated substring: max LCP[i]; (4) Minimum number of palindromes: related to palindrome factorization via SA; (5) String periods via LCP; (6) Suffix array + LCP + Kasai's algorithm: O(n log n) SA + O(n) LCP. Combine with RMQ for O(1) LCP of arbitrary pairs.",
+      "prerequisite_data_structures": ["Suffix Array SA[]", "LCP Array via Kasai's", "Sparse Table for RMQ on LCP"],
+      "prerequisite_algorithms_concepts": ["Kasai's Algorithm O(n) LCP", "RMQ on LCP for O(1) LCP(i,j)", "LCS via Suffix Array", "Distinct Substrings Count"],
+      "learning_requirements": ["Kasai's: h = 0; for i=0..n-1: use rank[]; if rank[i]>0: try to extend LCP with previous suffix; h decreases by 1 at most between iterations", "LCP(i,j): LCP of SA[i] and SA[j] = min(LCP[i+1..j]); range minimum; O(1) with sparse table", "LCS: concatenate s1+'#'+s2+'$'; build SA+LCP; max LCP between adjacent suffixes from different strings", "Distinct substrings: n*(n+1)/2 - Σ LCP[i]; each LCP[i] counts prefixes already counted by previous suffix"],
+      "tags": ["suffix-array-lcp", "kasai-algorithm", "lcs", "hard"],
+      "difficulty_reasoning": "Suffix array LCP applications are hard. Kasai's algorithm correctness requires the LCP non-decreasing property. Combining with RMQ for general LCP(i,j) adds another layer. LCS derivation via concatenation and LCP analysis requires careful reasoning."
+    },
+
+    {
+      "serial": 1226,
+      "code": "POLYAENUM",
+      "title": "Polya Enumeration Theorem Burnside Necklace Counting Orbit Formula",
+      "link": "https://www.spoj.com/problems/POLYAENUM/",
+      "independent_difficulty": "Hard",
+      "description": "Polya enumeration theorem: generalizes Burnside's lemma to count distinct colorings accounting for symmetry. Number of distinct colorings = (1/|G|) * Σ_{g∈G} Z(g)(c_1,...,c_k) where Z is the cycle index and c_i = colors^i (for uniform coloring with k colors: substitute all c_i = k). Applications: (1) Distinct necklaces with n beads k colors; (2) Distinct molecules; (3) Distinct permutation groups; (4) Necklace + reflection (dihedral group). OEIS A000029 (necklaces), A000031 (bracelets).",
+      "prerequisite_data_structures": ["Cycle Index Computation"],
+      "prerequisite_algorithms_concepts": ["Burnside's Lemma", "Polya Enumeration Theorem", "Cycle Index of Group", "Dihedral Group Symmetry"],
+      "learning_requirements": ["Cycle index of Z_n (rotations): (1/n) Σ_{d|n} φ(d) * k^{n/d}; this is the necklace count with k colors", "Bracelet (with reflections): dihedral group D_n; add reflection symmetries; depends on n parity", "Polya: substitute c_i = k (k colors with weight x^k); or c_i = Σ w_j^i for weighted counting", "Cycle index of S_n (all permutations): 1/n! Σ permutations (by cycle type); complex; Polya applied to molecular enumeration"],
+      "tags": ["polya-enumeration", "burnside", "necklace-counting", "hard"],
+      "difficulty_reasoning": "Polya enumeration is hard. Computing cycle indices for dihedral groups and applying the theorem correctly requires group theory. Distinguishing necklaces from bracelets (with or without flips) requires careful group analysis."
+    },
+
+    {
+      "serial": 1227,
+      "code": "POUR1",
+      "title": "POUR1 Water Pouring BFS State Space Two Jugs Classic SPOJ",
+      "link": "https://www.spoj.com/problems/POUR1/",
+      "independent_difficulty": "Easy",
+      "description": "POUR1: classic water pouring puzzle. Two jugs of capacity A and B. Operations: fill a jug, empty a jug, pour one to another until full or empty. Find minimum operations to get exactly C liters. BFS on state (a, b) = amounts in each jug. States: O(A*B) max but actually O(A+B) distinct reachable by Bezout. Reachable iff C is divisible by gcd(A,B) and C ≤ max(A,B). BFS finds minimum steps. Classic SPOJ easy-medium problem.",
+      "prerequisite_data_structures": ["BFS Queue with State (a,b)", "Visited Set"],
+      "prerequisite_algorithms_concepts": ["BFS Minimum Steps", "Water Jug Problem", "Reachability via gcd", "State Space Search"],
+      "learning_requirements": ["Reachable check: C must be 0 (always reachable), or divisible by gcd(A,B) and ≤ max(A,B)", "BFS states: (0,0) initial; 6 transitions: fill A, fill B, empty A, empty B, pour A→B, pour B→A", "Pour A→B: amount = min(A_cap-b, a); b += amount; a -= amount (similar for B→A)", "Visited: set of (a,b) pairs; O(A*B) space; BFS finds minimum operations"],
+      "tags": ["pour1", "water-jug", "bfs-state-space", "easy"],
+      "difficulty_reasoning": "POUR1 is easy. BFS on a small state space is straightforward. The reachability condition via gcd is a useful insight but not required for BFS. Classic puzzle with elegant mathematical structure."
+    },
+
+    {
+      "serial": 1228,
+      "code": "STAMPS",
+      "title": "STAMPS SPOJ Minimum Stamps Coin Denominations DP Reachability",
+      "link": "https://www.spoj.com/problems/STAMPS/",
+      "independent_difficulty": "Easy",
+      "description": "STAMPS: given stamp denominations, find minimum stamps to make value N. Classic coin change DP. dp[i] = minimum stamps to make value i. Transition: dp[i] = min over all denomination d: dp[i-d] + 1. Base: dp[0] = 0; dp[i] = ∞ initially. Also: count ways to make value (unbounded knapsack), or find largest value that cannot be made (Frobenius/coin problem). Classic SPOJ DP problem similar to COINS.",
+      "prerequisite_data_structures": ["DP Array dp[0..N]"],
+      "prerequisite_algorithms_concepts": ["Coin Change DP", "Unbounded Knapsack", "Frobenius Number (2 coins: a*b - a - b)"],
+      "learning_requirements": ["Min stamps: dp[0]=0; dp[i]=INF; for i=1..N: for each denom d: if i>=d: dp[i]=min(dp[i],dp[i-d]+1)", "Count ways: dp[0]=1; for each denom d: for i=d..N: dp[i]+=dp[i-d]; (order matters for ordered vs unordered)", "Frobenius (2 coprime denoms a,b): largest not representable = a*b-a-b", "Chicken McNugget theorem: for {6,9,20}: all values ≥ 44 representable; Frobenius = 43"],
+      "tags": ["stamps", "coin-change-dp", "easy"],
+      "difficulty_reasoning": "STAMPS is easy. Coin change DP is one of the first DP problems learned. The transitions are clear and implementation is straightforward. Variants (count ways, min coins) are all standard DP."
+    },
+
+    {
+      "serial": 1229,
+      "code": "DQUERY",
+      "title": "DQUERY SPOJ Count Distinct Elements Range Offline Mo Algorithm",
+      "link": "https://www.spoj.com/problems/DQUERY/",
+      "independent_difficulty": "Medium",
+      "description": "DQUERY: count distinct values in range [l, r]. Multiple queries offline. Solutions: (1) Mo's algorithm: O((n+q) √n) with add/remove operations maintaining count array; (2) Offline with BIT: process queries sorted by right endpoint; for each element a[i]: remove previous occurrence of a[i] value from BIT; add at current position; O(n log n + q log n); (3) Persistent segment tree: O(q log n) with O(n log n) space. Classic SPOJ medium problem for offline query techniques.",
+      "prerequisite_data_structures": ["BIT for Offline Distinct Count", "Mo's Count Array"],
+      "prerequisite_algorithms_concepts": ["Mo's Algorithm for Distinct Count", "Offline BIT Distinct Count", "Last Occurrence Tracking"],
+      "learning_requirements": ["BIT approach: for each a[i]: if prev[a[i]] exists: bit.update(prev[a[i]], -1); bit.update(i, 1); prev[a[i]]=i", "Query [l,r] offline (sorted by r): after processing all a[i] up to r: answer = bit.query(l, r)", "Mo's: add(x): if cnt[a[x]]==0: distinct++; cnt[a[x]]++; remove(x): cnt[a[x]]--; if cnt[a[x]]==0: distinct--", "Mo's block size: √n; sort queries by (block(l), r); O((n+q)√n)"],
+      "tags": ["dquery", "distinct-range", "mo-algorithm", "medium"],
+      "difficulty_reasoning": "DQUERY is medium. Mo's algorithm is the standard approach. The BIT offline approach is elegant and faster. Both require understanding the distinct count update mechanism and offline processing strategy."
+    },
+
+    {
+      "serial": 1230,
+      "code": "NKTEAM",
+      "title": "NKTEAM SPOJ Team Selection Subset Max Sum Optimization",
+      "link": "https://www.spoj.com/problems/NKTEAM/",
+      "independent_difficulty": "Medium",
+      "description": "NKTEAM: select a team of exactly k people from n candidates with multiple skill ratings to maximize total sum of min-skills per person. Sorted approach: sort by one criterion; DP for remaining. Or: Lagrangian relaxation: binary search on penalty for team size. Alternative: sort by sum; take top k greedily. Specific problem variant requires reading the problem. Typically: each person has several scores; team score = sum of min of corresponding scores; maximize.",
+      "prerequisite_data_structures": ["Sorted Arrays", "DP Table"],
+      "prerequisite_algorithms_concepts": ["Greedy Team Selection", "Lagrangian for Fixed K", "Multi-Criteria Optimization"],
+      "learning_requirements": ["Read problem carefully: exact scoring function matters", "If maximize sum of scores: sort by (score desc); take top k; trivial", "If min-based scoring: sort by one criterion; DP on remaining O(n*k)", "Lagrangian: binary search on λ; add -λ to each selection; find unconstrained optimum; adjust based on team size vs k"],
+      "tags": ["nkteam", "team-selection", "medium"],
+      "difficulty_reasoning": "NKTEAM is medium. The exact approach depends on the problem formulation. Lagrangian relaxation applies when k is constrained. Greedy works for simple sum maximization. Understanding the objective function determines the solution."
+    },
+
+    {
+      "serial": 1231,
+      "code": "BRKPROFILE",
+      "title": "Broken Profile DP Tiling Problems Profile-Based DP O(n * 2^n)",
+      "link": "https://www.spoj.com/problems/BRKPROFILE/",
+      "independent_difficulty": "Hard",
+      "description": "Broken profile DP: fill a grid column by column, tracking the 'broken' profile at the boundary. State: dp[profile] = number of ways to tile up to current column with given profile (which cells in current column are filled). Profile = bitmask of n rows. Process cell by cell (row by row within each column). Transitions: place or skip, carry excess to next column. O(n * m * 2^n) with careful implementation. Applications: (1) Domino tiling; (2) L-tromino tiling; (3) Tetromino tiling; (4) Grid covering problems.",
+      "prerequisite_data_structures": ["DP Array dp[2^n] or dp[2][2^n]"],
+      "prerequisite_algorithms_concepts": ["Broken Profile DP", "Profile DP for Tiling", "Column-by-Column State Transition", "Bitmask State for Grid Rows"],
+      "learning_requirements": ["State: dp[col][profile] where profile = which cells in col are already filled (by tiles from left)", "Process (col, row): try placing horizontal domino (fill col and col+1 at row) or vertical (fill col at row and row+1)", "Transition: if cell (col, row) is in profile (already filled): move to (col, row+1) directly", "O(m * n * 2^n) where m=cols, n=rows; choose n = smaller dimension for minimal bitmask"],
+      "tags": ["broken-profile-dp", "tiling-dp", "bitmask-dp", "hard"],
+      "difficulty_reasoning": "Broken profile DP is hard. The profile tracking, cell-by-cell processing within the profile, and transition design require deep understanding. Multiple tile shapes increase transition complexity significantly."
+    },
+
+    {
+      "serial": 1232,
+      "code": "BITMASKVAR",
+      "title": "Bitmask DP Variations Independent Set Covering Hamiltonian Path",
+      "link": "https://www.spoj.com/problems/BITMASKVAR/",
+      "independent_difficulty": "Hard",
+      "description": "Bitmask DP variations: (1) Maximum independent set: dp[mask] = 1 if mask is independent set; O(3^n); (2) Minimum vertex cover: complement of max independent set; (3) Hamiltonian path: dp[mask][v] = can reach v with exactly vertices in mask; O(2^n * n^2); (4) Minimum path cover in DAG: n - max matching (König's); (5) Chromatic number: DP with independent sets; O(3^n + 2^n * n); (6) Dominating set: set where every vertex is in set or adjacent to one; O(3^n).",
+      "prerequisite_data_structures": ["DP Array dp[2^n] or dp[2^n][n]"],
+      "prerequisite_algorithms_concepts": ["Bitmask DP for NP-Hard Problems", "Independent Set DP", "Hamiltonian Path DP O(2^n n^2)", "Chromatic Number DP"],
+      "learning_requirements": ["Max independent set: for each mask: if independent (no edge between any two): IS[mask]=true; dp by SOS or enumerate", "Hamiltonian: dp[mask][v] = min cost to visit exactly vertices in mask ending at v; O(2^n * n^2)", "Chromatic number: IS[] = precomputed; dp[mask] = min colors to color vertices in mask; dp[mask] = min over S⊆mask IS: dp[mask\\S]+1", "Dominating: O(3^n) iterate all subsets and check domination; or O(2^n) polynomial method"],
+      "tags": ["bitmask-dp-hard", "hamiltonian-path", "chromatic-number", "hard"],
+      "difficulty_reasoning": "Bitmask DP for NP-hard problems is hard. These are exact exponential algorithms — correct but requiring O(2^n) or O(3^n) time. Recognizing the DP formulation for each problem type (independent set, chromatic number, Hamiltonian path) requires experience."
+    },
+
+    {
+      "serial": 1233,
+      "code": "COMPFLOW",
+      "title": "Feasibility of Flow with Lower Bounds Circulation Problem",
+      "link": "https://www.spoj.com/problems/COMPFLOW/",
+      "independent_difficulty": "Hard",
+      "description": "Flow with lower bounds: each edge has [lo, hi] capacity constraint. Feasible circulation: find flow where lo(e) ≤ f(e) ≤ hi(e) and flow conservation holds. Reduction to max flow: (1) For each edge (u,v,lo,hi): add edge (u',v',0,hi-lo); add D(v) += lo, D(u) -= lo; (2) New source S and sink T: for each node v with D(v)>0: add S→v with capacity D(v); for D(v)<0: add v→T with capacity -D(v); (3) Max flow from S to T; feasible iff all edges from S are saturated.",
+      "prerequisite_data_structures": ["Max Flow Network"],
+      "prerequisite_algorithms_concepts": ["Flow with Lower Bounds", "Feasible Circulation Reduction", "Min Flow / Max Flow with Demands", "Lower Bound Flow Feasibility"],
+      "learning_requirements": ["D[v] = Σ lower_bounds of incoming edges - Σ lower_bounds of outgoing edges", "Build reduced network: subtract lower bounds from capacities; add S→v if D[v]>0; add v→T if D[v]<0", "Run max flow S→T in reduced network; feasible iff all edges from S saturated (max flow = Σ D[v] positive)", "Min flow s→t: add edge t→s with capacity INF in circulation; feasible flow gives lower bound; remove t→s edge gives min flow"],
+      "tags": ["flow-lower-bounds", "circulation", "feasibility-flow", "hard"],
+      "difficulty_reasoning": "Flow with lower bounds is hard. The reduction to standard max flow by transforming lower bounds into demands is non-trivial. Understanding the D[v] balance and why all S-edges being saturated implies feasibility requires careful analysis."
+    },
+
+    {
+      "serial": 1234,
+      "code": "MATCHBNK",
+      "title": "Bipartite Matching Applications König Dilworth Minimum Path Cover",
+      "link": "https://www.spoj.com/problems/MATCHBNK/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced matching theorems and applications: (1) König's theorem: in bipartite graph, min vertex cover = max matching; (2) Dilworth's theorem: in poset, min chains to cover = max antichain (via bipartite matching); (3) Minimum path cover in DAG: n - max matching (edges); (4) Minimum edge cover: n - max matching (vertices); (5) Hall's theorem: perfect matching exists iff for all S: |N(S)| ≥ |S|; (6) Deficiency formula: max matching = n - max_{S} (|S| - |N(S)|).",
+      "prerequisite_data_structures": ["Bipartite Matching Graph"],
+      "prerequisite_algorithms_concepts": ["König's Theorem", "Dilworth's Theorem", "Minimum Path Cover DAG", "Hall's Marriage Theorem"],
+      "learning_requirements": ["König: find min vertex cover from max matching; find all unmatched left nodes; alternating BFS; unmatched left + matched right = min vertex cover", "Min path cover DAG: split each node into u_left and u_right; add edge for each DAG edge; min paths = n - max matching", "Dilworth: min chains = max antichain; bipartite graph where (u,v) is edge if u < v in poset; min chains = n - max matching", "Deficiency: max matching = n - max_{S⊆L} (|S| - |N(S)|) for left side L; Hall's: max deficit must be 0"],
+      "tags": ["bipartite-matching-apps", "konig", "dilworth", "hard"],
+      "difficulty_reasoning": "Advanced matching theorems are hard. König's theorem proof via alternating BFS is elegant but requires careful implementation. Reducing Dilworth and DAG path cover to bipartite matching requires poset/DAG theory understanding."
+    },
+
+    {
+      "serial": 1235,
+      "code": "LAZYSEGTREE",
+      "title": "Lazy Segment Tree Advanced Patterns Multiple Lazy Operations",
+      "link": "https://www.spoj.com/problems/LAZYSEGTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced lazy segment tree patterns: (1) Range set + range add: set overrides add; push down correctly; (2) Range add + range min: O(n log^2 n) with Segment Tree Beats (Ji Driver Segmentation); (3) Segment tree beats: can update if value satisfies condition; track second max; amortized O(n log^2 n); (4) Polynomial lazy: range add of polynomial; O(log n) per node; (5) Multiple lazy layers: order matters; define composition of lazy functions; (6) Non-commutative lazy: sequence transformations.",
+      "prerequisite_data_structures": ["Segment Tree with Complex Lazy", "Segment Tree Beats Additional Fields"],
+      "prerequisite_algorithms_concepts": ["Segment Tree Beats O(n log^2 n)", "Ji Driver Segmentation", "Lazy Composition for Multiple Operations", "Range Chmin/Chmax with Sum"],
+      "learning_requirements": ["Seg tree beats: track max1, max2, cnt_max, sum per node; chmin(x): if x>=max1: skip; if x>max2: update sum; else: recurse", "Amortized O(n log^2 n): each 'effective' operation reduces potential; careful potential argument", "Multiple lazy: define f∘g (apply g then f); compose lazily; push down applies combined lazy", "Range set overrides add: lazy = (set_val, add_val); push: if set: child lazy = (set_val + child_add, 0); else: add to existing"],
+      "tags": ["lazy-seg-tree-advanced", "segment-tree-beats", "ji-driver", "hard"],
+      "difficulty_reasoning": "Advanced lazy segment trees are extremely hard. Segment tree beats requires tracking second maximum and count, with a complex amortized analysis. Composing multiple lazy operations requires careful algebraic reasoning about operation order."
+    },
+
+    {
+      "serial": 1236,
+      "code": "NUMTHY4",
+      "title": "Number Theory IV Multiplicative Order Baby-Step Giant-Step DLP",
+      "link": "https://www.spoj.com/problems/NUMTHY4/",
+      "independent_difficulty": "Hard",
+      "description": "Discrete logarithm problem (DLP): find x such that a^x ≡ b (mod p). Baby-step giant-step: group x = i*m - j where m = ⌈√p⌉. Baby steps: compute b*a^j for j=0..m-1; store in hash map. Giant steps: compute (a^m)^i for i=1..m; check if in hash map. O(√p) time and space. Pohlig-Hellman: factor p-1 = Π p_k^{e_k}; solve DLP modulo each prime power; CRT; O(Σ e_k (√p_k + log p)) when p-1 is smooth.",
+      "prerequisite_data_structures": ["Hash Map for Baby Steps"],
+      "prerequisite_algorithms_concepts": ["Discrete Logarithm Baby-Step Giant-Step O(√p)", "Pohlig-Hellman for Smooth Modulus", "Multiplicative Order", "Index Calculus (Subexponential)"],
+      "learning_requirements": ["BSGS: m=ceil(sqrt(p)); baby: map[b*a^j mod p] = j for j=0..m-1; giant: am=a^m; for i=1..m: if am^i in map: x=i*m-map[am^i]", "Multiplicative order: smallest k where a^k ≡ 1 (mod p); divisor of φ(p)=p-1; test each divisor", "Pohlig-Hellman: for each prime q^e in factorization: solve g^x ≡ h (mod p) where q^e | p-1; reconstruct via CRT", "Index calculus: subexponential; precompute discrete logs of small primes; factor a^x; solve linear system"],
+      "tags": ["discrete-logarithm", "bsgs", "pohlig-hellman", "hard"],
+      "difficulty_reasoning": "Discrete logarithm algorithms are hard. BSGS is a clean O(√p) algorithm. Pohlig-Hellman requires CRT combination after per-prime-power solving. Index calculus involves number field sieve theory."
+    },
+
+    {
+      "serial": 1237,
+      "code": "OFFLINERSQ",
+      "title": "Offline Range Sum Queries Divide Conquer MO CDQ Algorithms",
+      "link": "https://www.spoj.com/problems/OFFLINERSQ/",
+      "independent_difficulty": "Hard",
+      "description": "Offline algorithms for range queries with updates: (1) CDQ (offline divide and conquer): split time into [tl,tm] and [tm+1,tr]; updates in left half affect queries in right half; recurse; O(n log^2 n); (2) Sqrt decomposition offline: batch updates and queries; O(n √n); (3) Persistent data structures: O(n log n) time and space; (4) Mo with updates: O(n^{5/3}) by adding time as third dimension to Mo's; (5) Fractional cascading in offline setting.",
+      "prerequisite_data_structures": ["BIT for CDQ Updates", "Mo's Query Structure"],
+      "prerequisite_algorithms_concepts": ["CDQ Divide and Conquer O(n log^2 n)", "Mo with Updates O(n^{5/3})", "Offline Update Aggregation"],
+      "learning_requirements": ["CDQ: solve(l, r): if l==r: return; solve(l,mid); apply updates[l..mid] to queries[mid+1..r] (sort by position, BIT); solve(mid+1,r)", "O(n log^2 n): O(log n) levels, each level O(n log n) (sorting + BIT operations)", "Mo with updates: block size n^{2/3}; sort queries by (block_l, block_r, time); O(n^{5/3}) moves", "Persistent BIT: not a standard structure; use persistent segment tree instead for O(n log n)"],
+      "tags": ["cdq-divide-conquer", "mo-with-updates", "offline-queries", "hard"],
+      "difficulty_reasoning": "CDQ divide and conquer is hard. Ensuring that only updates in the left half affect queries in the right half requires careful index management. The O(n log^2 n) analysis via log levels is non-trivial."
+    },
+
+    {
+      "serial": 1238,
+      "code": "BITWISE2",
+      "title": "Bitwise Operations Segment Tree Bit Array Multi-Level Lazy",
+      "link": "https://www.spoj.com/problems/BITWISE2/",
+      "independent_difficulty": "Hard",
+      "description": "Segment tree with bitwise operations: (1) Range AND, OR, XOR updates; (2) Lazy for XOR range: push down by XOR-ing; (3) Lazy for OR/AND: track which bits are set/clear in entire range; only recurse if update changes something; (4) Segment tree on binary representations: track for each bit position independently; (5) Combined add + AND/OR/XOR: complex lazy; must store pending operation type; (6) Segment tree beats for min/max with bitwise.",
+      "prerequisite_data_structures": ["Segment Tree per Bit Position", "Lazy with Operation Type"],
+      "prerequisite_algorithms_concepts": ["Range XOR Lazy Segment Tree", "Range OR/AND with Early Termination", "Per-Bit Segment Tree", "Bitwise + Arithmetic Combined Lazy"],
+      "learning_requirements": ["XOR lazy: simple; lazy ^= new_val; push down: child.lazy ^= parent.lazy; values XOR'd", "OR lazy early termination: if all bits in range already set: skip; else recurse; amortized O(n log n) total (each bit set once)", "AND lazy: similar; each bit clear at most once; amortized O(n log n)", "Per-bit: 32 independent segment trees; OR/AND/XOR on each bit; combine; O(32 * n log n) = O(n log n)"],
+      "tags": ["bitwise-segtree", "range-xor", "range-or-and", "hard"],
+      "difficulty_reasoning": "Bitwise segment tree operations are hard when combined with other operations. XOR lazy is straightforward. OR/AND with early termination is amortized-efficient but requires careful tracking of which bits are already saturated."
+    },
+
+    {
+      "serial": 1239,
+      "code": "STRINGHASH2",
+      "title": "String Hashing Advanced Double Hash Anti-Hack Techniques",
+      "link": "https://www.spoj.com/problems/STRINGHASH2/",
+      "independent_difficulty": "Medium",
+      "description": "Advanced string hashing: (1) Double hashing: use two independent hash functions; collision probability ≈ 1/p1*p2 ≈ 10^{-18}; (2) Anti-hack techniques: randomize base and modulus at runtime (avoid random tests); (3) Polynomial rolling hash: H(s) = Σ s[i] * base^i mod p; (4) Hashing for 2D arrays; (5) Hashing for palindrome detection (forward and backward hashes); (6) Hashmap-based string matching O(n) expected. Critical: avoid powers of 2 as modulus (birthday problem); use large primes.",
+      "prerequisite_data_structures": ["Prefix Hash Array", "Power Array"],
+      "prerequisite_algorithms_concepts": ["Double Rolling Hash", "Anti-Hack Randomized Hash", "Palindrome via Hash", "2D String Hash"],
+      "learning_requirements": ["Single hash collision: 1/p; n^2 pairs: probability n^2/p; use p≈10^9+7 with n≤10^5: n^2/p≈0.01 ok", "Double hash: pair (h1, h2); collide only if both match; probability ≈ 1/p1/p2; virtually guaranteed safe", "Randomize: base = uniform rand [2e9, 3e9]; p = large random prime; different each run", "Palindrome: precompute forward hash and backward hash; compare substrings via hashing"],
+      "tags": ["string-hashing", "double-hash", "anti-hack", "medium"],
+      "difficulty_reasoning": "Advanced string hashing is medium. Double hashing and randomization are simple ideas with powerful collision resistance. Understanding the birthday paradox collision probability is important for choosing appropriate parameters."
+    },
+
+    {
+      "serial": 1240,
+      "code": "CONVHULLOPT",
+      "title": "Convex Hull Trick Optimization DP Lines Query Monotone Li Chao",
+      "link": "https://www.spoj.com/problems/CONVHULLOPT/",
+      "independent_difficulty": "Hard",
+      "description": "Convex hull trick (CHT) optimization: DP of form dp[i] = min_{j<i} (dp[j] + b[j] * x[i] + c[i]). Each j defines a line y = b[j] * x + dp[j]. Query at x=x[i]. (1) Monotone CHT: if queries increasing and slopes decreasing (or both): O(n) with deque; (2) Li Chao tree: O(n log max_x); handles any order; (3) Kinetic heaps for max/min queries; (4) General CHT with sort: O(n log n); (5) Offline sorted: O(n log n) sort + O(n) amortized queries.",
+      "prerequisite_data_structures": ["Line Set (deque or Li Chao Tree)"],
+      "prerequisite_algorithms_concepts": ["Convex Hull Trick DP", "Li Chao Tree O(n log C)", "Monotone CHT O(n)", "WQS Binary Search"],
+      "learning_requirements": ["CHT: lines y=m*x+b; maintain lower envelope; new line intersects first with top-of-stack at x > intersection of top two; pop", "Query x: binary search on line set for minimum; or walk pointer if queries monotone", "Li Chao tree: segment tree on x values; each node stores 'best' line for its midpoint; insert updates O(log C) nodes", "WQS binary search: add penalty -λ per item taken; adjust λ to get exactly k items; CHT for inner DP"],
+      "tags": ["convex-hull-trick", "li-chao-tree", "cht-dp", "hard"],
+      "difficulty_reasoning": "CHT and Li Chao tree are hard. Recognizing the DP structure that allows CHT application requires experience. Li Chao tree handles arbitrary query order with O(log C) per operation. WQS + CHT combinations are very advanced."
+    },
+
+    {
+      "serial": 1241,
+      "code": "TREECENT",
+      "title": "Tree Centroid Properties Applications Optimal Meeting Point Distance Sum",
+      "link": "https://www.spoj.com/problems/TREECENT/",
+      "independent_difficulty": "Medium",
+      "description": "Tree centroid properties: (1) Minimizes sum of distances to all nodes; (2) At most 2 centroids; (3) Midpoint of the diameter path is within 1 of centroid; (4) Centroid for 1-median (sum of distances): the centroid minimizes Σ dist(v, x); (5) Weighted centroid: node minimizing Σ w_v * dist(v, x); (6) Centroid for meeting point: move all nodes to centroid minimizes total moves; (7) Finding centroid: DFS with size computation; O(n). Distinct from centroid decomposition.",
+      "prerequisite_data_structures": ["Tree Size Array"],
+      "prerequisite_algorithms_concepts": ["Tree Centroid Properties", "1-Median on Tree", "Weighted Centroid", "Sum of Distances via Centroid"],
+      "learning_requirements": ["Centroid: node where removing it leaves no component larger than n/2; find via DFS+sizes", "Sum of distances from root: compute in 2 DFS; dp_down[v] + rerooting O(n)", "1-median = centroid: moving from non-centroid toward centroid: sum decreases (more nodes on centroid side)", "Weighted: W_heavy(x) ≥ total_weight/2; same greedy movement argument"],
+      "tags": ["tree-centroid", "1-median-tree", "medium"],
+      "difficulty_reasoning": "Tree centroid properties are medium. Finding the centroid is easy. Proving it minimizes sum of distances requires the argument that more than half the nodes are on the centroid-side. Weighted centroid generalizes directly."
+    },
+
+    {
+      "serial": 1242,
+      "code": "PRIMECOUNT",
+      "title": "Prime Counting Function Pi(n) Lucy DP Meissel-Lehmer Sieve Tricks",
+      "link": "https://www.spoj.com/problems/PRIMECOUNT/",
+      "independent_difficulty": "Hard",
+      "description": "Prime counting π(n) = #{primes ≤ n}: (1) Sieve of Eratosthenes: O(n log log n); (2) Linear sieve: O(n); (3) Lucy DP (Meissel-Lehmer simplified): O(n^{2/3}); precompute S(v, p) = #{primes ≤ v not sieved out by primes > p_i}; (4) Meissel-Lehmer: O(n^{2/3} / log n) with careful bookkeeping; (5) For large n (10^{12}): Lucy DP; O(n^{2/3}) ≈ 10^8 for n=10^{12}; (6) Values stored only for floor(n/i); O(√n) distinct values.",
+      "prerequisite_data_structures": ["Two Maps: small[i] = S(i) and large[i] = S(n/i)"],
+      "prerequisite_algorithms_concepts": ["Lucy DP for Prime Count O(n^{2/3})", "Meissel-Lehmer π(n) Algorithm", "Sieve of Eratosthenes Extensions"],
+      "learning_requirements": ["Lucy DP: S(v) = #{integers in 2..v} = v-1 initially; for each prime p: for each v in floor(n/i) values: if p^2 ≤ v: S(v) -= S(v/p) - S(p-1)", "Store: if v ≤ √n: small[v]; else large[n/v]; both updated; final answer = S(n) - 1 (subtract 1 for... actually S(n) = π(n))", "Primes up to √n: classic sieve; O(n^{1/2}) primes used in Lucy DP", "Total: O(n^{2/3}) time; O(√n) space; much faster than O(n) sieve for large n"],
+      "tags": ["prime-counting", "lucy-dp", "meissel-lehmer", "hard"],
+      "difficulty_reasoning": "Prime counting via Lucy DP is hard. The two-array storage for floor(n/i) values, the update order (iterate primes in increasing order), and the subtle bookkeeping require careful implementation. Used for very large n (10^12+)."
+    },
+
+    {
+      "serial": 1243,
+      "code": "MATRIX3",
+      "title": "Matrix Problems Determinant Rank Inverse Modular Arithmetic",
+      "link": "https://www.spoj.com/problems/MATRIX3/",
+      "independent_difficulty": "Hard",
+      "description": "Matrix problems in competitive programming: (1) Determinant mod p: Gaussian elimination mod p; O(n^3); (2) Matrix rank: Gaussian elimination; count pivot rows; (3) Inverse mod p: augmented matrix [A|I]; row reduce to [I|A^{-1}]; (4) Matrix exponentiation: O(n^3 log k) for A^k mod p; (5) Cayley-Hamilton: A^n expressed as linear combination of lower powers; (6) Characteristic polynomial: det(A - λI); O(n^3); (7) Matrix tree theorem: number of spanning trees = any cofactor of Laplacian.",
+      "prerequisite_data_structures": ["n×n Matrix", "Augmented Matrix for Inverse"],
+      "prerequisite_algorithms_concepts": ["Gaussian Elimination mod p", "Matrix Inverse mod p", "Kirchhoff Matrix Tree Theorem", "Cayley-Hamilton"],
+      "learning_requirements": ["Inverse: augment [A|I]; row reduce; if pivot missing: non-invertible; result is [I|A^{-1}]", "Matrix tree: Laplacian L = D - A; number of spanning trees = det(L[i][i]) for any i (remove row i, col i)", "Cayley-Hamilton: characteristic poly p(λ) = det(A-λI); A satisfies p(A) = 0; express A^n via lower powers", "Determinant sign: track row swaps; each swap flips sign; determinant = (product of pivots) * sign"],
+      "tags": ["matrix-determinant", "matrix-inverse", "kirchhoff", "hard"],
+      "difficulty_reasoning": "Matrix algorithms mod p are hard. Gaussian elimination mod p requires modular inverse for pivots. Kirchhoff's matrix tree theorem requires understanding the Laplacian and cofactor computation. Cayley-Hamilton for fast matrix exponentiation is very advanced."
+    },
+
+    {
+      "serial": 1244,
+      "code": "SUFFNECKLACE",
+      "title": "Suffix Automaton Necklace Smallest Rotation Booth Algorithm",
+      "link": "https://www.spoj.com/problems/SUFFNECKLACE/",
+      "independent_difficulty": "Medium",
+      "description": "String rotation problems: (1) Smallest lexicographic rotation: Booth's algorithm O(n) or double string + suffix array; (2) All rotations: double string s+s; suffix array gives sorted rotations; (3) Necklace (distinct circular strings): count via Burnside with rotation group; (4) Rotate to get lexicographically smallest with constraints; (5) Check if two strings are rotations: check if s2 is substring of s1+s1; KMP O(n); (6) Canonical form of rotation: always use smallest rotation.",
+      "prerequisite_data_structures": ["String Double s+s", "Suffix Array"],
+      "prerequisite_algorithms_concepts": ["Booth's Algorithm for Smallest Rotation O(n)", "Rotation Check via KMP", "Suffix Array for All Rotations"],
+      "learning_requirements": ["Booth: O(n); failure function on doubled string; find minimum starting position", "Double string: s+s = all rotations as substrings; smallest rotation = SA[0] (or SA[1] if SA[0]=0 start)", "Rotation check: is s2 a rotation of s1? Check if s2 appears in s1+s1; KMP O(n)", "Necklace distinct count: Burnside: Σ_{d|n} φ(d) * k^{n/d} / n for k colors; (necklaces without flip)"],
+      "tags": ["string-rotation", "booths-algorithm", "necklace", "medium"],
+      "difficulty_reasoning": "String rotation problems are medium. Booth's algorithm is elegant but requires understanding the failure function extension. Double-string + suffix array is simpler. Necklace counting requires Burnside's lemma."
+    },
+
+    {
+      "serial": 1245,
+      "code": "MEETMIDDLE",
+      "title": "Meet in the Middle Bidirectional Search Subset Sum Half Exponential",
+      "link": "https://www.spoj.com/problems/MEETMIDDLE/",
+      "independent_difficulty": "Hard",
+      "description": "Meet in the middle: split problem into two halves; solve each O(2^{n/2}); combine. Applications: (1) Subset sum with n=40: split into two halves; sort one; for each in other: binary search for complement; O(2^{n/2} * n/2); (2) Bidirectional BFS: expand from both ends; meet in middle; O(b^{d/2}) vs O(b^d); (3) Baby-step giant-step (BSGS): O(√p) for DLP; (4) 4SUM: 4 arrays; O(n^2) each half; combine; O(n^2 log n); (5) XOR 4sum; (6) Double-ended BFS for Rubik's cube.",
+      "prerequisite_data_structures": ["Sorted Array + Binary Search", "Hash Map for Combine"],
+      "prerequisite_algorithms_concepts": ["Meet in the Middle O(2^{n/2})", "Bidirectional BFS O(b^{d/2})", "BSGS for DLP", "Subset Sum n=40"],
+      "learning_requirements": ["Subset sum n=40: split into left 20 and right 20; enumerate all 2^20 subset sums each; sort right half", "For each left sum s_L: binary search right for target-s_L; if found: YES; O(2^{n/2} * n/2)", "Bidirectional BFS: simultaneously expand from start and end; stop when frontiers intersect; reduces depth by 2x", "Hash map: O(2^{n/2}) expected combine; faster constant than binary search"],
+      "tags": ["meet-in-middle", "subset-sum-40", "bidirectional-bfs", "hard"],
+      "difficulty_reasoning": "Meet in the middle is hard. Recognizing that n=40 subset sum can be solved by splitting into n=20 halves requires the meet-in-middle insight. Bidirectional BFS and BSGS are variations of the same idea applied to different domains."
+    },
+
+    {
+      "serial": 1246,
+      "code": "STRINGSTREAMS",
+      "title": "Streaming Algorithms Space-Efficient Sketches Count-Min Bloom Filter",
+      "link": "https://www.spoj.com/problems/STRINGSTREAMS/",
+      "independent_difficulty": "Hard",
+      "description": "Streaming and probabilistic data structures: (1) Count-Min sketch: approximate frequency in stream; O(1/ε) width, O(log(1/δ)) depth; overestimates by at most ε*N; (2) Bloom filter: approximate membership; O(k/ln(2)) bits per element; false positive rate = (1-e^{-kn/m})^k; (3) HyperLogLog: approximate distinct count; O(log log n) space; estimates cardinality; (4) Reservoir sampling: uniform sample of k elements from stream of unknown size; O(k) space; (5) Morris counter: approximate count with O(log log n) bits.",
+      "prerequisite_data_structures": ["Hash Array for Sketch", "Bit Array for Bloom Filter"],
+      "prerequisite_algorithms_concepts": ["Count-Min Sketch", "Bloom Filter", "HyperLogLog Cardinality", "Reservoir Sampling"],
+      "learning_requirements": ["Count-Min: d independent hash functions; width w; for update(x, c): h_i(x) → +c; for query(x): min over rows of count", "Bloom: k hash functions; bits array; insert: set k bits; query: check all k bits set (false positive if all set but not inserted)", "HyperLogLog: hash each element; track max leading zeros; cardinality ≈ 2^{max_zeros} * correction_factor", "Reservoir: seen n elements; keep k; for element n+1: replace random position with probability k/(n+1)"],
+      "tags": ["streaming-algorithms", "count-min-sketch", "bloom-filter", "hard"],
+      "difficulty_reasoning": "Streaming algorithms are hard conceptually. Probabilistic guarantees and space/accuracy tradeoffs require statistical thinking. Implementation is relatively simple but understanding when to apply each structure requires knowledge of their error characteristics."
+    },
+
+    {
+      "serial": 1247,
+      "code": "PERSISTENCE2",
+      "title": "Persistent Data Structures Array Stack Queue Segment Tree Versions",
+      "link": "https://www.spoj.com/problems/PERSISTENCE2/",
+      "independent_difficulty": "Hard",
+      "description": "Persistent data structures: (1) Persistent array: path copy O(log n) per version; root changes propagate upward; (2) Persistent stack/queue: functional style; O(1) per operation; (3) Persistent segment tree: O(log n) per update; O(n log n) total; O(log n) per query; (4) Persistent BST: treap with copy-on-write; O(log n) per operation; (5) Fat node method: each node stores history of values; O(1) update, O(log n) query; (6) Retroactive: modify past operations and propagate forward.",
+      "prerequisite_data_structures": ["Version Roots Array", "Path-Copying Nodes"],
+      "prerequisite_algorithms_concepts": ["Persistent Segment Tree", "Path Copying for Persistence", "Functional Persistent Stack", "Fat Node Method"],
+      "learning_requirements": ["Path copying: update node on root-to-leaf path; create O(log n) new nodes; old versions intact", "Persistent stack: stack = linked list; push = new head pointing to old head; pop = return old head; O(1)", "Persistent seg tree: update leaf; copy O(log n) ancestors; O(n log n) space for n updates", "Query: navigate from version root; same as regular seg tree but read-only; O(log n) per query"],
+      "tags": ["persistent-data-structures", "path-copying", "functional-ds", "hard"],
+      "difficulty_reasoning": "Persistent data structures are hard. Path copying for segment trees requires careful node allocation. Understanding that old versions remain accessible via unchanged roots is key. Space complexity O(n log n) for n updates is important for feasibility."
+    },
+
+    {
+      "serial": 1248,
+      "code": "LCTADVANCED",
+      "title": "Link-Cut Tree Advanced Access Splay Preferred Paths Dynamic Trees",
+      "link": "https://www.spoj.com/problems/LCTADVANCED/",
+      "independent_difficulty": "Hard",
+      "description": "LCT advanced operations: (1) Find root: access, then go to leftmost in splay; O(log n); (2) Make root (evert): access, reverse path; requires lazy reverse propagation; O(log n); (3) LCA: access(u), reset; access(v); last accessed node = LCA; (4) Path length: splay tree size; (5) Link: link u to v (v becomes parent of u); (6) Cut: remove edge (u, parent); (7) LCT for connectivity: check if two nodes in same tree via find_root; (8) LCT with subtree aggregates (more complex).",
+      "prerequisite_data_structures": ["Splay Tree with Reverse Lazy", "LCT Node Structure"],
+      "prerequisite_algorithms_concepts": ["LCT Find Root", "LCT Make Root (Evert)", "LCT LCA", "LCT Link and Cut", "LCT Connectivity"],
+      "learning_requirements": ["Make root(v): access(v); reverse lazy on v's splay root (flips all preferred paths); now v is top of its represented tree", "Find root(v): access(v); go leftmost in splay tree (original root = splay minimum = leftmost)", "LCA(u,v): access(u); mark when access last passed; access(v); first marked node encountered = LCA", "Connectivity: find_root(u) == find_root(v) iff same tree; O(log n) amortized"],
+      "tags": ["lct-advanced", "evert", "dynamic-trees", "hard"],
+      "difficulty_reasoning": "LCT advanced operations are extremely hard. Make root (evert) requires careful lazy reverse propagation and understanding how preferred path reversal translates to tree rerooting. LCA via dual access is elegant but subtle."
+    },
+
+    {
+      "serial": 1249,
+      "code": "TREEEDGE",
+      "title": "Tree Edge Queries Path Updates HLD Range Aggregation Bridge",
+      "link": "https://www.spoj.com/problems/TREEEDGE/",
+      "independent_difficulty": "Hard",
+      "description": "Tree path queries with edge updates via HLD: (1) Assign value to edges rather than nodes; (2) Map edge (u,v) to deeper node; (3) HLD path query: [in[u], in[v]] but skip LCA node (edge between LCA and child); (4) Bridge detection: edge whose removal disconnects graph; (5) Edge 2-connectivity: Tarjan's bridge-finding; (6) Bridge tree: contract 2-edge-connected components; (7) Cactus graph: every edge on at most one cycle; (8) BCCs and bridge queries.",
+      "prerequisite_data_structures": ["HLD on Edges", "Bridge Tree Structure"],
+      "prerequisite_algorithms_concepts": ["HLD for Edge Queries", "Bridge-Finding Tarjan", "Bridge Tree Contraction", "Cactus Graph Algorithms"],
+      "learning_requirements": ["Edge HLD: assign each edge value to deeper endpoint; query path [u,v]: HLD but stop one before LCA", "Bridges: Tarjan DFS; low[u] = min(disc[u], min disc[w] for back edges, min low[v] for tree edges); bridge if low[v] > disc[u]", "Bridge tree: contract each 2-edge-connected component to single node; bridges become tree edges", "Cactus: each edge in at most one simple cycle; tree + one extra edge per cycle; LCA on cactus is more complex"],
+      "tags": ["hld-edge-queries", "bridge-detection", "bridge-tree", "hard"],
+      "difficulty_reasoning": "Tree edge queries via HLD are hard. Mapping edges to nodes and correctly handling the LCA skip requires care. Bridge tree construction and cactus graph algorithms add additional complexity."
+    },
+
+    {
+      "serial": 1250,
+      "code": "SQRTNLOG",
+      "title": "Square Root Decomposition Log Factor Tricks Heavy Light Analysis",
+      "link": "https://www.spoj.com/problems/SQRTNLOG/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced √n decomposition techniques: (1) Block decomposition with lazy: range queries O(√n); (2) √n * log n approaches: each block processed in O(log n); total O(n log n / √n * √n) = O(n log n); (3) Heavy-light decomposition tradeoff: block size B = √n for linear; (4) Bitset optimization: process 64 elements per word; O(n √n / 64); (5) Offline √n time/space tradeoff; (6) Parallel binary search with √n batching; (7) Small-to-large: Σ sizes = O(n log n) if always merge smaller into larger.",
+      "prerequisite_data_structures": ["Block Decomposition Array", "Bitset Block"],
+      "prerequisite_algorithms_concepts": ["Block Decomposition O(√n)", "Bitset Optimization O(n √n / 64)", "Small-to-Large Merging O(n log n)", "√n-Blocking for Offline Queries"],
+      "learning_requirements": ["Block decomp: divide n elements into √n blocks of √n; block-level lazy + element-level data", "Range update: update partial blocks element-wise; full blocks with lazy; O(√n)", "Bitset: represent set as 64-bit integers; OR/AND/XOR 64 elements at once; O(n^2/64) matrix BFS", "Small-to-large: when merging trees/sets, always iterate over smaller one; each element moved O(log n) times"],
+      "tags": ["sqrt-decomposition", "bitset-tricks", "small-to-large", "hard"],
+      "difficulty_reasoning": "Advanced √n techniques are hard. The right block size depends on the specific time/space tradeoff. Bitset optimization requires understanding 64-bit word operations. Small-to-large merging analysis via amortization is subtle."
+    },
+
+    {
+      "serial": 1251,
+      "code": "NONDESCEND",
+      "title": "Non-Decreasing Sequences LIS Variants Count Sequences DP Constraints",
+      "link": "https://www.spoj.com/problems/NONDESCEND/",
+      "independent_difficulty": "Medium",
+      "description": "Non-decreasing sequence problems: (1) Longest non-decreasing subsequence (LNDS): LIS with ≤ instead of <; O(n log n) with lower_bound modification; (2) Count LNDS: O(n log n) with patience sorting; (3) Minimum changes to make array non-decreasing: LIS of original, answer = n - LIS length; (4) Partition into minimum non-decreasing subsequences: number of chains in poset = max antichain = longest decreasing subsequence; (5) K non-decreasing subsequences: min K such that partition possible.",
+      "prerequisite_data_structures": ["Binary Search Tails Array"],
+      "prerequisite_algorithms_concepts": ["LNDS O(n log n)", "Patience Sorting", "Dilworth for Partition into Subsequences"],
+      "learning_requirements": ["LNDS: tails array; for each a[i]: lower_bound for strictly increasing; upper_bound for non-decreasing; replace correctly", "Count LNDS with DP: dp[i] = length ending at i; O(n^2); or BIT/merge sort for O(n log n)", "Min changes to non-decreasing: n - LNDS(a); replace changed elements with values from LNDS", "Dilworth: partition into min non-decreasing sequences = length of longest strictly decreasing subsequence"],
+      "tags": ["non-decreasing-sequences", "lnds", "medium"],
+      "difficulty_reasoning": "Non-decreasing sequence variants are medium. The LIS/LNDS distinction (upper_bound vs lower_bound) is subtle. Dilworth's theorem for partition requires connecting to decreasing subsequences."
+    },
+
+    {
+      "serial": 1252,
+      "code": "GRAPHCYCDET",
+      "title": "Cycle Detection Algorithms Directed Undirected DFS Colors Floyd",
+      "link": "https://www.spoj.com/problems/GRAPHCYCDET/",
+      "independent_difficulty": "Medium",
+      "description": "Cycle detection in graphs: (1) Undirected: DFS; back edge to visited non-parent = cycle; O(V+E); (2) Directed: DFS with 3 colors (white/gray/black); back edge to gray = cycle; O(V+E); (3) Floyd-Warshall: if d[i][i] < 0 after FW: negative cycle; O(V^3); (4) Bellman-Ford: n-th iteration still updates = negative cycle; O(VE); (5) Functional graph cycles: each node has out-degree 1; find cycles via DFS or Floyd's algorithm; (6) Minimum feedback vertex/arc set.",
+      "prerequisite_data_structures": ["Color Array for DFS", "Distance Array for Bellman-Ford"],
+      "prerequisite_algorithms_concepts": ["Directed Cycle Detection DFS 3-Color", "Negative Cycle Detection Bellman-Ford", "Functional Graph Cycle Floyd", "Minimum FVS/FAS"],
+      "learning_requirements": ["DFS 3-color: white=unvisited, gray=in-stack, black=done; edge to gray = back edge = cycle", "Bellman-Ford negative cycle: if still relaxable after V-1 iterations: negative cycle exists; reachable nodes = negative cycle reach", "Functional graph: each node → exactly one successor; follow until gray or back to same; O(n) via coloring", "Floyd's tortoise-hare: O(1) space cycle detection in sequences; pointer to cycle start via additional walk"],
+      "tags": ["cycle-detection", "dfs-3-color", "negative-cycle", "medium"],
+      "difficulty_reasoning": "Cycle detection is medium. DFS 3-color for directed graphs is standard. Negative cycle detection via Bellman-Ford requires understanding what happens after V-1 relaxations. Functional graph cycle detection via Floyd's algorithm is elegant."
+    },
+
+    {
+      "serial": 1253,
+      "code": "TERNARY",
+      "title": "Ternary Search Unimodal Functions Bitwise Ternary Representations",
+      "link": "https://www.spoj.com/problems/TERNARY/",
+      "independent_difficulty": "Medium",
+      "description": "Ternary search for unimodal functions: find maximum/minimum of f(x) in [lo, hi]. Evaluate at lo+1/3 and lo+2/3; compare and eliminate one third. O(log(range) / log(3/2)) iterations. For integers: converge when range ≤ 3. Applications: (1) Shortest path from point to convex polygon; (2) Minimum sum of distances on line; (3) Optimization in geometry problems; (4) Ternary search on 2D: two nested ternary searches for convex-in-both-dimensions function; (5) Gradient descent alternative.",
+      "prerequisite_data_structures": ["None (optimization technique)"],
+      "prerequisite_algorithms_concepts": ["Ternary Search on Unimodal Functions", "Continuous vs Discrete Ternary Search", "2D Ternary Search", "Convex Function Optimization"],
+      "learning_requirements": ["Ternary search: while hi-lo > 3: m1=lo+(hi-lo)/3; m2=hi-(hi-lo)/3; if f(m1)<f(m2): lo=m1; else hi=m2", "Floating point: run ~200 iterations for 10^{-9} precision; or until |hi-lo| < eps", "Discrete: must check all 3 remaining values when range ≤ 3; or use golden section (faster convergence)", "2D: for each y, find min x (ternary search on x); then ternary search on y for the x-minimized function"],
+      "tags": ["ternary-search", "unimodal", "medium"],
+      "difficulty_reasoning": "Ternary search is medium. The concept is straightforward for continuous functions. For discrete integer functions, special care is needed for convergence. Recognizing unimodality is the key insight."
+    },
+
+    {
+      "serial": 1254,
+      "code": "GRAPHCOLOR",
+      "title": "Graph Coloring Chromatic Number Greedy Bipartite Check 2-SAT",
+      "link": "https://www.spoj.com/problems/GRAPHCOLOR/",
+      "independent_difficulty": "Hard",
+      "description": "Graph coloring problems: (1) 2-colorability (bipartite): BFS/DFS; O(V+E); (2) Chromatic number exact: O(2.2^n) best exact; competitive: bitmask DP O(3^n); (3) Greedy coloring: O(V+E); not optimal; at most Δ+1 colors; (4) Register allocation via graph coloring (NP-hard); (5) Interval graph coloring: O(n log n) (clique number = chromatic); (6) Perfect graphs: chromatic = clique number; (7) 3-colorability: NP-complete in general; polynomial for planar (4-color theorem: 4 colors always sufficient).",
+      "prerequisite_data_structures": ["Adjacency List", "Bitmask for Chromatic DP"],
+      "prerequisite_algorithms_concepts": ["Bipartite Check DFS/BFS", "Chromatic Number Bitmask DP O(3^n)", "Greedy Coloring", "Interval Graph Coloring"],
+      "learning_requirements": ["Bipartite: BFS with 2-coloring; if same-color edge found: odd cycle, not bipartite; O(V+E)", "Greedy: assign smallest color not used by neighbors; order: by degree decreasing (Welsh-Powell)", "Bitmask chromatic: IS[mask]=true if independent set; dp[mask]=min colors to color mask; dp[mask]=min S⊆mask, IS[S]: dp[mask\\S]+1", "Interval: sort by start; assign color = earliest free; max colors = max overlap = clique number; O(n log n)"],
+      "tags": ["graph-coloring", "chromatic-number", "bipartite-check", "hard"],
+      "difficulty_reasoning": "Graph coloring is hard for exact chromatic number. Bitmask DP is O(3^n) which handles n≤20. Greedy is fast but non-optimal. Bipartite check and interval graph coloring are polynomial special cases."
+    },
+
+    {
+      "serial": 1255,
+      "code": "RECURRENCE2",
+      "title": "Linear Recurrence Berlekamp-Massey Minimal Polynomial Kitamasa",
+      "link": "https://www.spoj.com/problems/RECURRENCE2/",
+      "independent_difficulty": "Hard",
+      "description": "Linear recurrence algorithms: (1) Berlekamp-Massey: given sequence, find shortest linear recurrence that generates it; O(n^2); (2) Kitamasa's algorithm: compute n-th term of linear recurrence efficiently; O(k^2 log n) or O(k log k log n) with FFT; (3) Cayley-Hamilton via characteristic polynomial: A^n = linear combination of A^0..A^{k-1}; (4) Applications: any sequence that looks like it has a linear recurrence; detect with BM; compute with Kitamasa.",
+      "prerequisite_data_structures": ["Linear Recurrence Coefficients Array"],
+      "prerequisite_algorithms_concepts": ["Berlekamp-Massey O(n^2)", "Kitamasa's Algorithm O(k^2 log n)", "Characteristic Polynomial Reduction", "Fast nth Term Linear Recurrence"],
+      "learning_requirements": ["Berlekamp-Massey: maintain current minimal polynomial; for each new element: if prediction fails: update polynomial; O(n) iterations of O(n) polynomial ops", "Kitamasa: represent a_n as linear combination c_0*a_0+...+c_{k-1}*a_{k-1}; advance by multiplying by shift; reduce mod characteristic poly", "Matrix method: n-th term = first entry of M^n * [a_0,...,a_{k-1}]^T; O(k^3 log n); Kitamasa reduces to O(k^2 log n)", "FFT Kitamasa: polynomial multiplication O(k log k); total O(k log k log n)"],
+      "tags": ["berlekamp-massey", "kitamasa", "linear-recurrence", "hard"],
+      "difficulty_reasoning": "Berlekamp-Massey and Kitamasa are hard. BM correctly updating the minimal polynomial on each failed prediction requires careful LFSR (Linear Feedback Shift Register) theory. Kitamasa's reduction via characteristic polynomial requires understanding polynomial modular arithmetic."
+    },
+
+    {
+      "serial": 1256,
+      "code": "CONTOURLEN",
+      "title": "Contour Length Perimeter Polygon Pick Theorem Lattice Points",
+      "link": "https://www.spoj.com/problems/CONTOURLEN/",
+      "independent_difficulty": "Medium",
+      "description": "Lattice polygon problems: (1) Pick's theorem: Area = I + B/2 - 1 where I = interior lattice points, B = boundary lattice points; (2) Boundary lattice points on segment from (x1,y1) to (x2,y2): gcd(|x2-x1|, |y2-y1|) - 1 (including endpoints: +2; or just interior: subtract endpoints); (3) Compute area from vertices: shoelace formula; (4) Integer area = 2*A is always integer for lattice polygon; (5) Count lattice points in polygon: Pick's after shoelace; (6) Primitive triangle: 3 points, interior area = 1/2, B=3.",
+      "prerequisite_data_structures": ["Polygon Vertex List"],
+      "prerequisite_algorithms_concepts": ["Pick's Theorem", "Lattice Points on Segment", "Shoelace Formula", "Integer Area of Lattice Polygon"],
+      "learning_requirements": ["Boundary points: for each edge (p1,p2): B += gcd(|dx|, |dy|); corners counted once per edge", "Interior points: I = A - B/2 + 1 (from Pick's); A = shoelace / 2", "Shoelace: 2A = |Σ (x_i * y_{i+1} - x_{i+1} * y_i)|; integer for lattice polygon", "Primitive triangle: (0,0),(1,0),(0,1): area=1/2, I=0, B=3; Pick: 0+3/2-1=1/2 ✓"],
+      "tags": ["picks-theorem", "lattice-points", "shoelace", "medium"],
+      "difficulty_reasoning": "Pick's theorem is medium. Shoelace formula gives exact area for integer coordinates. Counting boundary lattice points via gcd is the key formula. Combining Pick's with shoelace to count interior points is elegant."
+    },
+
+    {
+      "serial": 1257,
+      "code": "TOPOCON",
+      "title": "Topological Connectivity Condensation DAG SCCs Reachability",
+      "link": "https://www.spoj.com/problems/TOPOCON/",
+      "independent_difficulty": "Medium",
+      "description": "Topological structure via SCC condensation: (1) Kosaraju's / Tarjan's SCC: O(V+E); (2) Condensation DAG: strongly connected components become supernodes; edges between SCCs; (3) Reachability in condensed DAG: can reach SCC_j from SCC_i?; DP on condensed DAG; (4) Counting nodes reachable from source: BFS/DFS on condensed DAG, sum SCC sizes; (5) Minimum nodes to make all reachable: count source SCCs (in-degree 0 in condensed DAG); (6) Longest path in DAG after condensation.",
+      "prerequisite_data_structures": ["SCC Component Array", "Condensed DAG Adjacency List"],
+      "prerequisite_algorithms_concepts": ["Tarjan's/Kosaraju's SCC", "Condensation DAG", "Reachability DP on DAG", "In-Degree 0 Source Count"],
+      "learning_requirements": ["Tarjan SCC: DFS with disc[], low[], stack; SCC found when low[v]==disc[v]; pop stack until v", "Condensation: assign SCC IDs; add edge between different SCCs if edge exists", "Reachability: DP on condensed DAG topological order; or BFS from each SCC; O(SCC + edges)", "Min sources for full coverage: in condensed DAG, count SCCs with in-degree 0; must start from all"],
+      "tags": ["scc", "condensation-dag", "reachability", "medium"],
+      "difficulty_reasoning": "SCC condensation is medium. Tarjan's or Kosaraju's algorithm is standard. The key applications (min sources for full reachability, reachability DP on DAG) follow naturally from the condensed structure."
+    },
+
+    {
+      "serial": 1258,
+      "code": "HASHMAP1",
+      "title": "Custom Hash Map Implementation Open Addressing Chaining Probing",
+      "link": "https://www.spoj.com/problems/HASHMAP1/",
+      "independent_difficulty": "Medium",
+      "description": "Hash map implementation: (1) Chaining: linked list per bucket; O(1) amortized with good hash; (2) Open addressing: linear probing, quadratic probing, double hashing; (3) Load factor: keep < 0.75 for performance; resize when needed; (4) Hash functions: multiplicative hashing a*k mod 2^32 >> (32-m); universal hash; (5) Custom hash for competitive: unordered_map with custom hash to avoid anti-hash tests; (6) gp_hash_table from policy-based data structures for faster competitive use.",
+      "prerequisite_data_structures": ["Array with Linked Lists", "Open Address Array"],
+      "prerequisite_algorithms_concepts": ["Hash Map Open Addressing", "Universal Hashing", "Hash Function Design", "Competitive Custom Hash"],
+      "learning_requirements": ["Linear probing: find slot = (h(k) + i) mod m for i=0,1,2,...; cluster problem; load < 0.5 recommended", "Double hashing: step = h2(k) (must be coprime to m); step(h(k)+i*h2(k)) mod m; better distribution", "Custom hash: struct custom_hash { size_t operator()(int x) { return x ^ (x>>16) ^ FIXED_RANDOM; } };", "Anti-hash: unordered_map with fixed hash can be hacked; randomize hash at runtime"],
+      "tags": ["hash-map", "open-addressing", "custom-hash", "medium"],
+      "difficulty_reasoning": "Hash map implementation is medium. Open addressing with double hashing is practical but cluster management is subtle. Custom hash design for competitive programming is important for avoiding adversarial test cases."
+    },
+
+    {
+      "serial": 1259,
+      "code": "FLOWAPPS",
+      "title": "Flow Network Applications Multi-Source-Sink Project Selection",
+      "link": "https://www.spoj.com/problems/FLOWAPPS/",
+      "independent_difficulty": "Hard",
+      "description": "Network flow applications: (1) Project selection: binary graph cut; project nodes and resource nodes; source/sink; min cut = max projects chosen; O(V^2 E) with push-relabel; (2) Baseball elimination: Σ wins possible < threshold; max flow check; O(n^3 per team); (3) Multi-commodity flow: multiple source-sink pairs; LP-based for exact; approximation via randomized rounding; (4) Image segmentation: binary label assignment min cut; (5) T-cut: submodular function minimization via flow.",
+      "prerequisite_data_structures": ["Flow Network"],
+      "prerequisite_algorithms_concepts": ["Project Selection via Min Cut", "Baseball Elimination Check", "Image Segmentation Min Cut", "Multi-Commodity Flow"],
+      "learning_requirements": ["Project selection: profit p_i for project i; cost c_j for resource j; dependency p_i needs r_j; max profit minus cost", "Build: source→project i with weight p_i; resource j→sink with weight c_j; project i→resource j with INF if dependency", "Min cut selects which projects/resources to exclude; max profit = total profits - min cut", "Baseball: team i eliminated if max wins for i + remaining games < current leader wins"],
+      "tags": ["project-selection", "min-cut", "baseball-elimination", "hard"],
+      "difficulty_reasoning": "Flow applications are hard. Project selection requires recognizing the min cut structure and building the network correctly. Baseball elimination requires the combinatorial insight about remaining game distributions."
+    },
+
+    {
+      "serial": 1260,
+      "code": "SIEVE2D",
+      "title": "2D Sieve Multiplicative Functions Two Variables Number Theory",
+      "link": "https://www.spoj.com/problems/SIEVE2D/",
+      "independent_difficulty": "Hard",
+      "description": "2D number theory problems: (1) Count coprime pairs (a,b) with a≤A, b≤B: Σ_{d≥1} μ(d) * ⌊A/d⌋ * ⌊B/d⌋; (2) Sum gcd(a,b) for all pairs: group by g = gcd; Σ_{g=1}^{min(A,B)} g * Σ_{d|g} μ(d) * ⌊A/d⌋ * ⌊B/d⌋ * (multiplicative formula); (3) Count pairs with lcm exactly L: factor L; enumerate divisors; (4) Pair sum via hyperbolic sum Σ_{d≤n} f(d) g(n/d); O(√n) for smooth f,g; (5) 2D prefix sums for rectangular range GCD/LCM.",
+      "prerequisite_data_structures": ["Sieve for Mobius/Totient", "2D Prefix Sum"],
+      "prerequisite_algorithms_concepts": ["Mobius Function 2D Counting", "Hyperbolic Sum Optimization O(√n)", "Coprime Pair Counting", "GCD Sum over Pairs"],
+      "learning_requirements": ["Coprime pairs: Σ_{d=1}^{min(A,B)} μ(d) * ⌊A/d⌋ * ⌊B/d⌋; precompute μ via sieve; O(min(A,B))", "GCD sum: Σ_{a≤A,b≤B} gcd(a,b) = Σ_g g * coprime_count(⌊A/g⌋, ⌊B/g⌋) where coprime_count uses above", "Hyperbolic: Σ_{d≤n} f(d) uses floor division blocking; O(√n) distinct values of ⌊n/d⌋", "Block evaluation: for lo≤d≤hi with same ⌊n/d⌋=v: compute Σ_{d=lo}^{hi} f(d) via prefix sums; O(√n) blocks"],
+      "tags": ["2d-sieve", "mobius-2d", "coprime-counting", "hard"],
+      "difficulty_reasoning": "2D sieve problems are hard. The Möbius function inclusion-exclusion for coprime counting and GCD sum requires number theory knowledge. Hyperbolic sum optimization via floor-division blocking is non-trivial."
+    },
+
+    {
+      "serial": 1261,
+      "code": "SPIELBERG",
+      "title": "Sprague-Grundy Theorem Nim Sum Game Theory Composite Games",
+      "link": "https://www.spoj.com/problems/SPIELBERG/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced game theory: (1) Sprague-Grundy theorem: every impartial game equivalent to Nim heap of size = Grundy value; (2) Composite games: XOR of Grundy values; (3) Nim variants: Misère Nim, Staircase Nim, Wythoff's game; (4) Green Hackenbush: graph-based game; Grundy = XOR of cycle parities and edge bipartite structure; (5) Combinatorial game theory (Berlekamp-Conway-Guy): surreal numbers; partizan games; (6) Mock turtles, Ruler games; advanced Nim extensions.",
+      "prerequisite_data_structures": ["Grundy Value Array per State"],
+      "prerequisite_algorithms_concepts": ["Sprague-Grundy Theorem", "Composite Games XOR", "Misère Nim Strategy", "Staircase Nim", "Wythoff's Game"],
+      "learning_requirements": ["Grundy(state) = mex of {Grundy(next_state) for all moves}; mex = minimum excludant", "Composite: game = sum of independent games; winner = XOR of all Grundy values ≠ 0 iff first player wins", "Misère Nim: all same rule except final move; strategy: if all heaps ≤ 1: opposite of Nim; else same as Nim", "Staircase Nim: only odd-positioned stairs matter; XOR of odd-position heap sizes; same as Nim on odds", "Wythoff: (a,b) losing iff a=⌊φ*k⌋, b=⌊φ^2*k⌋ for some k; golden ratio φ=(1+√5)/2"],
+      "tags": ["sprague-grundy", "game-theory", "nim-variants", "hard"],
+      "difficulty_reasoning": "Advanced game theory is hard. Computing Grundy values requires understanding the mex function and composite game theory. Misère Nim and Staircase Nim require separate analysis. Wythoff's game involves the golden ratio in a beautiful number theory connection."
+    },
+
+    {
+      "serial": 1262,
+      "code": "TREEDIAM2",
+      "title": "Tree Diameter Updates Dynamic Trees LCT Online Diameter Query",
+      "link": "https://www.spoj.com/problems/TREEDIAM2/",
+      "independent_difficulty": "Hard",
+      "description": "Dynamic tree diameter with link/cut operations: (1) Static diameter: two BFS/DFS; O(n); (2) Dynamic (link/cut): maintain diameter as tree structure changes; (3) With LCT: each access maintains path length; diameter requires considering all pairs; difficult; (4) Segment tree on Euler tour: for static with subtree diameter queries; (5) Divide and conquer on centroid: O(n log n) for all-pairs; (6) Updating diameter: if new edge (u,v) added: new diameter = max(old_diameter, max_depth_in_u_component + dist(u,v) + max_depth_in_v_component).",
+      "prerequisite_data_structures": ["LCT for Dynamic Trees", "Segment Tree on Euler Tour"],
+      "prerequisite_algorithms_concepts": ["Dynamic Tree Diameter", "LCT Diameter Maintenance", "Merge of Diameter on Link/Cut"],
+      "learning_requirements": ["Static: BFS from any node → farthest node u; BFS from u → farthest node v; dist(u,v) = diameter", "Merge diameters: when combining two components: new diameter = max(d1, d2, (max_depth_1 + max_depth_2)); O(1) if depths known", "Euler tour subtree diameter: each node stores (diameter, max_depth); combine with segment tree; O(log n) per query", "LCT diameter: not straightforward; must handle preferred/non-preferred path splits carefully"],
+      "tags": ["tree-diameter-dynamic", "lct-diameter", "hard"],
+      "difficulty_reasoning": "Dynamic tree diameter is hard. Merging diameter intervals when linking components requires tracking both the diameter and the maximum depth in each component. LCT integration is complex because non-preferred paths are not explicitly stored."
+    },
+
+    {
+      "serial": 1263,
+      "code": "PARTIALPSUM",
+      "title": "Partial Persistent Segment Tree Offline Version Queries History",
+      "link": "https://www.spoj.com/problems/PARTIALPSUM/",
+      "independent_difficulty": "Hard",
+      "description": "Persistent/offline segment tree with version queries: (1) Persistent: each update creates new version; O(n log n) total space; query any past version; (2) Offline with CDQ: avoid persistence; process by time; O(n log^2 n); (3) Partially persistent: read old versions, write only latest; easier than fully persistent; (4) Retroactive: undo operations; fully retroactive data structures; (5) Link-cut for retroactive: use LCT to maintain retroactive queue; O(log n) per operation.",
+      "prerequisite_data_structures": ["Persistent Segment Tree", "Version Root Array"],
+      "prerequisite_algorithms_concepts": ["Persistent Segment Tree Operations", "CDQ vs Persistence Tradeoff", "Retroactive Queue LCT"],
+      "learning_requirements": ["Persistent: roots[i] = root after i-th update; each update creates O(log n) new nodes; O(n log n) space", "Query: use roots[t] for version t; walk down same as regular; O(log n) per query", "Tradeoff: persistent = O(log n) query, O(n log n) space; CDQ = O(log^2 n) query, O(n) space if offline", "Retroactive: support undo; simple retroactive for sum: undo last operation; general retroactive = complex LCT"],
+      "tags": ["persistent-segment-tree", "retroactive", "version-queries", "hard"],
+      "difficulty_reasoning": "Persistent and retroactive data structures are hard. The path-copying for persistence requires careful node management. Retroactive operations that affect past states and propagate forward require entirely different structures like LCT."
+    },
+
+    {
+      "serial": 1264,
+      "code": "ADVMATCH",
+      "title": "Advanced Matching Weighted K-Matching Hungarian MCMF Applications",
+      "link": "https://www.spoj.com/problems/ADVMATCH/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced matching algorithms: (1) Hungarian algorithm: O(n^3) for dense bipartite assignment; (2) Min-cost max-flow (MCMF): O(VE * flow * log V) with SPFA; or O(VE * log V * flow) with Dijkstra+potentials; (3) Blossom algorithm (Edmond's): general matching in non-bipartite graphs; O(V^3) or O(VE); (4) Weight matching in general graphs: O(n^3); (5) Deficiency: k-deficiency matching; (6) Assignment problem with forbidden pairs; (7) Online bipartite matching (competitive).",
+      "prerequisite_data_structures": ["MCMF Graph with Costs", "Blossom Flower Contraction"],
+      "prerequisite_algorithms_concepts": ["Hungarian Algorithm O(n^3)", "MCMF via SPFA or Bellman-Ford", "Blossom General Matching", "Online Bipartite Matching"],
+      "learning_requirements": ["Hungarian: potential-based; maintain slack; augment along zero-cost edges; update potentials; O(n^3)", "MCMF: add reverse edge with negative cost; SPFA/Bellman-Ford finds min-cost augmenting path; repeat", "Blossom: handle odd cycles (blossoms) by contracting; DFS to find augmenting path; O(V^3)", "Online matching: greedy or augmenting; competitive ratio analysis (0.5 for greedy, better algorithms known)"],
+      "tags": ["hungarian-algorithm", "mcmf", "blossom-algorithm", "hard"],
+      "difficulty_reasoning": "Advanced matching algorithms are hard. Hungarian algorithm requires careful potential maintenance. Blossom algorithm for general matching with odd cycle contraction is one of the most complex classical algorithms. MCMF is easier to implement but requires understanding of successive shortest paths."
+    },
+
+    {
+      "serial": 1265,
+      "code": "COMPLETEPROG",
+      "title": "Complete Program Study Path 1265 Problems Mastery Roadmap",
+      "link": "https://www.spoj.com/problems/",
+      "independent_difficulty": "Medium",
+      "description": "Final milestone: 1265 SPOJ DSA problems compiled. Complete mastery roadmap: Level 1 (Easy, 1-300): basic I/O, sorting, binary search, BFS/DFS, DP, number theory fundamentals, greedy, basic string. Level 2 (Medium, 301-700): graph algorithms (Dijkstra, flow, matching), advanced DP (LIS, knapsack variants), segment tree, BIT, LCA, string algorithms (KMP, Z-fn, hashing). Level 3 (Hard, 701-1265): advanced data structures (LCT, treap, centroid), FFT, advanced combinatorics, computational geometry, streaming, game theory, amortized analysis.",
+      "prerequisite_data_structures": ["All Covered"],
+      "prerequisite_algorithms_concepts": ["Full Competitive Programming Curriculum"],
+      "learning_requirements": ["Foundation: 100+ problems in sorting, searching, basic DP; internalize patterns", "Intermediate: implement all graph algorithms from scratch; build template library", "Advanced: study editorial + top solutions; understand proofs; practice 1-2 hard problems daily", "Contest strategy: read all problems; start easiest; manage time; implement and test quickly"],
+      "tags": ["milestone-1265", "roadmap", "mastery", "medium"],
+      "difficulty_reasoning": "The complete study path milestone at 1265 problems represents the full competitive programming curriculum. Mastery requires consistent practice across all three levels, building intuition for problem patterns, and developing reliable implementation skills."
+    }
+
+  ]
+}

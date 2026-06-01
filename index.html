@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPOJ DSA Dashboard</title>
+  <meta name="description" content="Browse, search, filter, and explore a large SPOJ DSA preparation dataset with analytics, topic breakdowns, and question detail pages.">
+  <meta property="og:title" content="SPOJ DSA Dashboard">
+  <meta property="og:description" content="Static GitHub Pages dashboard for a normalized SPOJ DSA dataset.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/images/logo.svg">
+  <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="hero">
+      <nav class="button-row" aria-label="Primary navigation">
+        <a class="button-ghost button-link" href="#analytics">Dashboard &amp; Analytics</a>
+        <a class="button-ghost button-link" href="#directory">Problem Directory</a>
+        <a class="button-secondary button-link" href="./spoj_dsa_master_questions.csv" download>Download Master CSV</a>
+        <a class="button-secondary button-link" href="./spoj_dsa_master_questions.xlsx" download>Download Master Excel</a>
+      </nav>
+      <div class="hero-top">
+        <div class="brand">
+          <span class="brand-mark"><img src="./assets/images/logo.svg" alt="SPOJ DSA dashboard logo"></span>
+          <div>
+            <div class="eyebrow">GitHub Pages ready</div>
+            <h1>SPOJ DSA Dashboard</h1>
+          </div>
+        </div>
+        <div class="lead">
+          A static repository and browser for your SPOJ interview-prep dataset. The dashboard loads a normalized, deduplicated question catalog from local JSON and exposes search, filters, analytics, pagination, and question detail pages without any backend.
+        </div>
+        <div class="button-row">
+          <button type="button" class="button-secondary" data-theme-toggle>Switch to dark</button>
+          <a class="button-primary button-link" href="./question.html#PALIN">Open sample question</a>
+        </div>
+      </div>
+
+      <div class="button-row" aria-label="Source badges">
+        <span class="pill">Official SPOJ problem links</span>
+        <span class="pill">Deduplicated local curriculum</span>
+        <span class="pill">19,989 normalized questions</span>
+      </div>
+
+      <div class="hero-meta">
+        <div class="hero-card">
+          <div class="meta-label">Unique Questions</div>
+          <strong id="totalQuestions">-</strong>
+          <div class="subcopy">Deduplicated by problem code for dashboard browsing.</div>
+        </div>
+        <div class="hero-card">
+          <div class="meta-label">Visible Now</div>
+          <strong id="visibleQuestions">-</strong>
+          <div class="subcopy">Updates live as you search and filter.</div>
+        </div>
+        <div class="hero-card">
+          <div class="meta-label">Topic Buckets</div>
+          <strong id="totalTopics">-</strong>
+          <div class="subcopy">Mapped into broad interview-facing categories.</div>
+        </div>
+        <div class="hero-card">
+          <div class="meta-label">Metadata Note</div>
+          <strong>Derived</strong>
+          <div class="subcopy" id="missingMetadata"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel toolbar" aria-labelledby="filtersHeading">
+      <h2 id="filtersHeading" class="sr-only">Filters</h2>
+      <div class="search-field">
+        <label for="searchInput">Search by code, title, topic, tag, or prerequisite</label>
+        <input id="searchInput" type="search" placeholder="Try PALIN, Dynamic Programming, Trie, or segment tree">
+      </div>
+      <div class="field">
+        <label for="difficultyFilter">Difficulty</label>
+        <select id="difficultyFilter">
+          <option>All</option>
+          <option>Easy</option>
+          <option>Medium</option>
+          <option>Hard</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="topicFilter">Topic</label>
+        <select id="topicFilter">
+          <option>All</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="companyFilter">Company</label>
+        <select id="companyFilter">
+          <option>All</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sortFilter">Sort by</label>
+        <select id="sortFilter">
+          <option value="popularity">Popularity</option>
+          <option value="name">Name</option>
+          <option value="code">Code</option>
+          <option value="difficulty">Difficulty</option>
+          <option value="topic">Topic</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pageSizeFilter">Per page</label>
+        <select id="pageSizeFilter">
+          <option value="12">12</option>
+          <option value="24" selected>24</option>
+          <option value="48">48</option>
+          <option value="96">96</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="analytics" class="stat-grid" aria-label="Dataset analytics">
+      <article class="stat-card">
+        <div class="caption">Current result set</div>
+        <div class="stat-value" id="resultsLabel">-</div>
+        <div class="stat-trend" id="difficultyBreakdown"></div>
+      </article>
+      <article class="stat-card">
+        <div class="caption">Build insight</div>
+        <div class="stat-value">Normalized</div>
+        <div class="subcopy" id="insightSummary"></div>
+      </article>
+      <article class="stat-card">
+        <div class="caption">Last generated</div>
+        <div class="stat-value" id="lastGenerated">-</div>
+        <div class="subcopy">Regenerate from the repo root with node ./build_dataset.mjs.</div>
+      </article>
+    </section>
+
+    <section class="analytics-grid">
+      <article class="chart-card">
+        <div class="headline-row">
+          <div>
+            <div class="eyebrow">Analytics</div>
+            <h2>Top topic distribution</h2>
+          </div>
+          <div class="subcopy">Highest-count buckets in the normalized catalog.</div>
+        </div>
+        <div id="topicBars" class="topic-bars"></div>
+      </article>
+      <article class="chart-card">
+        <div class="headline-row">
+          <div>
+            <div class="eyebrow">Repository docs</div>
+            <h2>What ships in this repo</h2>
+          </div>
+        </div>
+        <div class="docs-layout">
+          <article class="docs-card">
+            <h3>Data</h3>
+            <p class="subcopy">The generated data folder includes questions.json, questions.csv, categories.json, topics.json, and companies.json.</p>
+          </article>
+          <article class="docs-card">
+            <h3>Docs</h3>
+            <p class="subcopy">See the docs folder for a short repository guide and data model notes that explain how fields are derived.</p>
+          </article>
+        </div>
+      </article>
+    </section>
+
+    <section id="directory" class="panel" aria-labelledby="browserHeading">
+      <div class="headline-row">
+        <div>
+          <div class="eyebrow">Browser</div>
+          <h2 id="browserHeading">Question explorer</h2>
+        </div>
+        <div class="subcopy">Open a detail page or jump straight to the official SPOJ statement.</div>
+      </div>
+
+      <div class="table-head" role="presentation">
+        <span class="sort-button is-active">Code</span>
+        <span class="sort-button">Title</span>
+        <span class="sort-button">Topic</span>
+        <span class="sort-button">Difficulty</span>
+        <span class="sort-button">Popularity</span>
+        <span class="sort-button">Actions</span>
+      </div>
+
+      <div id="questionGrid" class="question-grid"></div>
+      <div id="emptyState" class="empty-state" hidden>
+        <h3>No questions match the current filters.</h3>
+        <p class="subcopy">Broaden the search text or reset one of the filters.</p>
+      </div>
+      <div id="pagination" class="pagination" aria-label="Pagination"></div>
+    </section>
+
+    <footer class="footer-row">
+      <div class="footer-note">Built as a static repository surface for GitHub Pages. All browsing works client-side from the generated data files.</div>
+      <div class="button-row">
+        <a class="button-ghost button-link" href="./spoj_dsa_master_questions.csv" download>CSV</a>
+        <a class="button-ghost button-link" href="./spoj_dsa_master_questions.xlsx" download>Excel</a>
+        <a class="button-ghost button-link" href="./README.md">Readme</a>
+        <a class="button-secondary button-link" href="./docs/overview.md">Docs</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>
