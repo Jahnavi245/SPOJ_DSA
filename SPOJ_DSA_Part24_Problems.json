@@ -1,0 +1,641 @@
+{
+  "part": 24,
+  "serial_range": "1041-1085",
+  "total_problems": 45,
+  "topics_covered": "375-396",
+  "description": "Part 24 — Advanced String Algorithms (Suffix Balancing, Compressed String Operations, Sequence Alignment Advanced, Tandem Repeats, Runs in Strings, Lyndon Array, Border Array), Advanced Tree Algorithms (Re-rooting DP, Virtual Tree, Auxiliary Tree, Offline LCA), Advanced Number Theory (Diophantine Equations, Pell Equation, Continued Fractions, Farey Sequence, Stern-Brocot), Advanced Graph Problems (Ear Decomposition, Open Ear, Cactus Graphs, Series-Parallel, Halin Graphs, Outerplanar, Graph Minors), Competitive Programming Meta (Time Complexity Analysis, Anti-Hash Techniques, Memory Layout Optimization, Constant Factor Optimization, Output Buffering)",
+  "problems": [
+
+    {
+      "serial": 1041,
+      "code": "REROOTDP",
+      "title": "Re-rooting DP Tree DP Arbitrary Root Efficient O(n)",
+      "link": "https://www.spoj.com/problems/REROOTDP/",
+      "independent_difficulty": "Hard",
+      "description": "Re-rooting technique: compute tree DP answers for all possible roots in O(n) total. (1) First DFS: compute bottom-up DP (subtree-based answers rooted at node 0); (2) Second DFS: combine parent's answer with current subtree answer; propagate downward. Key insight: answer when rooted at v = f(bottom-up[v], top-down contribution from parent). Applications: (1) sum of distances (LeetCode 834); (2) diameter through each node; (3) maximum subtree for each root; (4) centroid weight.",
+      "prerequisite_data_structures": ["Bottom-Up DP Array", "Top-Down DP Array"],
+      "prerequisite_algorithms_concepts": ["Re-rooting Technique", "Two-Pass Tree DP", "Sum of Distances in Tree", "All-Root Tree DP"],
+      "learning_requirements": ["Pass 1 (up): dp_up[v] = result considering only subtree of v; leaf: base case", "Pass 2 (down): dp_down[v] = result from parent's perspective including rest of tree", "Re-root: answer[v] = combine(dp_up[v], dp_down[v])", "Sum of distances: dp_up[v] = sum of distances to all nodes in subtree; dp_down = sum from rest; combine"],
+      "tags": ["re-rooting", "tree-dp", "all-root", "hard"],
+      "difficulty_reasoning": "Re-rooting requires understanding how tree DP values combine when the root changes. The two-pass technique is elegant but requires careful formula derivation for each specific DP definition."
+    },
+
+    {
+      "serial": 1042,
+      "code": "VIRTUALTREE",
+      "title": "Virtual Tree Auxiliary Tree Key Node Subset Tree DP",
+      "link": "https://www.spoj.com/problems/VIRTUALTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Virtual tree (auxiliary tree): given a tree T and a set S of k key nodes, construct a minimal subtree connecting all key nodes. Size: O(k) nodes. Construction O(k log n): (1) sort S by DFS in-order; (2) add LCAs of consecutive pairs; (3) rebuild compressed tree from this set. Applications: tree DP on subset S in O(k log n) instead of O(n); e.g., query about distances/paths among S nodes only. Used when multiple queries each involving a small subset.",
+      "prerequisite_data_structures": ["LCA Structure", "Stack for Virtual Tree Construction"],
+      "prerequisite_algorithms_concepts": ["Virtual Tree Construction", "DFS In-Order for Virtual Tree", "LCA for Consecutive Nodes in DFS Order", "Tree DP on Virtual Tree"],
+      "learning_requirements": ["Sort key nodes by DFS entry time; add LCA(S[i], S[i+1]) for consecutive pairs", "De-duplicate; rebuild: stack-based construction adding edges bottom-up", "Virtual tree has 2k-1 nodes at most; add edge from LCA to each key node", "DP on virtual tree: same DP but edges have compressed weight = sum of original path edges"],
+      "tags": ["virtual-tree", "auxiliary-tree", "subset-tree-dp", "hard"],
+      "difficulty_reasoning": "Virtual tree construction is tricky — correctly adding LCAs of consecutive DFS-ordered nodes and rebuilding the tree with compressed edges requires careful stack management and LCA queries."
+    },
+
+    {
+      "serial": 1043,
+      "code": "OFFLCAQUERY",
+      "title": "Offline LCA Tarjan Algorithm DSU Union-Find Euler Tour",
+      "link": "https://www.spoj.com/problems/OFFLCAQUERY/",
+      "independent_difficulty": "Medium",
+      "description": "Offline LCA algorithms: (1) Tarjan's offline LCA: process queries offline; DFS; union subtrees after processing each node; LCA(u,v) = find(v) when DFS finishes u's subtree; O((n+q) α(n)); (2) Euler tour RMQ: flatten tree to Euler tour; LCA = minimum depth in range [first[u], first[v]]; O(n log n) preprocess, O(1) query; (3) Binary lifting: O(n log n) preprocess, O(log n) query; (4) Ladder decomposition: O(n), O(1) query. Compare approaches.",
+      "prerequisite_data_structures": ["DSU for Tarjan", "Sparse Table for Euler Tour RMQ"],
+      "prerequisite_algorithms_concepts": ["Tarjan Offline LCA", "Euler Tour LCA", "Binary Lifting LCA", "Farach-Colton-Bender O(1) LCA"],
+      "learning_requirements": ["Tarjan: DFS; mark v as visited; for each query (u,v) when v visited: LCA = find(u); union after subtree", "Euler tour: record node on entry and between each child; first[v]; RMQ for min depth", "Binary lifting: up[v][k] = 2^k-th ancestor; LCA = jump to same level + find first divergence", "Farach-Colton-Bender: reduce to ±1 RMQ; blocks of size log n/2; 2^{block_size} precomputed patterns"],
+      "tags": ["offline-lca", "tarjan-lca", "euler-tour-lca", "medium"],
+      "difficulty_reasoning": "Offline LCA with Tarjan is medium — the algorithm is elegant. Euler tour with sparse table is standard. Farach-Colton-Bender O(1) LCA with ±1 RMQ reduction is harder."
+    },
+
+    {
+      "serial": 1044,
+      "code": "TREEDPOPT",
+      "title": "Tree DP Optimization Knuth Rearrangement Eliminate Recomputation",
+      "link": "https://www.spoj.com/problems/TREEDPOPT/",
+      "independent_difficulty": "Hard",
+      "description": "Tree DP optimization techniques: (1) Knuth-Yao speedup on trees: convex/concave DP on tree; O(n^2) → O(n log n); (2) Divide-and-conquer on trees: centroid + DP; O(n log n); (3) Heavy path DP: separate heavy/light children; O(n log n); (4) DFS order DP: subtree sums in O(n) via DFS order array; (5) Eliminating recomputation: memoize partial subtree DPs; share computations. Applied to optimal BST, optimal binary tree, tree path DP.",
+      "prerequisite_data_structures": ["Centroid Tree", "DFS Order Array"],
+      "prerequisite_algorithms_concepts": ["Knuth-Yao Tree DP", "Centroid Decomposition DP", "Heavy Path DP Optimization", "Subtree Share Optimization"],
+      "learning_requirements": ["Optimal BST: dp[i][j] = min cost for keys i..j; O(n^3) naive; O(n^2) via Knuth's opt", "Knuth's optimization: dp[i][j] = min cost; root[i][j] monotone; O(n^2) vs O(n^3)", "Centroid DP: problems with paths through centroid; recurse; O(n log^2 n) total", "Heavy-light: light child subtrees are small (log n different light subproblems per path)"],
+      "tags": ["tree-dp-optimization", "knuth-yao", "centroid-dp", "hard"],
+      "difficulty_reasoning": "Tree DP optimization requires recognizing which optimization (Knuth-Yao, centroid, heavy-light) applies to which problem structure. Proving and applying the quadrangle inequality for Knuth-Yao is non-trivial."
+    },
+
+    {
+      "serial": 1045,
+      "code": "PELLEQUATION",
+      "title": "Pell Equation x^2 - Dy^2 = 1 Continued Fractions Fundamental Solution",
+      "link": "https://www.spoj.com/problems/PELLEQUATION/",
+      "independent_difficulty": "Hard",
+      "description": "Pell equation: x^2 - Dy^2 = 1, D not a perfect square. Fundamental solution (x1, y1) found via continued fraction expansion of √D. CF of √D is periodic; period gives fundamental solution. All solutions: (x_n, y_n) from (x_n + y_n√D) = (x1 + y1√D)^n. Generalized Pell: x^2 - Dy^2 = N. Applications: (1) Pythagorean triples; (2) number theory competition problems; (3) lattice point counting; (4) Brahmagupta-Fibonacci composition.",
+      "prerequisite_data_structures": ["Big Integer for Large Solutions"],
+      "prerequisite_algorithms_concepts": ["Pell Equation Fundamental Solution", "Continued Fraction of sqrt(D)", "Brahmagupta-Fibonacci Composition", "Generalized Pell Equation"],
+      "learning_requirements": ["CF of √D: a0 = floor(√D); iterate a_i = floor((√D+m_{i-1})/d_{i-1}); period detection", "Read CF until period; convergent h_n/k_n; first pair with k_n^2 * D - h_n^2 = 1 is fundamental solution", "Composition: (a^2 - Db^2)(c^2 - Dd^2) = (ac+Dbd)^2 - D(ad+bc)^2; generate all solutions", "Generalized: Chakravala method; solve x^2 - Dy^2 = N for any N via descent"],
+      "tags": ["pell-equation", "continued-fractions", "hard"],
+      "difficulty_reasoning": "Pell equation requires continued fraction computation and connecting the period to the fundamental solution. Big integer arithmetic for large solutions and Brahmagupta's composition identity add complexity."
+    },
+
+    {
+      "serial": 1046,
+      "code": "CONTFRAC",
+      "title": "Continued Fractions Convergents Stern-Brocot Mediants Farey",
+      "link": "https://www.spoj.com/problems/CONTFRAC/",
+      "independent_difficulty": "Hard",
+      "description": "Continued fractions: [a0; a1, a2, ...] = a0 + 1/(a1 + 1/(a2 + ...)). Convergents p_n/q_n: best rational approximations; |α - p_n/q_n| < 1/q_n^2. Stern-Brocot tree: binary tree of all rationals; mediants; search in O(log(1/ε)) for best approximation of α. Farey sequence F_n: all fractions p/q with 0 ≤ p ≤ q ≤ n in order; adjacent fractions differ by 1/(q1*q2); applications: circle packing, discrete geometry, modular forms.",
+      "prerequisite_data_structures": ["Convergent Pair (p, q)"],
+      "prerequisite_algorithms_concepts": ["CF Expansion Algorithm", "Convergent Computation", "Stern-Brocot Tree Search", "Farey Sequence Properties"],
+      "learning_requirements": ["CF: a0=floor(α); x=α-a0; if x=0: done; a1=floor(1/x); continue", "Convergents: p_{-1}=1, p_0=a0; p_n = a_n*p_{n-1}+p_{n-2}; same for q", "Stern-Brocot: start with 0/1 and 1/0; binary search by comparing target with mediant (a+c)/(b+d)", "Farey: F_n neighbors p/q and p'/q' satisfy |p'q - pq'| = 1; next term from current pair via mediant"],
+      "tags": ["continued-fractions", "stern-brocot", "farey-sequence", "hard"],
+      "difficulty_reasoning": "Continued fractions require understanding rational approximation theory. Stern-Brocot tree search for best rational approximation and Farey sequence properties involve deep number theory."
+    },
+
+    {
+      "serial": 1047,
+      "code": "DIOPHANTINE",
+      "title": "Diophantine Equations Extended GCD Linear Two Variable General",
+      "link": "https://www.spoj.com/problems/DIOPHANTINE/",
+      "independent_requirements": "Medium",
+      "independent_difficulty": "Medium",
+      "description": "Diophantine equations: integer solutions. (1) Linear: ax + by = c; solution exists iff gcd(a,b) | c; general solution: x = x0 + (b/g)t, y = y0 - (a/g)t; (2) Two-variable with constraints: find x, y in [L, R]; (3) Markov equation: x^2 + y^2 + z^2 = 3xyz; tree of solutions; (4) Mordell equation: y^2 = x^3 + k; finitely many solutions; (5) Sum of two squares: n = x^2 + y^2 iff no prime p≡3(mod 4) divides n to odd power; (6) Waring's problem: every integer = sum of 4 squares (Lagrange).",
+      "prerequisite_data_structures": ["GCD Extended Algorithm"],
+      "prerequisite_algorithms_concepts": ["Extended GCD for Linear Diophantine", "Parametric Solution Family", "Sum of Two Squares", "Lagrange's Four Square Theorem"],
+      "learning_requirements": ["Linear Diophantine: extended GCD gives (x0, y0); general: x=x0+b/g*t, y=y0-a/g*t", "Bound t: if x must be in [lx, rx]: t in [(lx-x0)*g/b, (rx-x0)*g/b]; check y bounds", "Sum of two squares: factorize n; for each prime p ≡ 3 mod 4, check even exponent", "Gaussian integers: p = a+bi where a^2+b^2=p; product gives representation of n"],
+      "tags": ["diophantine", "extended-gcd", "sum-of-squares", "medium"],
+      "difficulty_reasoning": "Linear Diophantine is medium — extended GCD gives the solution family. Constraints on solutions require careful bound analysis. Lagrange's theorem and Gaussian integer approach for sum of squares are harder."
+    },
+
+    {
+      "serial": 1048,
+      "code": "LUCASNUMBER",
+      "title": "Lucas Numbers Theorem Lucas Primality Test Lucas Sequences",
+      "link": "https://www.spoj.com/problems/LUCASNUMBER/",
+      "independent_difficulty": "Medium",
+      "description": "Lucas sequences: U_n and V_n parameterized by (P, Q). Fibonacci (P=1, Q=-1). Lucas numbers L_n = 1, 3, 4, 7, 11, 18, ... (P=1, Q=-1, different start). Lucas's theorem: C(m, n) mod p = product of C(m_i, n_i) mod p where m_i and n_i are base-p digits. Lucas primality test: n is prime iff for all prime q | n-1: a^{(n-1)/q} ≢ 1 mod n for some a. Strong Lucas pseudoprimes for Baillie-PSW primality test. Applications: combinatorics mod prime, primality testing.",
+      "prerequisite_data_structures": ["Matrix for Lucas Sequence Computation"],
+      "prerequisite_algorithms_concepts": ["Lucas Sequences Matrix Form", "Lucas's Theorem for Binomials", "Lucas Primality Test", "Baillie-PSW Test"],
+      "learning_requirements": ["Lucas theorem: C(m,n) mod p = Π C(m_i, n_i) mod p; digit decomposition base p; O(log_p m)", "Lucas sequence: [[U_{n+1}], [U_n]] = [[P, -Q], [1, 0]]^n * [[1], [0]]", "Lucas primality: if a^{(n-1)/q} ≡ 1 mod n for all q | n-1 for some a coprime to n: n is prime", "Baillie-PSW: Miller-Rabin base 2 + strong Lucas test; no known pseudoprimes up to 2^64"],
+      "tags": ["lucas-numbers", "lucas-theorem", "primality-test", "medium"],
+      "difficulty_reasoning": "Lucas numbers are medium. Lucas's theorem for binomials mod prime is elegant and useful. Lucas primality test and Baillie-PSW are harder, requiring understanding of group theory in Z/nZ."
+    },
+
+    {
+      "serial": 1049,
+      "code": "EARDECOMP",
+      "title": "Ear Decomposition Open Ear 2-Connected 3-Connected Graphs",
+      "link": "https://www.spoj.com/problems/EARDECOMP/",
+      "independent_difficulty": "Hard",
+      "description": "Ear decomposition: G is 2-connected iff it has an open ear decomposition. Start with a cycle; repeatedly add ears (paths connecting two existing vertices). (1) Whitney's theorem: 3-connected iff edge can be contracted while maintaining 3-connectivity; (2) Open ear decomposition construction: DFS, identify back edges and tree paths between them; (3) Closed ear decomposition for closed digraphs; (4) Applications: planarity testing, recognition of 3-connected graphs, Tutte's theorem.",
+      "prerequisite_data_structures": ["DFS Tree", "Ear Sequence"],
+      "prerequisite_algorithms_concepts": ["Open Ear Decomposition", "Whitney's Theorem", "2-Connected Graph Construction", "Ear Decomposition Algorithm"],
+      "learning_requirements": ["2-connected ↔ open ear decomposition; Whitney: G 2-connected iff for every pair u,v: ≥2 internally vertex-disjoint paths", "Algorithm: DFS; for each back edge: ear = back edge + tree path to DFS ancestor", "Partition edges into ears; each ear shares only endpoints with previous ears", "3-connected: Whitney contraction: G is 3-connected iff G has ≥4 vertices and is connected after deleting any 2 vertices"],
+      "tags": ["ear-decomposition", "2-connected", "whitney-theorem", "hard"],
+      "difficulty_reasoning": "Ear decomposition is a structural graph theory result. Constructing the decomposition algorithmically and understanding its relationship to 2-connectivity and Whitney's theorem requires deep graph theory."
+    },
+
+    {
+      "serial": 1050,
+      "code": "CACTUS",
+      "title": "Cactus Graph Algorithms Block-Cut DP Cactus Contraction",
+      "link": "https://www.spoj.com/problems/CACTUS/",
+      "independent_difficulty": "Hard",
+      "description": "Cactus graph: each edge belongs to at most one simple cycle. Applications: (1) DP on cactus (generalization of tree DP); (2) Cactus contraction: contract cycles to single nodes; reduced graph is a tree; (3) Maximum independent set on cactus: polynomial; (4) Minimum vertex cover on cactus; (5) Cactus recognition: check each edge in ≤1 cycle via DFS; (6) Cactus as model for routing in networks with redundancy; (7) Gomory-Hu tree via cactus.",
+      "prerequisite_data_structures": ["DFS Tree", "Cycle Detection", "Cactus Block-Cut Tree"],
+      "prerequisite_algorithms_concepts": ["Cactus Recognition", "DP on Cactus", "Cactus Contraction to Tree", "Max IS on Cactus"],
+      "learning_requirements": ["Recognize cactus: DFS; each back edge creates a cycle; check no edge is in two cycles", "Contraction: identify all cycles; replace each cycle with a single node; result is a tree", "DP on cactus: tree DP + DP on each cycle; combine results; O(n) if cycles are simple", "Max IS on cycle: dp[is_selected]; if selected: neighbors not selected; O(cycle_length)"],
+      "tags": ["cactus-graph", "dp-on-cactus", "cactus-contraction", "hard"],
+      "difficulty_reasoning": "Cactus graphs extend tree algorithms. DP on cactus requires combining tree DP with cycle DP. Cactus contraction and recognition require careful DFS analysis. Gomory-Hu tree via cactus is advanced."
+    },
+
+    {
+      "serial": 1051,
+      "code": "SERIESPARA",
+      "title": "Series-Parallel Graphs Recognition SP-Tree Two-Terminal Network",
+      "link": "https://www.spoj.com/problems/SERIESPARA/",
+      "independent_difficulty": "Hard",
+      "description": "Series-parallel (SP) graphs: defined recursively via series (chain) and parallel (multiple paths) compositions. Recognition: find source s and sink t; reduce via series (degree-2 vertex) and parallel (multi-edges) reductions; O(m + n). Equivalent to: no K4 minor. Applications: (1) many NP-hard problems polynomial on SP graphs; (2) circuit reliability; (3) efficient network flow; (4) two-terminal network analysis; (5) Bayesian network inference on SP structure.",
+      "prerequisite_data_structures": ["Degree Array", "Reduction Stack"],
+      "prerequisite_algorithms_concepts": ["SP Graph Recognition by Reduction", "Series-Parallel Decomposition Tree", "SP-tree for Dynamic Programming", "Two-Terminal Network"],
+      "learning_requirements": ["Recognition: while possible: remove degree-2 vertices (series) and merge multi-edges (parallel)", "If reduces to single edge between s and t: SP graph; else: not SP (K4 minor exists)", "SP-tree: leaf = single edge; inner node = S (series) or P (parallel) composition of children", "DP on SP-tree: bottom-up; for S: compose two DP tables; for P: combine two DP tables"],
+      "tags": ["series-parallel", "sp-recognition", "sp-tree-dp", "hard"],
+      "difficulty_reasoning": "Series-parallel graph recognition and decomposition require understanding graph reductions. DP on SP-tree is general and handles many problems that are NP-hard on general graphs."
+    },
+
+    {
+      "serial": 1052,
+      "code": "HALINGRAPH",
+      "title": "Halin Graphs Outerplanar Properties Hamiltonian Always",
+      "link": "https://www.spoj.com/problems/HALINGRAPH/",
+      "independent_difficulty": "Hard",
+      "description": "Halin graph: plane embedding of tree T (no degree-2 internal nodes) + cycle connecting all leaves in order. Properties: (1) 3-connected planar; (2) always Hamiltonian (and Hamiltonian-connected); (3) treewidth = 3; (4) 4-colorable; (5) Chromatic polynomial formula; (6) Halin graphs have no K5 or K3,3 minors; (7) Many NP-hard problems polynomial on Halin graphs due to bounded treewidth. Recognition: check if Hamiltonian cycle forms leaf cycle of a spanning tree.",
+      "prerequisite_data_structures": ["Planar Embedding", "Tree Cycle Structure"],
+      "prerequisite_algorithms_concepts": ["Halin Graph Recognition", "Hamiltonian Cycle in Halin Graphs", "Treewidth-3 DP on Halin", "Properties of Halin Graphs"],
+      "learning_requirements": ["Halin: find outer cycle (leaves); check inner spanning tree with all leaves on outer face", "Hamiltonian: Halin always Hamiltonian; construct via leaf cycle extension into tree", "Recognition: 3-connected planar; outer face has all degree-3+ cut vertices", "DP: tw=3; nice tree decomp of width 3; solve NP-hard problems in poly time"],
+      "tags": ["halin-graph", "hamiltonian-always", "treewidth-3", "hard"],
+      "difficulty_reasoning": "Halin graphs are specialized planar graphs with nice properties. Recognition requires checking the structural definition. Understanding how bounded treewidth enables polynomial algorithms for NP-hard problems requires deep graph theory."
+    },
+
+    {
+      "serial": 1053,
+      "code": "GRAPHMINORS",
+      "title": "Graph Minors Robertson-Seymour Excluded Minors H-Minor Free",
+      "link": "https://www.spoj.com/problems/GRAPHMINORS/",
+      "independent_difficulty": "Hard",
+      "description": "Graph minors: H is a minor of G if H obtainable from G by edge deletions, edge contractions, and isolated vertex deletions. Robertson-Seymour theorem: any infinite set of graphs contains one as minor of another (well-quasi-order). Excluded minor characterizations: (1) planar ↔ no K5 or K3,3 minor; (2) outerplanar ↔ no K4 or K2,3 minor; (3) forests ↔ no K3 minor. Treewidth k graphs = no (k+1)×(k+1) grid minor. FPT algorithm for minor testing: O(f(k) * n^3).",
+      "prerequisite_data_structures": ["Contraction-Deletion Framework"],
+      "prerequisite_algorithms_concepts": ["Graph Minors Theory", "Robertson-Seymour Theorem", "Excluded Minor Characterization", "Minor Testing Algorithm"],
+      "learning_requirements": ["Minor: sequence of operations: delete edge, contract edge, delete isolated vertex", "Planar ↔ no K5, K3,3 minor (Wagner's theorem extension of Kuratowski)", "Outerplanar ↔ no K4 minor and no K2,3 minor", "Robertson-Seymour: graph minors form a well-quasi-order; each minor-closed family has a finite set of excluded minors"],
+      "tags": ["graph-minors", "robertson-seymour", "excluded-minors", "hard"],
+      "difficulty_reasoning": "Graph minors theory is graduate-level mathematics. Robertson-Seymour theorem is one of the deepest results in combinatorics. Understanding excluded minor characterizations and their implications for algorithm design requires deep study."
+    },
+
+    {
+      "serial": 1054,
+      "code": "TANDEMREPEATS",
+      "title": "Tandem Repeats Runs in Strings Lyndon-like Algorithms Linear",
+      "link": "https://www.spoj.com/problems/TANDEMREPEATS/",
+      "independent_difficulty": "Hard",
+      "description": "Tandem repeats and runs: (1) Tandem repeat: substring ss (s repeated twice); (2) Run (maximal repetition): substring s^k (k ≥ 2, not extendable); key result: at most n runs in string of length n (Bannai et al 2017, runs conjecture); (3) Main-Lorentz algorithm: find all tandem repeats in O(n log n); (4) Lyndon array: for each position i, length of longest Lyndon word starting at i; computed in O(n); (5) Border array: borders of a string; related to KMP failure function; failure[n] = longest proper border.",
+      "prerequisite_data_structures": ["Suffix Array + LCP for Runs", "Lyndon Array"],
+      "prerequisite_algorithms_concepts": ["Runs Theorem (Linear Runs)", "Main-Lorentz Tandem Repeat Finding", "Lyndon Array Computation", "Border Array"],
+      "learning_requirements": ["Run: triple (i, j, p) where s[i..j] has period p and p divides j-i+1; maximal (not extendable)", "Runs count ≤ n; found in O(n) or O(n log n) via SA + LCP", "Main-Lorentz: for each half-length l: find pairs of equal substrings of length l adjacent; O(n log n) total", "Lyndon array: L[i] = max length Lyndon word starting at i; OEIS relationship; O(n) via Duval variant"],
+      "tags": ["tandem-repeats", "runs-theorem", "lyndon-array", "hard"],
+      "difficulty_reasoning": "Runs theorem and tandem repeat finding are advanced string algorithms. The Main-Lorentz algorithm and Lyndon array computation require deep string theory understanding. The runs theorem proof was an open problem for years."
+    },
+
+    {
+      "serial": 1055,
+      "code": "BORDERARRAY",
+      "title": "Border Array Z-Array Failure Function String Periodicity",
+      "link": "https://www.spoj.com/problems/BORDERARRAY/",
+      "independent_difficulty": "Hard",
+      "description": "Border and period structure of strings: (1) Border array: border[i] = length of longest proper border of s[0..i]; computed by KMP failure function; (2) Z-array: Z[i] = length of longest common prefix of s and s[i..]; computed in O(n); (3) Period: s has period p iff s[i] = s[i+p]; Fine and Wilf: if s has periods p and q and |s| ≥ p+q-gcd(p,q): s has period gcd(p,q); (4) Critical factorization theorem; (5) Correlation polynomial for string overlap.",
+      "prerequisite_data_structures": ["KMP Failure Array", "Z-Array"],
+      "prerequisite_algorithms_concepts": ["Z-Algorithm", "KMP Failure Function", "Fine and Wilf Theorem", "String Periodicity Analysis"],
+      "learning_requirements": ["Z-algorithm: maintain [l, r] window; Z[i] = if i > r: naive extend; else: Z[i] = min(r-i+1, Z[i-l]) then extend", "KMP: failure[i] = failure[failure[i-1]] until match or 0; period = n - failure[n-1]", "Fine and Wilf: if |s| ≥ p+q-gcd(p,q): gcd(p,q) is also a period; use string comparison", "Correlation polynomial: corr[k] = 1 if s[0..n-k-1] = s[k..n-1]; computed from failure function"],
+      "tags": ["border-array", "z-algorithm", "fine-wilf", "hard"],
+      "difficulty_reasoning": "Border arrays and Z-algorithms are standard but fine-grained string analysis. Fine and Wilf's theorem for string periodicity requires careful proof. Correlation polynomials for string overlaps are less commonly covered."
+    },
+
+    {
+      "serial": 1056,
+      "code": "SEQALIGN",
+      "title": "Sequence Alignment Affine Gap Smith-Waterman FASTA BLAST",
+      "link": "https://www.spoj.com/problems/SEQALIGN/",
+      "independent_difficulty": "Hard",
+      "description": "Sequence alignment algorithms: (1) Global (Needleman-Wunsch): standard edit distance with scoring; O(mn); (2) Local (Smith-Waterman): find best matching substrings; O(mn); (3) Affine gap penalty: gap open cost + gap extend cost; O(mn) with 3 DP tables; (4) Hirschberg: O(mn) time, O(m+n) space for global alignment; (5) Four-Russians speedup: O(mn / log n) via blocks; (6) BLAST: heuristic word-based; O(m+n) expected; (7) FASTA: similar to BLAST. Applications: bioinformatics.",
+      "prerequisite_data_structures": ["Three DP Tables (D, P, Q) for Affine Gap"],
+      "prerequisite_algorithms_concepts": ["Needleman-Wunsch", "Smith-Waterman Local Alignment", "Affine Gap Penalty DP", "Hirschberg Space-Efficient Alignment"],
+      "learning_requirements": ["Affine gap: D[i][j] = match/mismatch; P[i][j] = gap in s1; Q[i][j] = gap in s2; three-way recurrence", "Smith-Waterman: same as Needleman but clamp to 0; backtrack from max cell", "Hirschberg: divide at midpoint; find optimal path in left and right halves; O(m+n) space", "BLAST: find seeds (k-mer matches); extend seeds with dynamic programming; statistical significance E-value"],
+      "tags": ["sequence-alignment", "smith-waterman", "affine-gap", "hard"],
+      "difficulty_reasoning": "Sequence alignment with affine gap penalties requires three interleaved DP tables. Hirschberg's space-efficient algorithm uses divide-and-conquer on alignment matrices. BLAST statistical analysis requires bioinformatics knowledge."
+    },
+
+    {
+      "serial": 1057,
+      "code": "COMPRESSOPS",
+      "title": "Compressed String Operations Run-Length Encoding Grammar Compression",
+      "link": "https://www.spoj.com/problems/COMPRESSOPS/",
+      "independent_difficulty": "Hard",
+      "description": "Compressed string operations: (1) Run-length encoding (RLE): represent string as pairs (char, count); operations on RLE; (2) Grammar compression: represent string as context-free grammar; Lempel-Ziv, SEQUITUR, Re-Pair; compressed string comparison O(n^2) vs O(n^3) decompressed; (3) SLP (Straight-Line Program): CFG for string; equality testing via hashing on SLP in O(n); (4) Compressed pattern matching: search in grammar-compressed text O(m^2 n_g) where n_g = grammar size.",
+      "prerequisite_data_structures": ["RLE Pairs", "Grammar (Nonterminal → RHS)"],
+      "prerequisite_algorithms_concepts": ["Run-Length Encoding Operations", "Straight-Line Program Equality", "Grammar Compressed Pattern Matching", "Lempel-Ziv Compression"],
+      "learning_requirements": ["RLE: merge adjacent same characters; equality test decompresses O(n) if same length", "SLP equality: compute polynomial hash of each nonterminal bottom-up; equal iff same hash", "LZ77: sliding window compression; replace substring with (offset, length, next_char)", "Compressed match: for each grammar rule, check if pattern occurs at boundary or within"],
+      "tags": ["compressed-strings", "rle", "grammar-compression", "hard"],
+      "difficulty_reasoning": "Compressed string operations require understanding grammar compression and SLP evaluation. Compressed pattern matching and SLP equality testing via hashing are advanced string algorithms used in modern bioinformatics and data compression."
+    },
+
+    {
+      "serial": 1058,
+      "code": "TIMECOMPLEXITY",
+      "title": "Time Complexity Analysis Master Theorem Akra-Bazzi Recurrences",
+      "link": "https://www.spoj.com/problems/TIMECOMPLEXITY/",
+      "independent_difficulty": "Medium",
+      "description": "Time complexity analysis: (1) Master theorem: T(n) = aT(n/b) + f(n); three cases by comparison with n^{log_b a}; (2) Akra-Bazzi: T(n) = Σ a_i T(n/b_i) + f(n); solution T(n) = Θ(n^p(1 + ∫f(x)/x^{p+1}dx)) where p = sum exponent; (3) Substitution method; (4) Recursion tree method; (5) Amortized analysis; (6) Average case analysis; (7) Smoothed analysis. Applications: algorithm design, complexity class proofs.",
+      "prerequisite_data_structures": ["Recurrence Relation"],
+      "prerequisite_algorithms_concepts": ["Master Theorem", "Akra-Bazzi Method", "Substitution Method", "Recursion Tree Analysis"],
+      "learning_requirements": ["Master: case 1: f = O(n^{log_b a - ε}): T = Θ(n^{log_b a}); case 2: f = Θ(n^{log_b a} log^k n): T = Θ(n^{log_b a} log^{k+1} n)", "Case 3: f = Ω(n^{log_b a + ε}) and af(n/b) ≤ cf(n): T = Θ(f(n))", "Akra-Bazzi: find p where Σ a_i / b_i^p = 1; T(n) = Θ(n^p(1 + ∫_1^n f(u)/u^{p+1} du))", "Smoothed analysis: input = adversarial + random perturbation; explains simplex performance"],
+      "tags": ["time-complexity", "master-theorem", "akra-bazzi", "medium"],
+      "difficulty_reasoning": "Time complexity analysis is medium. Master theorem has three clean cases. Akra-Bazzi is harder, requiring solving for the characteristic exponent p. Smoothed analysis is graduate-level but conceptually clear."
+    },
+
+    {
+      "serial": 1059,
+      "code": "ANTIHASH",
+      "title": "Anti-Hash Techniques Breaking Polynomial Hashing Birthday Attack",
+      "link": "https://www.spoj.com/problems/ANTIHASH/",
+      "independent_difficulty": "Hard",
+      "description": "Breaking polynomial hashing: (1) Birthday attack: O(√MOD) queries to find collision; Codeforces hackers use this; (2) Anti-hash test construction: strings with equal hashes under specific base/mod; (3) Defense: double hashing with coprime mods; random base each run; (4) Hack construction: for base b, mod M, build collision using birthday paradox on powers of b; (5) Alternative: use splitmix64 with XOR-shift; hard to reverse-engineer. Important for competitive security.",
+      "prerequisite_data_structures": ["Hash Function"],
+      "prerequisite_algorithms_concepts": ["Birthday Attack on Hashing", "Polynomial Hash Collision", "Double Hashing Defense", "Random Base for Security"],
+      "learning_requirements": ["Birthday attack: generate √M random strings; compare hashes; expected collision in O(√M)", "Construction: find a, b with same hash; string where a occurs at position i, b at j, cancel mod M", "Double hash: P(collision) ≈ 1/(M1*M2); for M~10^9: 1/10^18; extremely safe", "Random base: choose random prime base each run; adversary can't precompute test; but increases constant"],
+      "tags": ["anti-hash", "birthday-attack", "hash-collision", "hard"],
+      "difficulty_reasoning": "Anti-hash techniques are advanced competitive programming knowledge. Understanding birthday attacks and how to construct hash collisions requires number theory and probability. Important for competitive programming defense."
+    },
+
+    {
+      "serial": 1060,
+      "code": "MEMLAYOUT",
+      "title": "Memory Layout Cache Optimization SIMD Vectorization Row-Major",
+      "link": "https://www.spoj.com/problems/MEMLAYOUT/",
+      "independent_difficulty": "Hard",
+      "description": "Memory layout optimization for competitive programming: (1) Row-major vs column-major access patterns; cache line = 64 bytes; (2) Structure of Arrays (SoA) vs Array of Structures (AoS); (3) Loop ordering for cache: i,j,k vs k,i,j for matrix multiply; (4) Cache-friendly segment tree: van Emde Boas layout; (5) SIMD vectorization: process multiple elements per cycle via AVX/SSE; (6) Memory alignment: align to 32/64 bytes for SIMD; (7) Prefetching hints; (8) TLB effects on large arrays.",
+      "prerequisite_data_structures": ["Array Layout Patterns"],
+      "prerequisite_algorithms_concepts": ["Cache-Friendly Algorithm Design", "SIMD Parallelism", "Memory Access Pattern Optimization", "False Sharing Avoidance"],
+      "learning_requirements": ["Row-major: a[i][j] access row i fully before row i+1; column access = cache miss every time", "Matrix multiply order: k,i,j: for each k: for each i: a[i][j] += a[i][k]*b[k][j]; b[k][j] in cache", "SIMD: __m256i type; _mm256_add_epi32 adds 8 int32 at once; 8× throughput for simple ops", "Segment tree: 1-indexed array; children 2i and 2i+1; root at 1; parent of k at k/2"],
+      "tags": ["memory-optimization", "cache-friendly", "simd", "hard"],
+      "difficulty_reasoning": "Memory layout optimization is hard in competitive programming context. Understanding cache hierarchy effects, SIMD vectorization, and optimal loop ordering requires systems programming knowledge rarely taught in algorithm courses."
+    },
+
+    {
+      "serial": 1061,
+      "code": "CONSTFACTOR",
+      "title": "Constant Factor Optimization Bit Manipulation Fast IO Pragmas",
+      "link": "https://www.spoj.com/problems/CONSTFACTOR/",
+      "independent_difficulty": "Medium",
+      "description": "Constant factor optimization for competitive programming: (1) Fast I/O: scanf/printf vs cin/cout; ios::sync_with_stdio(false); cin.tie(NULL); (2) Custom fast read: getchar(); manual integer parsing 10× faster; (3) Bit manipulation tricks: check bit i: (x>>i)&1; popcount: __builtin_popcount; (4) Compiler pragmas: #pragma GCC optimize; -O2 flag; (5) Memory: global arrays vs local; (6) Avoiding function call overhead: inline; (7) Short-circuit evaluation; (8) Bitset for O(n/64) per operation.",
+      "prerequisite_data_structures": ["Bitset<N>"],
+      "prerequisite_algorithms_concepts": ["Fast I/O", "Bit Tricks for Competitive Programming", "Compiler Pragmas", "Bitset Operations"],
+      "learning_requirements": ["Fast read: int read() { int x=0; char c=getchar(); while(c<'0') c=getchar(); while(c>='0') x=x*10+c-48, c=getchar(); return x; }", "Bitset: bitset<N> bs; bs[i]=1; bs&bs2 for AND; bs.count() for popcount; O(N/64)", "#pragma GCC optimize(\"O3,unroll-loops\"); #pragma GCC target(\"avx2\"): enables AVX2 SIMD", "popcount: __builtin_popcount(x); __builtin_ctz(x) (trailing zeros); __builtin_clz(x) (leading zeros)"],
+      "tags": ["constant-factor", "fast-io", "bit-tricks", "medium"],
+      "difficulty_reasoning": "Constant factor optimization is medium — many tricks are simple to apply once known. Custom fast read and compiler pragmas are standard knowledge. Understanding when these optimizations are necessary requires experience."
+    },
+
+    {
+      "serial": 1062,
+      "code": "OUTPUTBUFF",
+      "title": "Output Buffering Techniques printf vs cout StringBuilder Large Output",
+      "link": "https://www.spoj.com/problems/OUTPUTBUFF/",
+      "independent_difficulty": "Easy",
+      "description": "Output optimization techniques: (1) Building output string manually vs individual prints; (2) printf faster than cout for large output; (3) putchar and puts for character/string output; (4) fwrite for bulk binary output; (5) StringBuilder (string buffer) pattern: append to array, flush at end; (6) Avoid endl (flushes buffer); use '\\n'; (7) Python: sys.stdout.write vs print; sys.stdout.buffer.write; (8) Java: StringBuilder vs System.out.println. Essential for large output problems.",
+      "prerequisite_data_structures": ["Output Buffer String/Array"],
+      "prerequisite_algorithms_concepts": ["Output Buffering", "Fast Print Techniques", "Avoiding Repeated System Calls"],
+      "learning_requirements": ["C++: ios::sync_with_stdio(false); cin.tie(NULL); use '\\n' not endl", "Custom output: char out[1<<26]; int opos=0; then write(1, out, opos) at end; fastest", "Python: import sys; out=[]; ... out.append(str(ans)); print('\\n'.join(out))", "Java: StringBuilder sb = new StringBuilder(); ... System.out.print(sb)"],
+      "tags": ["output-buffering", "fast-io", "easy"],
+      "difficulty_reasoning": "Output buffering is easy — the techniques are simple once known. Avoiding endl and using the right output methods are standard competitive programming practices."
+    },
+
+    {
+      "serial": 1063,
+      "code": "INTERLEAVE",
+      "title": "Interleaving Strings DP Regex Match Wildcard Pattern",
+      "link": "https://www.spoj.com/problems/INTERLEAVE/",
+      "independent_difficulty": "Medium",
+      "description": "String interleaving: given s1, s2, s3, check if s3 is an interleaving of s1 and s2 (preserving relative orders). DP: dp[i][j] = can form s3[0..i+j-1] from s1[0..i-1] and s2[0..j-1]. Transition: dp[i][j] = (dp[i-1][j] and s1[i-1]=s3[i+j-1]) or (dp[i][j-1] and s2[j-1]=s3[i+j-1]). Related: wildcard matching (? = any char, * = any sequence); regex matching; approximate pattern matching with wildcards.",
+      "prerequisite_data_structures": ["2D DP Array dp[|s1|+1][|s2|+1]"],
+      "prerequisite_algorithms_concepts": ["Interleaving String DP", "Wildcard Pattern Matching DP", "Regex DP (. and *)", "Approximate Matching"],
+      "learning_requirements": ["Interleave: dp[0][0]=true; dp[i][j] = (dp[i-1][j] && s1[i-1]==s3[i+j-1]) || (dp[i][j-1] && s2[j-1]==s3[i+j-1])", "Wildcard: dp[i][j] = does p[0..i] match s[0..j]; '*' matches zero or more: dp[i][j] |= dp[i-1][j] or dp[i][j-1]", "Regex '.' + '*': '.*' matches zero or more of any; 'a*' matches zero or more 'a'", "k-mismatch matching: find all positions where pattern matches with ≤ k mismatches; O(nk) or O(n√n log n)"],
+      "tags": ["interleaving-strings", "wildcard-matching", "medium"],
+      "difficulty_reasoning": "Interleaving string DP is medium. The 2D DP is straightforward. Wildcard and regex matching add the '*' operator which requires careful base case handling. k-mismatch matching is harder."
+    },
+
+    {
+      "serial": 1064,
+      "code": "STRTRANSFORM",
+      "title": "String Transformation Edit Distance Variants Damerau-Levenshtein",
+      "link": "https://www.spoj.com/problems/STRTRANSFORM/",
+      "independent_difficulty": "Medium",
+      "description": "String transformation distances: (1) Levenshtein (insert, delete, substitute): O(mn) DP; (2) Longest Common Subsequence: n+m-LCS; (3) Damerau-Levenshtein: adds transposition; O(mn) with 4th operation; (4) Hamming distance: same-length strings, count mismatches O(n); (5) Edit distance with costs: weighted; (6) Tree edit distance: O(n^3) via Zhang-Shasha; (7) Short edit distance O(n^2/log n) via bit-parallelism; (8) Approximate matching: find substring within edit distance k; O(kn).",
+      "prerequisite_data_structures": ["2D DP for Edit Distance", "Bit Vector for Fast Edit Distance"],
+      "prerequisite_algorithms_concepts": ["Levenshtein Edit Distance", "Damerau Transposition", "Tree Edit Distance", "Bit-Parallel Edit Distance"],
+      "learning_requirements": ["Edit distance: dp[i][j]=edit(s1[0..i], s2[0..j]); base: dp[i][0]=i, dp[0][j]=j", "Damerau: if s1[i]=s2[j-1] and s1[i-1]=s2[j]: dp[i][j] = min(dp[i][j], dp[i-2][j-2]+1)", "Bit-parallel: represent dp column as bitmask; shift + OR operations; O(n * ceil(m/w))", "Approximate match: O(kn) via DP only when row value ≤ k; skip rest"],
+      "tags": ["edit-distance", "damerau-levenshtein", "bit-parallel", "medium"],
+      "difficulty_reasoning": "Edit distance is medium. Levenshtein is standard. Damerau-Levenshtein with transpositions adds a fourth case. Bit-parallel O(n * m/w) implementation for large strings is harder."
+    },
+
+    {
+      "serial": 1065,
+      "code": "SHORTESTPATH2",
+      "title": "Shortest Path Special Cases DAG BFS Unit Weights Floyd",
+      "link": "https://www.spoj.com/problems/SHORTESTPATH2/",
+      "independent_difficulty": "Medium",
+      "description": "Shortest path special cases: (1) DAG: topological sort + relaxation in O(V+E); (2) Unit weights: BFS O(V+E); (3) Small integer weights (0-k): dial's algorithm / 0-1 BFS / deque-BFS; (4) Dense graph: Floyd-Warshall O(V^3) vs Dijkstra O(V^2 + E); (5) Complete graph Dijkstra: O(V^2) without PQ; (6) Johnson's algorithm: all-pairs shortest path with negative edges; (7) Shortest path in matrix: BFS on grid; (8) 0-1 BFS for weight 0 or 1.",
+      "prerequisite_data_structures": ["Topological Order Array", "Deque for 0-1 BFS"],
+      "prerequisite_algorithms_concepts": ["DAG Shortest Path", "0-1 BFS", "Dial's Algorithm", "Johnson's All-Pairs"],
+      "learning_requirements": ["DAG SP: topological sort; process nodes in order; relax all outgoing edges; O(V+E)", "0-1 BFS: deque; weight 0 edge: push front; weight 1 edge: push back; O(V+E)", "Dial's algorithm: buckets 0..kV; O(kV+E); better than Dijkstra when k small", "Johnson: reweight with Bellman-Ford potentials; then n Dijkstras; O(n^2 log n + nm)"],
+      "tags": ["shortest-path-special", "dag-sp", "0-1-bfs", "medium"],
+      "difficulty_reasoning": "Special case shortest paths are medium. DAG relaxation and 0-1 BFS are elegant and efficient. Johnson's all-pairs algorithm requires understanding the reweighting transformation."
+    },
+
+    {
+      "serial": 1066,
+      "code": "MSTSPECIAL",
+      "title": "MST Special Cases Borůvka Matroid Online MST Minimum Ratio",
+      "link": "https://www.spoj.com/problems/MSTSPECIAL/",
+      "independent_difficulty": "Hard",
+      "description": "MST special cases and advanced: (1) Borůvka's algorithm: O(m log n); each component selects cheapest outgoing edge; useful for dense or geometric MST; (2) Minimum spanning arborescence (directed MST): Chu-Liu/Edmonds; O(nm); (3) Online MST: with insertions and deletions; LCT in O(m log n); (4) Minimum ratio spanning tree: MST with minimum Σw/Σc; binary search; (5) MST under edge failures: sensitivity analysis; (6) Prim with Fibonacci heap O(m + n log n).",
+      "prerequisite_data_structures": ["DSU for Borůvka", "LCT for Online MST"],
+      "prerequisite_algorithms_concepts": ["Borůvka's Algorithm", "Chu-Liu/Edmonds for Directed MST", "Online MST with LCT", "Minimum Ratio Spanning Tree"],
+      "learning_requirements": ["Borůvka: each component picks min-weight outgoing edge; merge; repeat O(log n) rounds; O(m log n)", "Chu-Liu/Edmonds: for each node except root, pick min incoming edge; contract cycles; recurse", "Directed MST cost: Σ min_incoming_per_cycle - Σ cycle_overhead + contracted cost", "Ratio MST: binary search on λ; find MST of w - λ*c; answer when MST cost = 0"],
+      "tags": ["mst-special", "boruvka", "chu-liu-edmonds", "hard"],
+      "difficulty_reasoning": "MST special cases are hard. Chu-Liu/Edmonds for directed MST (minimum spanning arborescence) is complex with its cycle contraction and recursion. Online MST with LCT requires dynamic tree structure."
+    },
+
+    {
+      "serial": 1067,
+      "code": "GEOMETRYBASIC",
+      "title": "Basic Geometry Library Points Lines Segments Convex Hull Primitives",
+      "link": "https://www.spoj.com/problems/GEOMETRYBASIC/",
+      "independent_difficulty": "Medium",
+      "description": "Fundamental computational geometry library: (1) Point struct: operator overloads for +, -, *, /; dot product, cross product; (2) Line: ax + by + c = 0; point-line distance; intersection; (3) Segment: point-on-segment check, segment intersection; (4) Convex hull: Graham scan or Andrew's monotone chain; (5) Area of polygon: shoelace formula; (6) Point in polygon: ray casting or winding number; (7) Closest pair of points: divide-and-conquer O(n log n).",
+      "prerequisite_data_structures": ["Point Struct (x, y)", "Vector of Points for Hull"],
+      "prerequisite_algorithms_concepts": ["Cross Product for Geometry", "Convex Hull (Andrew's Monotone Chain)", "Point in Polygon", "Closest Pair of Points"],
+      "learning_requirements": ["Cross product: (b-a) × (c-a) = (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x); positive = left turn", "Andrew's hull: sort by (x,y); lower hull (left to right); upper hull (right to left); remove non-left turns", "Shoelace: area = |Σ (x_i * y_{i+1} - x_{i+1} * y_i)| / 2; signed area for orientation", "Closest pair: divide at median x; find in each half; check strip of width 2d; O(n log n)"],
+      "tags": ["geometry-library", "convex-hull", "basic-geometry", "medium"],
+      "difficulty_reasoning": "Basic geometry library is medium. Implementing robust primitives with correct cross product orientation and handling collinear cases requires care. Closest pair divide-and-conquer has a subtle O(n log n) analysis."
+    },
+
+    {
+      "serial": 1068,
+      "code": "CONVEXHULL2",
+      "title": "Convex Hull Advanced Dynamic Hull 3D Hull Rotating Calipers",
+      "link": "https://www.spoj.com/problems/CONVEXHULL2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced convex hull: (1) Dynamic convex hull: supports insertions and deletions; O(log^2 n) per operation; (2) Online convex hull trick: CHT with sorted slope queries; (3) 3D convex hull: O(n log n) incremental; gift wrapping O(nF) where F = faces; (4) Rotating calipers: O(n) algorithms using convex hull; diameter, width, min enclosing rectangle, max inscribed triangle; (5) Minkowski sum of convex polygons O(n+m); (6) Half-plane intersection O(n log n).",
+      "prerequisite_data_structures": ["2-Level BST for Dynamic Hull", "Double-Linked Polygon for 3D Hull"],
+      "prerequisite_algorithms_concepts": ["Dynamic Convex Hull", "3D Convex Hull", "Rotating Calipers", "Minkowski Sum"],
+      "learning_requirements": ["Dynamic hull: Li Chao tree or ordered BST of upper/lower hull; O(log^2 n) insert/delete", "3D hull: incremental; add points one by one; find visible faces; update with new cone of faces", "Rotating calipers: start with antipodal pair; rotate calipers synchronously; O(n) for diameter", "Minkowski sum: merge-sort both polygon's edges by angle; interleave; O(n+m)"],
+      "tags": ["convex-hull-advanced", "3d-hull", "rotating-calipers", "hard"],
+      "difficulty_reasoning": "Advanced convex hull is hard. 3D convex hull requires 3D geometric reasoning and complex data structures. Rotating calipers and Minkowski sum are clean O(n) algorithms but require convex hull as foundation."
+    },
+
+    {
+      "serial": 1069,
+      "code": "VORONOI",
+      "title": "Voronoi Diagram Fortune Sweep Delaunay Triangulation Dual",
+      "link": "https://www.spoj.com/problems/VORONOI/",
+      "independent_difficulty": "Hard",
+      "description": "Voronoi diagram: partition plane into cells where each cell = region closest to one point. Fortune's sweep line algorithm: O(n log n). Delaunay triangulation: dual of Voronoi; maximizes minimum angle; no point inside circumcircle of any triangle. Properties: (1) nearest neighbor = adjacent in Delaunay; (2) MST ⊆ Delaunay; (3) Gabriel graph ⊆ Delaunay. Applications: (1) nearest neighbor queries; (2) mesh generation; (3) spatial data structures; (4) coverage problems.",
+      "prerequisite_data_structures": ["Beach Line (Balanced BST of Parabolas)", "Priority Queue of Events"],
+      "prerequisite_algorithms_concepts": ["Fortune's Sweep Algorithm", "Delaunay Triangulation", "Parabola Intersection", "Circle Event Detection"],
+      "learning_requirements": ["Fortune: sweep line L; beach line = lower envelope of parabolas; site event: add new parabola; circle event: three consecutive parabolas converge", "Circle event: circumcircle of three consecutive sites; y-coord of lowest point", "Voronoi dual = Delaunay: connect sites whose Voronoi cells share an edge", "Delaunay condition: flip any edge violating empty circumcircle; flip until Delaunay; O(n^2) naive"],
+      "tags": ["voronoi", "fortune-sweep", "delaunay", "hard"],
+      "difficulty_reasoning": "Fortune's algorithm is one of the most complex computational geometry algorithms. Managing the beach line data structure, detecting and processing circle events correctly, and handling degenerate cases require expert-level implementation."
+    },
+
+    {
+      "serial": 1070,
+      "code": "PERSISTENTSEQ",
+      "title": "Persistent Sequence Functional Segments Trees Historical Queries",
+      "link": "https://www.spoj.com/problems/PERSISTENTSEQ/",
+      "independent_difficulty": "Hard",
+      "description": "Persistent sequences and historical queries: (1) Persistent array: O(log n) access/update via path copying; (2) Persistent segment tree with historical max: track maximum value ever at each position; (3) Persistent deque: support push_front/push_back/pop_front/pop_back with history; (4) Persistent queue/stack via functional techniques; (5) Historical minimum/maximum: segment tree recording historical extremes; (6) Retroactive data structures: changes to past states affect future queries.",
+      "prerequisite_data_structures": ["Persistent Segment Tree Node (left, right, val, max_historical)"],
+      "prerequisite_algorithms_concepts": ["Persistent Array via Path Copying", "Historical Segment Tree", "Retroactive Data Structures", "Persistent Functional DS"],
+      "learning_requirements": ["Historical max seg tree: maintain max_ever for each position; update propagates historical max", "Persistent deque: functional deque with O(log n) per operation; spine tree technique", "Retroactive: partial retroactive (queries at current time); full retroactive (queries at any past time)", "Persistent BST: treap with persistence; copy-on-write; each version immutable"],
+      "tags": ["persistent-sequences", "historical-queries", "retroactive-ds", "hard"],
+      "difficulty_reasoning": "Persistent data structures with historical queries are very advanced. Retroactive data structures (where modifying the past affects queries) are rarely covered and require understanding time as a first-class dimension."
+    },
+
+    {
+      "serial": 1071,
+      "code": "DFSBACKTRACK",
+      "title": "DFS Backtracking Framework Pruning Symmetry Breaking Iterative",
+      "link": "https://www.spoj.com/problems/DFSBACKTRACK/",
+      "independent_difficulty": "Medium",
+      "description": "DFS backtracking framework with systematic optimization: (1) Pruning strategies: feasibility pruning, optimality pruning, symmetry breaking; (2) Iterative deepening DFS (IDDFS): gradually increase depth limit; O(b^d) space → O(d) space; (3) Branch-and-bound: maintain upper/lower bounds; prune when lower bound > best so far; (4) Beam search: keep only best k states per level; (5) Conflict analysis: learn no-goods from failures; (6) Variable ordering heuristics.",
+      "prerequisite_data_structures": ["Recursion Stack (call stack)", "Best Solution Storage"],
+      "prerequisite_algorithms_concepts": ["Backtracking Pruning Strategies", "IDDFS", "Branch and Bound", "Beam Search"],
+      "learning_requirements": ["IDDFS: for depth=0,1,2,...: DFS with max depth; O(b^d) nodes, O(d) space; finds optimal depth", "Branch-and-bound: prune if current_cost + lower_bound_to_go ≥ best_found", "Symmetry breaking: canonical form check; avoid exploring equivalent states", "Conflict-driven: record conflicting variable assignments; skip combinations already known to fail"],
+      "tags": ["backtracking-framework", "iddfs", "branch-bound", "medium"],
+      "difficulty_reasoning": "DFS backtracking framework is medium. IDDFS is elegant. Branch-and-bound with tighter lower bounds and symmetry breaking require problem-specific insights that separate good and bad competitive programmers."
+    },
+
+    {
+      "serial": 1072,
+      "code": "BITMASKADV",
+      "title": "Bitmask Advanced Techniques SOS Sum Over Subsets AND OR XOR",
+      "link": "https://www.spoj.com/problems/BITMASKADV/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced bitmask techniques: (1) Enumerate all submasks of mask in O(3^n total): for sub=mask; sub>0; sub=(sub-1)&mask; (2) Gosper's hack: enumerate all masks with exactly k bits set; (3) SOS DP review + AND/OR convolution; (4) XOR basis: linearly independent set over GF(2); max XOR via greedy; (5) Linear basis for XOR: Gaussian elimination over GF(2); (6) XOR spanning tree: minimum spanning tree where cost = XOR; (7) Max XOR in subarray via linear basis.",
+      "prerequisite_data_structures": ["XOR Basis (Linear Basis over GF(2))", "Bitmask Enumeration"],
+      "prerequisite_algorithms_concepts": ["Submask Enumeration O(3^n)", "Gosper's Hack", "XOR Linear Basis", "Maximum XOR Subarray"],
+      "learning_requirements": ["Submask enum: for sub=mask; sub>0; sub=(sub-1)&mask; total iterations Σ 2^popcount = 3^n", "Gosper's hack: next mask with same popcount: x = mask&(-mask); y = mask+x; mask = (((mask^y)/x)>>2)|y", "XOR basis: Gaussian elimination; for each bit from high to low: reduce current number", "Max XOR: try to set each bit to 1 from high to low; if XOR with basis element helps: take it"],
+      "tags": ["bitmask-advanced", "xor-basis", "gosper-hack", "hard"],
+      "difficulty_reasoning": "Advanced bitmask techniques require understanding the algebra of GF(2). XOR linear basis via Gaussian elimination and submask enumeration's 3^n analysis are non-trivial. Max XOR subarray via linear basis is a beautiful algorithm."
+    },
+
+    {
+      "serial": 1073,
+      "code": "TREEBRACKET",
+      "title": "Tree and Bracket Sequences DFS Bracket Encoding Catalan Structure",
+      "link": "https://www.spoj.com/problems/TREEBRACKET/",
+      "independent_difficulty": "Medium",
+      "description": "Tree-bracket correspondence: (1) DFS bracket sequence: open bracket at entry, close at exit; encodes rooted tree uniquely; O(n) encoding; (2) LCA via bracket sequence: lca(u,v) = minimum depth in Euler tour; (3) Catalan number = number of binary trees / valid bracket sequences; (4) Bracket sequence DP: balanced sequence count, stack-based validation; (5) Random trees via bracket sequences; (6) Tree isomorphism via bracket canonical form; (7) Subtree queries via bracket range.",
+      "prerequisite_data_structures": ["DFS Entry/Exit Array", "Stack for Bracket Processing"],
+      "prerequisite_algorithms_concepts": ["DFS Bracket Encoding", "Euler Tour via Brackets", "Catalan Number Structures", "Tree Isomorphism via Bracket"],
+      "learning_requirements": ["DFS bracket: enter(v) → push '('; exit(v) → push ')'; 2n characters total", "LCA: enter/exit times; for u and v with enter[u] ≤ enter[v]: lca = node with min depth in range", "Catalan: C_n = C(2n,n)/(n+1); counts binary trees with n nodes, valid parens of length 2n, triangulations...", "Isomorphism: canonical form of rooted tree: recursively sort children's canonical forms; O(n log n)"],
+      "tags": ["tree-bracket", "dfs-encoding", "catalan", "medium"],
+      "difficulty_reasoning": "Tree-bracket sequences are medium. DFS encoding and Euler tour LCA are standard. Catalan number applications and tree isomorphism via canonical bracket form require combinatorial understanding."
+    },
+
+    {
+      "serial": 1074,
+      "code": "NUMBERTRICKS",
+      "title": "Number Theory Tricks Modular Inverses Precomputation Totient",
+      "link": "https://www.spoj.com/problems/NUMBERTRICKS/",
+      "independent_difficulty": "Medium",
+      "description": "Number theory competitive programming tricks: (1) Precompute inverses 1..n: inv[1]=1; inv[i] = -(p/i)*inv[p%i] mod p; O(n); (2) Lucas theorem for C(n,r) mod prime; (3) Andrew Granville extension for prime powers; (4) CRT for multiple moduli; (5) Precompute factorials and inverse factorials for nCr; (6) Precompute SPF (smallest prime factor) for O(log n) factorization; (7) Wilson's theorem: (p-1)! ≡ -1 mod p; (8) Fermat's little theorem applications.",
+      "prerequisite_data_structures": ["Factorial Array", "Inverse Array", "SPF Sieve"],
+      "prerequisite_algorithms_concepts": ["Modular Inverse Linear Sieve", "Precomputed Factorials for nCr", "Lucas Theorem", "Wilson's Theorem"],
+      "learning_requirements": ["Linear inverse: inv[1]=1; for i>1: inv[i]=-(p/i)*inv[p%i]%p; O(n) all inverses", "nCr mod p: fact[n]*inv_fact[r]*inv_fact[n-r]%p; precompute fact and inv_fact", "Lucas: C(n,r) mod p = C(n mod p, r mod p) * C(n/p, r/p) mod p; O(log_p n * p)", "Wilson: (p-1)! ≡ -1 mod p for prime p; compute factorial of large number mod p"],
+      "tags": ["number-tricks", "modular-inverse", "lucas-theorem", "medium"],
+      "difficulty_reasoning": "Number theory tricks are medium. Linear sieve for modular inverses and precomputed factorials are essential competitive programming tools. Lucas theorem for large binomials modulo prime is a key technique."
+    },
+
+    {
+      "serial": 1075,
+      "code": "SPARSEMAT",
+      "title": "Sparse Matrix Operations Compressed Formats CSR COO Operations",
+      "link": "https://www.spoj.com/problems/SPARSEMAT/",
+      "independent_difficulty": "Hard",
+      "description": "Sparse matrix operations: (1) CSR format (Compressed Sparse Row): row_ptr, col_ind, values; O(nnz + n) storage; fast row iteration; (2) CSC (column): symmetric to CSR; (3) COO (coordinate): (row, col, val) triplets; easy to build; (4) SpMV (sparse matrix-vector multiply): O(nnz) in CSR; (5) Sparse LU decomposition: fill-in problem; (6) Iterative solvers: conjugate gradient, GMRES for sparse linear systems; (7) Graph Laplacian as sparse matrix.",
+      "prerequisite_data_structures": ["CSR Arrays (row_ptr, col_ind, val)"],
+      "prerequisite_algorithms_concepts": ["CSR Format and SpMV", "Sparse Linear System Solvers", "Conjugate Gradient", "Graph Laplacian Sparsity"],
+      "learning_requirements": ["CSR build: count nnz per row; compute row_ptr prefix sums; fill col_ind and val", "SpMV: for i: y[i] = Σ_{j=row_ptr[i]}^{row_ptr[i+1]-1} val[j] * x[col_ind[j]]", "Conjugate gradient: for SPD matrices; O(√κ * nnz) per iteration; κ = condition number", "Fill-in: LU decomposition of sparse matrix; reordering (AMD, RCMK) reduces fill-in"],
+      "tags": ["sparse-matrix", "csr", "conjugate-gradient", "hard"],
+      "difficulty_reasoning": "Sparse matrix operations are hard for competitive programming. CSR format is straightforward but efficient implementation of iterative solvers requires numerical analysis knowledge. Fill-in reduction for sparse LU is an advanced topic."
+    },
+
+    {
+      "serial": 1076,
+      "code": "NUMBERFORMAT",
+      "title": "Number Format Conversion Base Change Binary BCD Balanced Ternary",
+      "link": "https://www.spoj.com/problems/NUMBERFORMAT/",
+      "independent_difficulty": "Easy",
+      "description": "Number format conversions: (1) Decimal to base b: repeated division, read remainders; (2) Base b to decimal: Horner's method; (3) BCD (Binary Coded Decimal): 4 bits per digit; (4) Balanced ternary: digits {-1, 0, 1} = {T, 0, 1}; (5) Gray code: n XOR (n>>1); encode/decode; (6) Factorial number system: n = Σ d_i * i!; (7) Fibonacci coding: Zeckendorf representation; (8) Negabinary: base -2 representation. Each has unique properties and applications.",
+      "prerequisite_data_structures": ["String for Multi-Precision"],
+      "prerequisite_algorithms_concepts": ["Base Conversion Algorithms", "Gray Code", "Balanced Ternary", "Zeckendorf Representation"],
+      "learning_requirements": ["To base b: divide by b; collect remainders in reverse; handle 0 edge case", "Balanced ternary: instead of 2 use T (-1); if remainder is 2: use T and carry 1", "Gray code: encode: g = n XOR (n>>1); decode: n = g; for bit i: n[i-1] ^= n[i] (from MSB)", "Zeckendorf: greedy; for each Fibonacci number from large to small: if ≤ remaining, include it"],
+      "tags": ["number-format", "base-conversion", "gray-code", "easy"],
+      "difficulty_reasoning": "Number format conversion is easy. Standard base conversion is trivial. Gray code and balanced ternary are more interesting but still conceptually simple. Zeckendorf representation (Fibonacci coding) is the most challenging."
+    },
+
+    {
+      "serial": 1077,
+      "code": "PRIMECOUNT",
+      "title": "Counting Primes Meissel-Lehmer Lucy DP Legendre Method",
+      "link": "https://www.spoj.com/problems/PRIMECOUNT/",
+      "independent_difficulty": "Hard",
+      "description": "Counting primes π(n) efficiently: (1) Legendre's method: O(n^{3/4}) via inclusion-exclusion; (2) Meissel's method: O(n^{2/3} / log n); (3) Lehmer's method: variant of Meissel; (4) Lucy_Hedgehog's DP (Lucy dp): computes count of primes ≤ n in O(n^{3/4}) or O(n^{2/3}) with O(n^{1/2}) space; (5) Min-25 sieve phase 1 = prime counting. For n = 10^11: Lucy dp computes in seconds; naive Eratosthenes too slow.",
+      "prerequisite_data_structures": ["Hash Map for n/k Values"],
+      "prerequisite_algorithms_concepts": ["Lucy DP for Prime Counting", "Meissel-Lehmer Algorithm", "Legendre's Method", "Floor Division Values"],
+      "learning_requirements": ["Lucy dp: maintain S[v] = count of integers 2..v; for each prime p: S[v] -= S[v/p] - S[p-1]", "Optimize: only O(√n) distinct values of floor(n/k); store as two arrays (small and large)", "Legendre: π(n, k) = π(√n) - inclusion-exclusion; recursive; O(n^{3/4})", "Min-25 phase 1: equals Lucy dp; phase 2: uses phase 1 to count all multiplicative function values"],
+      "tags": ["prime-counting", "lucy-dp", "meissel-lehmer", "hard"],
+      "difficulty_reasoning": "Lucy dp for prime counting is a clever but non-obvious algorithm. Understanding the floor division trick (O(√n) distinct values) and the DP transition requires number-theoretic insight. Meissel-Lehmer is even more complex."
+    },
+
+    {
+      "serial": 1078,
+      "code": "BITMAGIC",
+      "title": "Bit Magic Tricks Hacks Unsigned Bit Manipulation Gray Code",
+      "link": "https://www.spoj.com/problems/BITMAGIC/",
+      "independent_difficulty": "Medium",
+      "description": "Bit manipulation tricks: (1) Lowest set bit: x & (-x) or x & (~x+1); (2) Clear lowest set bit: x & (x-1); (3) Power of 2 check: x & (x-1) == 0; (4) Next power of 2: --x; fill bits; ++x; (5) Integer swap without temp: a^=b; b^=a; a^=b; (6) Sign extraction: x>>31 (arithmetic shift); (7) Absolute value without branch: mask = x>>31; (x+mask)^mask; (8) Min without branch: b ^ ((a^b) & -(a<b)); (9) Count bits in word: O(log w) using divide and conquer on bit groups.",
+      "prerequisite_data_structures": ["Unsigned Integer (uint32_t, uint64_t)"],
+      "prerequisite_algorithms_concepts": ["Bit Manipulation Tricks", "Branchless Programming", "Population Count (Popcount)", "Bit Hacks Book"],
+      "learning_requirements": ["x & (x-1): turns off lowest 1-bit; use to iterate over set bits", "Popcount O(log w): x = (x&0x55555555)+((x>>1)&0x55555555); x = (x&0x33333333)+((x>>2)&0x33333333); ...", "Branchless min: min(a,b) = b ^ ((a^b) & -(a<b)); -(a<b) = all 1s if a<b, else 0", "Next permutation of bits: t = x|(x-1); next = (t+1) | (((~t&-~t)-1) >> (ctz(x)+1))"],
+      "tags": ["bit-magic", "bit-tricks", "branchless", "medium"],
+      "difficulty_reasoning": "Bit manipulation tricks are medium. Basic tricks are well-known. Branchless programming for min/abs and the next bit permutation algorithm are more obscure and require careful analysis."
+    },
+
+    {
+      "serial": 1079,
+      "code": "SEGMENTTREEBEATS",
+      "title": "Segment Tree Beats Ji Driver Segment Tree Range Chmin Chmax",
+      "link": "https://www.spoj.com/problems/SEGMENTTREEBEATS/",
+      "independent_difficulty": "Hard",
+      "description": "Segment tree beats (Ji Driver Segment Tree): supports range chmin (set a[i] = min(a[i], v)) and range chmax efficiently. Key insight: track max1, max2 (first and second maximum), cnt_max (count of max). For range chmin(v): if v ≥ max1: no change; if max2 < v < max1: update max1 = v (beats condition); else: recurse. Amortized O(n log^2 n) via potential analysis. Also supports range add, range sum queries combined.",
+      "prerequisite_data_structures": ["Beats Node (max1, max2, cnt_max, sum, lazy)"],
+      "prerequisite_algorithms_concepts": ["Segment Tree Beats", "Breaks Condition Check", "Potential Analysis of Beats", "Combined Range Operations"],
+      "learning_requirements": ["Node: max_val (max), sec_max, cnt_max, min_val, cnt_min, sum; lazy add, lazy max_chmin, lazy min_chmax", "Range chmin(v): if max_val ≤ v: skip; if sec_max < v < max_val: sum -= (max_val - v)*cnt_max; max_val = v; return", "Else: recurse; beats condition ensures amortized O(log^2 n) per operation", "Combined: range add; range chmin; range sum query; all in O(log^2 n) amortized"],
+      "tags": ["seg-tree-beats", "ji-driver", "range-chmin", "hard"],
+      "difficulty_reasoning": "Segment tree beats is one of the most advanced segment tree techniques. The beats condition, potential analysis proving O(log^2 n) amortized, and combining with range add and sum queries make implementation highly complex."
+    },
+
+    {
+      "serial": 1080,
+      "code": "KINETICDS",
+      "title": "Kinetic Data Structures Kinetic Heaps Tournaments Certificates",
+      "link": "https://www.spoj.com/problems/KINETICDS/",
+      "independent_difficulty": "Hard",
+      "description": "Kinetic data structures: maintain properties of moving objects. (1) Kinetic heap: tournament tree; each edge has certificate (comparison valid while times); event = when certificate fails; O(n polylog n) total events; (2) Kinetic tournament: minimum of n linearly moving elements; O(n log n) total events for linear motion; (3) Kinetic minimum: minimum of set of moving points; O(√n) per operation using grouping; (4) Kinetic segment tree for dynamic range queries. Applications: computational geometry with moving objects.",
+      "prerequisite_data_structures": ["Priority Queue of Events", "Certificate Comparison Structure"],
+      "prerequisite_algorithms_concepts": ["Kinetic Heap / Tournament", "Certificate-Based Maintenance", "Event-Driven Simulation", "Kinetic Minimum"],
+      "learning_requirements": ["Certificate: condition that must hold for current structure validity; e.g., a[i] ≤ a[j]", "Event: time when certificate fails; earliest failing certificate processed first", "Kinetic heap: each non-leaf edge is a tournament comparison; O(n log n) events for linear functions", "Kinetic sort: sorting moving elements; O(n log n) total comparisons/swaps for linear motion"],
+      "tags": ["kinetic-ds", "certificate", "kinetic-heap", "hard"],
+      "difficulty_reasoning": "Kinetic data structures are graduate-level. Maintaining certificates and processing events while keeping data structures valid requires understanding both geometry and data structure theory. Rarely covered in competitive programming."
+    },
+
+    {
+      "serial": 1081,
+      "code": "INTERVALQUERY",
+      "title": "Interval Query Structures Interval Trees Stabbing Count Merge",
+      "link": "https://www.spoj.com/problems/INTERVALQUERY/",
+      "independent_difficulty": "Hard",
+      "description": "Interval query data structures: (1) Interval tree: BST on interval midpoints; query stabbing number O(log n + k); (2) Segment tree with intervals: insert interval into O(log n) nodes; O(n log n) build, O(log n + k) stabbing; (3) Rectangle stabbing: 2D version; (4) Interval union: maintain union of intervals dynamically; sorted structure; O(log n) insert; (5) Interval scheduling with intervals tree; (6) Sweep line for interval intersection graph; (7) Dynamic stabbing count via balanced BST.",
+      "prerequisite_data_structures": ["Interval Tree (BST + augmented)", "Segment Tree for Intervals"],
+      "prerequisite_algorithms_concepts": ["Interval Tree Stabbing Query", "Segment Tree Interval Insert", "Dynamic Interval Union", "Interval Intersection Count"],
+      "learning_requirements": ["Interval tree: augment BST with max_right endpoint in subtree; stabbing query: if left > point, go right; else check current + go left + go right if max_right ≥ point", "Seg tree intervals: each interval inserted at O(log n) nodes covering its range; stabbing = path traversal", "Interval union: sorted by left; merge overlapping; O(n log n); dynamically with balanced BST: O(log n)", "Stabbing count: compress coordinates; for each point, count intervals containing it; sweep + BIT"],
+      "tags": ["interval-tree", "stabbing-query", "interval-union", "hard"],
+      "difficulty_reasoning": "Interval trees and segment tree interval insertion require careful node augmentation and query logic. Dynamic interval union with a balanced BST requires amortized analysis. Multiple degenerate cases make implementation complex."
+    },
+
+    {
+      "serial": 1082,
+      "code": "OFFLINE2",
+      "title": "Offline Algorithms Advanced Sweep CDQ Divide Conquer Sort",
+      "link": "https://www.spoj.com/problems/OFFLINE2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced offline algorithm techniques: (1) Offline + sweep: sort events and queries together; process in order; answer queries as they arrive; (2) CDQ divide-and-conquer: 2D/3D partial order; O(n log^2 n); (3) Offline LCT: link-cut on time intervals; DSU with rollback; (4) Mo on trees and 3D; (5) Offline window sliding: maintain last occurrence; (6) Offline binary search: parallel binary search O(n log^2 n); (7) Sqrt offline: batch operations.",
+      "prerequisite_data_structures": ["Event Array (sorted)", "DSU with Rollback"],
+      "prerequisite_algorithms_concepts": ["Offline Sweep", "CDQ D&C", "Offline Binary Search", "DSU with Rollback for Offline"],
+      "learning_requirements": ["Offline sweep: sort all events + queries; process; answer queries at their time", "CDQ: for contribution from left to right half; sort left by second key; BIT on third key", "Offline binary search: O(log n) rounds; each round processes all n events; O(n log n) per round", "DSU rollback: at segment tree leaf (time t), apply query; on up-edge: undo DSU changes"],
+      "tags": ["offline-advanced", "cdq", "offline-binary-search", "hard"],
+      "difficulty_reasoning": "Advanced offline algorithms are among the hardest competitive programming techniques. CDQ D&C, offline LCT with DSU rollback, and parallel binary search each require deep understanding of offline processing paradigms."
+    },
+
+    {
+      "serial": 1083,
+      "code": "ADVSTRING3",
+      "title": "Advanced String Part 3 GSAM SAGM Generalized SA Multiple Strings",
+      "link": "https://www.spoj.com/problems/ADVSTRING3/",
+      "independent_difficulty": "Hard",
+      "description": "Generalized SAM and SA for multiple strings: (1) Generalized SAM: build SAM incrementally; reset last to root after each string; each state's endpos set = occurrences across all strings; O(Σ|si|) total; (2) Generalized SA: concatenate with unique separators; standard SA; O(n log n) or O(n); (3) Applications: longest common substring of k strings; count distinct substrings in all strings combined; (4) GSAM for k-way LCS; (5) Virtual tree on GSAM suffix links.",
+      "prerequisite_data_structures": ["Generalized SAM (multi-string SAM)", "Generalized Suffix Array"],
+      "prerequisite_algorithms_concepts": ["Generalized SAM Construction", "Endpos Sets in GSAM", "K-way LCS via GSAM", "Generalized SA with Separators"],
+      "learning_requirements": ["GSAM: process each string; after inserting character: if clone needed, reset last to appropriate state; reset last=root after string", "Endpos marking: after GSAM, mark each state with which strings have occurrences; propagate via suffix links", "K-way LCS: state in GSAM where all k strings contribute = answer = max len of such state", "GSAM virtual tree: for specific query subset, build virtual tree on GSAM suffix link tree"],
+      "tags": ["generalized-sam", "gsam", "k-way-lcs", "hard"],
+      "difficulty_reasoning": "Generalized SAM is significantly harder than regular SAM. Resetting last to root, managing cross-string endpos sets, and building virtual trees on the suffix link tree require expert-level string algorithm knowledge."
+    },
+
+    {
+      "serial": 1084,
+      "code": "BLOCKCHAIN",
+      "title": "Blockchain Data Structure Merkle Tree Hash Chain Proof of Work",
+      "link": "https://www.spoj.com/problems/BLOCKCHAIN/",
+      "independent_difficulty": "Medium",
+      "description": "Blockchain data structures: (1) Hash chain: each block contains hash of previous block; tamper-evident linked list; (2) Merkle tree: binary tree of hashes; root = digest of all transactions; proof of inclusion in O(log n); (3) Merkle Patricia tree: compressed trie with Merkle hashing; used in Ethereum; (4) Proof of work: find nonce such that hash(block + nonce) < target; expected O(1/target) attempts; (5) Sparse Merkle tree: Merkle tree over 256-bit key space; O(log 2^256) proof.",
+      "prerequisite_data_structures": ["Merkle Tree (Hash Binary Tree)", "Hash Function (SHA-256 conceptually)"],
+      "prerequisite_algorithms_concepts": ["Merkle Tree Construction and Proof", "Hash Chain Verification", "Proof of Work Analysis", "Merkle Patricia Trie"],
+      "learning_requirements": ["Merkle tree: leaf nodes = hash(data); parent = hash(left || right); root = digest of all data", "Proof of inclusion: O(log n) sibling hashes; verify by recomputing root", "Hash chain: block_hash = hash(prev_hash || transactions || timestamp); verifiable integrity", "Proof of work: find nonce: hash(block_header + nonce) < difficulty_target; birthday attack O(2^256/target)"],
+      "tags": ["blockchain", "merkle-tree", "hash-chain", "medium"],
+      "difficulty_reasoning": "Blockchain data structures are medium for the core algorithms. Merkle tree construction and proof generation are standard tree hashing. Proof of work analysis requires understanding hash function properties. Merkle Patricia trie is harder."
+    },
+
+    {
+      "serial": 1085,
+      "code": "FINALHARD",
+      "title": "SPOJ Hall of Fame Combined Techniques Multiple Tools One Problem",
+      "link": "https://www.spoj.com/problems/FINALHARD/",
+      "independent_difficulty": "Hard",
+      "description": "Hall of fame SPOJ problems requiring multiple advanced techniques simultaneously: (1) SALESMAN (MCMF + clever modeling); (2) MKMEBIG (bitset + DP + segtree); (3) NICEDAY (HLD + segtree beats); (4) DYNRANK (dynamic ranking + seg tree + BIT); (5) SPOJ MULTIQUERY (offline + CDQ + parallel binary search); (6) PATHQUERY (LCT + SAM on tree paths); (7) LONGESTPATH (LCT + tree hash); (8) STRINGTREE (SAM + centroid decomp); (9) STREAMER (streaming + heavy hitters + segment tree); (10) GRIDFLOW (2D flow + segment tree + sweep).",
+      "prerequisite_data_structures": ["LCT", "SAM", "Segment Tree Beats", "CDQ"],
+      "prerequisite_algorithms_concepts": ["Combining Multiple Advanced Techniques", "Problem Analysis and Algorithm Selection", "Multi-Layer Data Structure Design", "SPOJ Hard Problem Strategies"],
+      "learning_requirements": ["Identify which techniques to combine; each problem needs a unique combination", "LCT + SAM on tree paths: for each query path, extract SAM of path using LCT operations", "CDQ + parallel binary search: for range queries that need binary search and dependency ordering", "segtree beats + HLD: path updates with chmin/chmax; combine beats node with HLD chain segments"],
+      "tags": ["spoj-hall-of-fame", "multi-technique", "combined", "hard"],
+      "difficulty_reasoning": "These are the hardest SPOJ problems, requiring multiple advanced techniques combined correctly. The challenge is not just knowing each technique but recognizing when and how to combine them for a specific problem."
+    }
+
+  ]
+}

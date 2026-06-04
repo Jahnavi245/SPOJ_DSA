@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPOJ DSA Prep Dashboard</title>
+  <meta name="description" content="Browse, search, filter, and track a normalized SPOJ DSA dataset with analytics, topic breakdowns, and question detail workspaces.">
+  <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="./index.html" class="sidebar-brand">
+          <span class="sidebar-brand-mark">
+            <img src="./assets/images/logo.svg" alt="SPOJ Logo">
+          </span>
+          <h1>SPOJ DSA Prep</h1>
+        </a>
+        
+        <ul class="sidebar-menu">
+          <li class="sidebar-menu-item active" data-view-target="dashboard">
+            <button type="button">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+              </svg>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          
+          <li class="sidebar-menu-item" data-view-target="explorer">
+            <button type="button">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+              <span>Explorer</span>
+            </button>
+          </li>
+          
+          <li class="sidebar-menu-item" data-view-target="notes">
+            <button type="button">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+              </svg>
+              <span>My Study Notes</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="sidebar-footer">
+        <button type="button" class="button-secondary" data-theme-toggle>
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+          <span>Switch Theme</span>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      
+      <!-- View 1: Dashboard -->
+      <div id="dashboardView" class="view-panel active">
+        <div class="view-header">
+          <span class="eyebrow">Overview</span>
+          <h2 class="view-title">SPOJ DSA Prep Dashboard</h2>
+          <p class="subcopy">Track your interview preparation, evaluate focus topics, and browse the local curriculum.</p>
+        </div>
+        
+        <!-- Quick Open Panel -->
+        <section class="panel">
+          <h3 style="margin-bottom: 6px; font-size: 1.1rem;">Quick Open Local Question</h3>
+          <p class="subcopy" style="margin-bottom: 16px;">Directly open a question details and workspace page using its problem code.</p>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <input id="openCodeInput" type="search" placeholder="Try PALIN, ABCPATH, or PRIME1" style="max-width: 360px;">
+            <button id="openCodeButton" type="button" class="button-primary">Open Practice Page</button>
+          </div>
+          <div id="openCodeStatus" class="subcopy" style="margin-top: 8px; font-size: 0.82rem; min-height: 18px;"></div>
+        </section>
+        
+        <!-- Stat Grid -->
+        <section class="stat-grid">
+          <article class="panel stat-card">
+            <span class="eyebrow">Solved Problems</span>
+            <div class="stat-value" id="solvedCount">0</div>
+            <p class="subcopy" id="solvedPercent">0% of total curriculum</p>
+          </article>
+          
+          <article class="panel stat-card">
+            <span class="eyebrow">Total Questions</span>
+            <div class="stat-value" id="totalQuestions">0</div>
+            <div class="difficulty-breakdown" id="difficultyBreakdown"></div>
+          </article>
+          
+          <article class="panel stat-card">
+            <span class="eyebrow">Topic Count</span>
+            <div class="stat-value" id="totalTopics">0</div>
+            <p class="subcopy" id="insightSummary">Loading stats...</p>
+          </article>
+        </section>
+        
+        <!-- Analytics Grid -->
+        <div class="analytics-grid">
+          <article class="panel">
+            <div class="view-header">
+              <span class="eyebrow">Focus Areas</span>
+              <h3 style="margin-top: 4px; font-size: 1.1rem;">Top Topic Distribution</h3>
+            </div>
+            <div id="topicBars" class="topic-bars"></div>
+          </article>
+          
+          <article class="panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="view-header">
+                <span class="eyebrow">Dataset Info</span>
+                <h3 style="margin-top: 4px; font-size: 1.1rem;">Offline Resources</h3>
+              </div>
+              <div class="docs-layout">
+                <div class="docs-card">
+                  <h3>Prep Workspace</h3>
+                  <p>Read full problem summaries and follow concepts offline. Code solutions directly in your local browser workspace.</p>
+                </div>
+                <div class="docs-card">
+                  <h3>Master Datasets</h3>
+                  <p>Download structured data for local analysis in external tools:</p>
+                  <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <a class="button-secondary" href="./spoj_dsa_master_questions.csv" download style="font-size: 0.8rem; padding: 6px 12px;">CSV</a>
+                    <a class="button-secondary" href="./spoj_dsa_master_questions.xlsx" download style="font-size: 0.8rem; padding: 6px 12px;">Excel</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 24px; font-size: 0.8rem; color: var(--muted);" id="lastGenerated"></div>
+          </article>
+        </div>
+      </div>
+      
+      <!-- View 2: Explorer -->
+      <div id="explorerView" class="view-panel">
+        <div class="view-header">
+          <span class="eyebrow">Problems</span>
+          <h2 class="view-title">Question Explorer</h2>
+          <p class="subcopy">Search, filter, and order the complete curriculum catalog. Click Details to write solution drafts.</p>
+        </div>
+        
+        <!-- Filters Toolbar -->
+        <section class="panel toolbar-grid">
+          <div class="field search-field">
+            <label for="searchInput">Search Database</label>
+            <input id="searchInput" type="search" placeholder="Search by code, title, topic, tag, or prerequisites...">
+          </div>
+          
+          <div class="field">
+            <label for="topicFilter">Topic</label>
+            <select id="topicFilter">
+              <option value="All">All Topics</option>
+            </select>
+          </div>
+          
+          <div class="field">
+            <label for="difficultyFilter">Difficulty</label>
+            <select id="difficultyFilter">
+              <option value="All">All Difficulties</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+          
+          <div class="field">
+            <label for="statusFilter">My Status</label>
+            <select id="statusFilter">
+              <option value="All">All Progress</option>
+              <option value="unsolved">Unsolved</option>
+              <option value="in-progress">In Progress</option>
+              <option value="solved">Solved</option>
+            </select>
+          </div>
+          
+          <div class="field">
+            <label for="sortFilter">Sort By</label>
+            <select id="sortFilter">
+              <option value="question_id" selected>Dataset Order</option>
+              <option value="code">Code</option>
+              <option value="name">Name</option>
+              <option value="difficulty">Difficulty</option>
+              <option value="topic">Topic</option>
+              <option value="popularity">Popularity</option>
+            </select>
+          </div>
+          
+          <div class="field">
+            <label for="pageSizeFilter">Per Page</label>
+            <select id="pageSizeFilter">
+              <option value="12">12</option>
+              <option value="24" selected>24</option>
+              <option value="48">48</option>
+              <option value="96">96</option>
+            </select>
+          </div>
+        </section>
+        
+        <!-- Explorer Grid -->
+        <section class="panel explorer-panel">
+          <div class="explorer-header">
+            <div class="subcopy" id="resultsLabel">0 questions visible</div>
+          </div>
+          
+          <div class="table-head">
+            <div>ID</div>
+            <div>Code</div>
+            <div>Title</div>
+            <div>Topic</div>
+            <div>Difficulty</div>
+            <div>Status</div>
+            <div>Actions</div>
+          </div>
+          
+          <div id="questionGrid" class="question-grid"></div>
+          
+          <div id="emptyState" class="empty-state" hidden>
+            <h3>No questions match the current filters</h3>
+            <p class="subcopy">Try broadening your search term or choosing different filter options.</p>
+          </div>
+          
+          <div id="pagination" class="pagination"></div>
+        </section>
+      </div>
+      
+      <!-- View 3: Notes View -->
+      <div id="notesView" class="view-panel">
+        <div class="view-header">
+          <span class="eyebrow">My Progress</span>
+          <h2 class="view-title">Saved Solutions &amp; Notes</h2>
+          <p class="subcopy">List of questions with active text notes or drafted source code.</p>
+        </div>
+        
+        <section class="panel explorer-panel">
+          <div class="table-head">
+            <div>ID</div>
+            <div>Code</div>
+            <div>Title</div>
+            <div>Topic</div>
+            <div>Difficulty</div>
+            <div>Status</div>
+            <div>Actions</div>
+          </div>
+          
+          <div id="notesQuestionGrid" class="question-grid"></div>
+          
+          <div id="notesEmptyState" class="empty-state">
+            <h3>No saved notes or solutions yet</h3>
+            <p class="subcopy">Open any question's Details page in the Explorer and start drafting code solutions or review notes.</p>
+          </div>
+        </section>
+      </div>
+      
+    </main>
+  </div>
+  
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "spoj-dsa-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static SPOJ DSA dashboard and dataset generator",
+  "type": "module",
+  "scripts": {
+    "dev": "npx http-server -p 3000",
+    "build:data": "node ./build_dataset.mjs",
+    "test": "node --test",
+    "deploy": "gh-pages -d ."
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0",
+    "http-server": "^14.1.1"
+  }
+}

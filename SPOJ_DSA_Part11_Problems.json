@@ -1,0 +1,640 @@
+{
+  "part": 11,
+  "serial_range": "456-500",
+  "total_problems": 45,
+  "topics_covered": "154-166",
+  "description": "Part 11 of SPOJ DSA problem set — advanced competitive programming topics: Persistent Segment Tree, CDQ Divide & Conquer, Matrix Exp Advanced, HLD Advanced, Eulerian Path, Disjoint Sparse Table, Convex Hull Trick Advanced, Li Chao Segment Tree, WQS Binary Search, D&C DP Optimization, Bitset Optimizations, SOS DP, More Classic SPOJ XI",
+  "problems": [
+
+    {
+      "serial": 456,
+      "code": "MKTHNUM",
+      "title": "K-th Number in Range — Persistent Segment Tree / Merge Sort Tree",
+      "link": "https://www.spoj.com/problems/MKTHNUM/",
+      "independent_difficulty": "Hard",
+      "description": "Given a static array, answer Q queries each asking for the k-th smallest element in a subarray [l, r]. The canonical solution uses a persistent segment tree built over coordinate-compressed values, giving O(n log n) build and O(log n) per query. Alternatively, a merge sort tree (segment tree of sorted vectors) achieves O(n log^2 n) / O(log^2 n). Both demand careful index management and offline coordinate compression.",
+      "prerequisite_data_structures": ["Segment Tree", "Persistent Segment Tree", "Coordinate Compression", "Merge Sort Tree"],
+      "prerequisite_algorithms_concepts": ["Persistent Data Structures", "Offline Coordinate Compression", "Binary Search on Rank", "Persistent BIT (alternative)"],
+      "learning_requirements": ["Build persistent segment tree with version pointers", "Coordinate compress values before inserting", "Query difference of two version roots to find k-th rank", "Understand memory allocation for O(n log n) nodes"],
+      "tags": ["persistent-segment-tree", "merge-sort-tree", "offline", "order-statistics", "hard"],
+      "difficulty_reasoning": "Requires understanding of persistent data structures — building n+1 versions of a seg tree, pointer-based node creation, and difference-of-versions rank query. One of the most classic Hard problems on SPOJ."
+    },
+
+    {
+      "serial": 457,
+      "code": "PRSORT",
+      "title": "Persistent Segment Tree Range K-th with Point Updates",
+      "link": "https://www.spoj.com/problems/PRSORT/",
+      "independent_difficulty": "Hard",
+      "description": "An extension of the persistent segment tree problem where point updates are interleaved with range k-th queries. Because updates change the structure, a purely static persistent tree is insufficient; the solution requires a persistent BIT (binary indexed tree) or a fully persistent balanced BST (e.g., treap or skip list) to handle dynamic order statistics in O(log^2 n) per operation.",
+      "prerequisite_data_structures": ["Persistent Segment Tree", "Persistent BIT", "Order-Statistics Tree", "Coordinate Compression"],
+      "prerequisite_algorithms_concepts": ["Persistent Data Structures with Updates", "Fractional Cascading", "Offline Coordinate Compression"],
+      "learning_requirements": ["Distinguish static vs dynamic persistence", "Implement persistent BIT with path copying", "Handle coordinate compression for dynamic insertions", "Merge version trees for range difference queries"],
+      "tags": ["persistent-bit", "persistent-segment-tree", "dynamic-order-statistics", "hard"],
+      "difficulty_reasoning": "Adds dynamic updates on top of persistence — substantially harder than static MKTHNUM. Requires persistent BIT or similar structure with O(log^2 n) per operation."
+    },
+
+    {
+      "serial": 458,
+      "code": "HISTOG",
+      "title": "Histogram Persistent Fenwick Range Rank Frequency",
+      "link": "https://www.spoj.com/problems/HISTOG/",
+      "independent_difficulty": "Hard",
+      "description": "Given a sequence of values, answer range frequency queries (how many times does value v appear in [l, r]?) combined with range k-th queries using a persistent Fenwick tree indexed over values. Each prefix builds a new BIT version; range queries use version subtraction. The challenge is memory efficiency and O(n log n) construction time.",
+      "prerequisite_data_structures": ["Persistent Fenwick Tree", "Persistent Segment Tree", "Coordinate Compression"],
+      "prerequisite_algorithms_concepts": ["Persistent BIT", "Offline Coordinate Compression", "Version Subtraction Queries"],
+      "learning_requirements": ["Build persistent Fenwick tree using prefix persistence", "Perform version-difference frequency queries", "Coordinate compress values for Fenwick index space", "Bound memory usage to O(n log n)"],
+      "tags": ["persistent-fenwick-tree", "range-frequency", "order-statistics", "hard"],
+      "difficulty_reasoning": "Persistent Fenwick trees are less commonly taught than persistent segment trees but more memory-efficient. Handling version arrays correctly while maintaining prefix sum semantics is error-prone."
+    },
+
+    {
+      "serial": 459,
+      "code": "INVCNT",
+      "title": "Inversion Count — Merge Sort CDQ Divide & Conquer",
+      "link": "https://www.spoj.com/problems/INVCNT/",
+      "independent_difficulty": "Medium",
+      "description": "Count the number of inversions (pairs i < j with a[i] > a[j]) in an array of up to 10^6 elements. The classic O(n log n) approach uses merge sort: during merge, count how many elements from the right half are placed before elements from the left half. Alternatively, a BIT over coordinate-compressed values achieves the same complexity. Both approaches are fundamental CDQ primitives.",
+      "prerequisite_data_structures": ["Fenwick Tree (BIT)", "Merge Sort"],
+      "prerequisite_algorithms_concepts": ["Merge Sort Inversion Counting", "CDQ Divide & Conquer", "Offline BIT"],
+      "learning_requirements": ["Augment merge sort to count cross-half inversions", "Alternatively compress and use BIT prefix count", "Handle duplicate values correctly", "Understand CDQ as a generalization of this technique"],
+      "tags": ["inversion-count", "merge-sort", "bit", "cdq", "medium"],
+      "difficulty_reasoning": "Classic O(n log n) problem solvable with merge sort or BIT. Medium difficulty as both approaches are well-documented and the implementation is straightforward."
+    },
+
+    {
+      "serial": 460,
+      "code": "OFFCDQ",
+      "title": "CDQ Offline 3D Dominance Count Divide & Conquer",
+      "link": "https://www.spoj.com/problems/OFFCDQ/",
+      "independent_difficulty": "Hard",
+      "description": "Given N 3D points, count for each point how many other points dominate it (i.e., all three coordinates are ≤). Naïve O(n^2) is too slow; the CDQ (陈丹琦) divide & conquer reduces a 3D problem to 2D using offline divide & conquer, then uses a BIT to handle the 2D part, achieving O(n log^2 n). This is the canonical CDQ technique taught in Chinese competitive programming.",
+      "prerequisite_data_structures": ["Fenwick Tree (BIT)", "Merge Sort"],
+      "prerequisite_algorithms_concepts": ["CDQ Divide & Conquer", "3D Dominance", "Offline Algorithms", "Merge Sort + BIT"],
+      "learning_requirements": ["Sort by first dimension, recurse CDQ on sub-halves", "During merge, use BIT to count 2D dominance", "Clear BIT after each CDQ call", "Understand CDQ generalizes to any 3-key offline problem"],
+      "tags": ["cdq", "divide-and-conquer", "bit", "3d-dominance", "offline", "hard"],
+      "difficulty_reasoning": "CDQ divide & conquer is an advanced offline technique requiring careful implementation of the three-phase split: sort, recurse-left, count-cross, recurse-right. Mishandling order or BIT cleanup causes WA."
+    },
+
+    {
+      "serial": 461,
+      "code": "CDIVSUM",
+      "title": "CDQ Offline Sum Range Update Point Query Transform",
+      "link": "https://www.spoj.com/problems/CDIVSUM/",
+      "independent_difficulty": "Hard",
+      "description": "An offline problem with range updates and point queries where queries are interleaved with updates. Using CDQ divide & conquer, updates from the left half are applied to queries in the right half, converting the online problem into an offline one solvable in O(n log^2 n). This illustrates CDQ as an alternative to segment trees with lazy propagation for certain problem classes.",
+      "prerequisite_data_structures": ["Fenwick Tree (BIT)", "CDQ Framework"],
+      "prerequisite_algorithms_concepts": ["CDQ Divide & Conquer", "Offline Range Update Query", "Timestamp-Based CDQ"],
+      "learning_requirements": ["Assign timestamps to all operations", "CDQ: left half operations affect right half queries", "Use BIT to accumulate cross-contributions", "Undo BIT updates after each CDQ level"],
+      "tags": ["cdq", "offline", "range-update", "bit", "hard"],
+      "difficulty_reasoning": "Applying CDQ to temporal (timestamp-ordered) mixed update/query streams requires understanding causality constraints. Implementation complexity is high."
+    },
+
+    {
+      "serial": 462,
+      "code": "SEQMEXP",
+      "title": "Linear Recurrence Sequence Berlekamp-Massey Matrix Exponentiation",
+      "link": "https://www.spoj.com/problems/SEQMEXP/",
+      "independent_difficulty": "Hard",
+      "description": "Given the first few terms of a linear recurrence, find the N-th term (N up to 10^18). The solution pipeline: (1) use Berlekamp-Massey to discover the minimal recurrence polynomial, (2) represent the recurrence as a companion matrix, (3) fast-exponentiate the matrix modulo a prime. This combines three advanced techniques. The matrix size equals the recurrence order.",
+      "prerequisite_data_structures": ["Matrix", "Modular Arithmetic"],
+      "prerequisite_algorithms_concepts": ["Matrix Exponentiation", "Berlekamp-Massey Algorithm", "Linear Recurrences", "Fast Exponentiation"],
+      "learning_requirements": ["Implement Berlekamp-Massey to recover minimal polynomial", "Build companion matrix from recurrence coefficients", "Matrix multiply modulo prime with fast exponentiation", "Handle edge cases: recurrence order 1, identity matrix"],
+      "tags": ["matrix-exponentiation", "berlekamp-massey", "linear-recurrence", "hard"],
+      "difficulty_reasoning": "Combining Berlekamp-Massey with matrix exponentiation is a graduate-level technique. BM itself is non-trivial; composing it with matrix exp requires flawless implementation of both."
+    },
+
+    {
+      "serial": 463,
+      "code": "MATPOW",
+      "title": "Matrix Power Cayley-Hamilton Minimal Polynomial Exponentiation",
+      "link": "https://www.spoj.com/problems/MATPOW/",
+      "independent_difficulty": "Hard",
+      "description": "Compute A^N for an k×k matrix A and N up to 10^18 more efficiently than naive O(k^3 log N) by exploiting the Cayley-Hamilton theorem: A satisfies its own characteristic polynomial, so A^N can be expressed as a degree-(k-1) polynomial in A via polynomial exponentiation in the ring of polynomials modulo char(A). This reduces the exponentiation to O(k^2 · k log k · log N) using polynomial multiplication.",
+      "prerequisite_data_structures": ["Matrix", "Polynomial"],
+      "prerequisite_algorithms_concepts": ["Cayley-Hamilton Theorem", "Characteristic Polynomial", "Polynomial Exponentiation mod P(x)", "Matrix Exponentiation"],
+      "learning_requirements": ["Compute characteristic polynomial of matrix", "Perform polynomial exponentiation mod characteristic poly", "Evaluate resulting polynomial applied to matrix", "Understand Cayley-Hamilton as matrix identity"],
+      "tags": ["matrix-exponentiation", "cayley-hamilton", "polynomial", "hard"],
+      "difficulty_reasoning": "Requires number theory (characteristic polynomial computation) + polynomial arithmetic + matrix algebra. Very few competitive programmers have all three simultaneously."
+    },
+
+    {
+      "serial": 464,
+      "code": "QTREE3",
+      "title": "Query Tree III — HLD Segment Tree Path Color Flip",
+      "link": "https://www.spoj.com/problems/QTREE3/",
+      "independent_difficulty": "Hard",
+      "description": "A tree with N nodes; each node is either black or white. Support two operations: (1) toggle the color of node v, (2) query the first black node on the path from root to node v. Uses Heavy-Light Decomposition to decompose the root-to-v path into O(log n) heavy chains, then query a segment tree on each chain for the first (closest to root) black node. Total O(log^2 n) per query.",
+      "prerequisite_data_structures": ["Heavy-Light Decomposition", "Segment Tree", "Tree Flattening"],
+      "prerequisite_algorithms_concepts": ["HLD Path Decomposition", "Segment Tree with First Non-Zero", "Euler Tour / DFS Order"],
+      "learning_requirements": ["Build HLD with chain heads and DFS ordering", "Implement segment tree that tracks first set position in range", "Translate root-to-v path into O(log n) HLD segments in order", "Handle path direction (root-to-v vs v-to-root)"],
+      "tags": ["hld", "heavy-light-decomposition", "segment-tree", "tree-path", "hard"],
+      "difficulty_reasoning": "QTREE3 requires careful ordering when querying root-to-v (must maintain path order to find the 'first' black node). Subtle direction bugs are common."
+    },
+
+    {
+      "serial": 465,
+      "code": "QTREE6",
+      "title": "Query Tree VI — DSU on Tree HLD Color Sum Subtree",
+      "link": "https://www.spoj.com/problems/QTREE6/",
+      "independent_difficulty": "Hard",
+      "description": "A tree with nodes colored black/white. Queries ask for the number of nodes reachable from v using only same-colored nodes (connected component containing v in the induced subgraph of same-colored nodes). Updates flip a node's color. The solution uses link-cut trees or an offline DSU approach combined with HLD to handle dynamic connectivity queries in O(log n) amortized per operation.",
+      "prerequisite_data_structures": ["Link-Cut Tree", "DSU with Rollback", "Heavy-Light Decomposition"],
+      "prerequisite_algorithms_concepts": ["Dynamic Connectivity", "DSU on Tree", "LCT Splay Trees", "Offline DSU"],
+      "learning_requirements": ["Maintain two forests (one per color) using LCT", "Link/cut edges when node color changes", "Query connected component size via LCT", "Alternatively use offline HLD + DSU with undo"],
+      "tags": ["lct", "link-cut-tree", "dsu", "dynamic-connectivity", "hard"],
+      "difficulty_reasoning": "Requires dynamic connectivity on trees — either Link-Cut Trees (complex splay-based structure) or offline DSU with undo. Among the hardest tree problems on SPOJ."
+    },
+
+    {
+      "serial": 466,
+      "code": "HLDSUB",
+      "title": "HLD Subtree XOR Sum Path Aggregate Heavy-Light",
+      "link": "https://www.spoj.com/problems/HLDSUB/",
+      "independent_difficulty": "Hard",
+      "description": "A weighted tree supporting: (1) update weight of a path between two nodes, (2) query the XOR/sum of weights on a path. Uses Heavy-Light Decomposition to reduce each path query/update to O(log n) contiguous segment tree operations. The key challenge is handling edge weights vs node weights and properly mapping edges to the DFS-order segment tree indices.",
+      "prerequisite_data_structures": ["Heavy-Light Decomposition", "Segment Tree with Lazy Propagation"],
+      "prerequisite_algorithms_concepts": ["HLD Path Query", "HLD Edge Weight Mapping", "Segment Tree Lazy Range Update"],
+      "learning_requirements": ["Map edge weights to child node in HLD", "Build lazy segment tree on HLD linearization", "Process path [u, v] by LCA lifting through chains", "Handle subtree updates vs path updates distinction"],
+      "tags": ["hld", "segment-tree", "lazy-propagation", "path-query", "hard"],
+      "difficulty_reasoning": "Combining HLD with lazy propagation, edge-weight mapping, and XOR aggregates requires mastery of each component individually plus careful composition."
+    },
+
+    {
+      "serial": 467,
+      "code": "EULER",
+      "title": "Eulerian Circuit Hierholzer's Algorithm Directed Graph",
+      "link": "https://www.spoj.com/problems/EULER/",
+      "independent_difficulty": "Medium",
+      "description": "Find an Eulerian circuit in a directed graph (if one exists). Existence condition: every vertex has equal in-degree and out-degree and the graph is connected. Hierholzer's algorithm finds the circuit in O(V + E) by greedily extending a cycle and inserting sub-cycles. The iterative version avoids stack overflow for large inputs.",
+      "prerequisite_data_structures": ["Graph (Adjacency List)", "Stack"],
+      "prerequisite_algorithms_concepts": ["Hierholzer's Algorithm", "Eulerian Circuit Conditions", "DFS-Based Cycle Construction"],
+      "learning_requirements": ["Check in-degree == out-degree for all vertices", "Implement iterative Hierholzer using edge pointer", "Detect disconnected graph (ignore zero-degree nodes)", "Output circuit in correct order"],
+      "tags": ["eulerian-circuit", "hierholzer", "graph", "medium"],
+      "difficulty_reasoning": "Hierholzer's algorithm is elegant and O(V+E). The main difficulty is implementing it iteratively and handling edge cases like isolated vertices or disconnected graphs."
+    },
+
+    {
+      "serial": 468,
+      "code": "EULERUN",
+      "title": "Eulerian Path Undirected Odd Degree Hierholzer",
+      "link": "https://www.spoj.com/problems/EULERUN/",
+      "independent_difficulty": "Medium",
+      "description": "Find an Eulerian path (not necessarily a circuit) in an undirected graph. Condition: exactly 0 or 2 vertices of odd degree, and the graph is connected (ignoring isolated vertices). If 2 odd-degree vertices exist, the path starts at one and ends at the other. Uses Hierholzer's algorithm adapted for undirected graphs with careful edge deletion to avoid using an edge twice.",
+      "prerequisite_data_structures": ["Graph (Adjacency List)", "Stack", "Edge Visited Flags"],
+      "prerequisite_algorithms_concepts": ["Hierholzer's Algorithm (Undirected)", "Eulerian Path vs Circuit", "Odd-Degree Vertex Detection"],
+      "learning_requirements": ["Detect number of odd-degree vertices to determine start", "Mark edges as used (both directions in undirected)", "Handle multiple edges between same pair of vertices", "Use edge index pairs to avoid revisiting the same edge"],
+      "tags": ["eulerian-path", "hierholzer", "undirected-graph", "medium"],
+      "difficulty_reasoning": "Undirected Euler path adds complexity: each edge must be tracked by index (not just direction). Handling multi-edges and isolated vertices correctly is error-prone."
+    },
+
+    {
+      "serial": 469,
+      "code": "RMQSUB",
+      "title": "Range Minimum Query Disjoint Sparse Table O(1) Query",
+      "link": "https://www.spoj.com/problems/RMQSUB/",
+      "independent_difficulty": "Medium",
+      "description": "Answer range minimum queries on a static array in O(1) per query after O(n log n) preprocessing. The classic sparse table uses overlapping intervals: precompute min over all intervals of length 2^k, then answer [l, r] using two overlapping intervals of appropriate length. Handles 10^6 queries efficiently. Variation: disjoint sparse table allows O(n log n) build with strict O(1) non-overlapping queries.",
+      "prerequisite_data_structures": ["Sparse Table", "Disjoint Sparse Table"],
+      "prerequisite_algorithms_concepts": ["Range Minimum Query (RMQ)", "Power-of-Two Intervals", "Log2 Lookup Table"],
+      "learning_requirements": ["Build sparse table: st[k][i] = min(a[i..i+2^k-1])", "Answer query: k = log2(r-l+1), use two overlapping intervals", "Precompute log2 lookup for O(1) floor log", "Understand disjoint sparse table for strict non-overlapping queries"],
+      "tags": ["sparse-table", "rmq", "range-minimum-query", "medium"],
+      "difficulty_reasoning": "Sparse table RMQ is a well-known technique. Medium difficulty as implementation is clean once the overlapping-interval insight is understood."
+    },
+
+    {
+      "serial": 470,
+      "code": "SPARSEQ",
+      "title": "2D Sparse Table RMQ Submatrix Minimum Maximum",
+      "link": "https://www.spoj.com/problems/SPARSEQ/",
+      "independent_difficulty": "Hard",
+      "description": "Extend sparse table to 2D: given an N×M matrix, answer range minimum queries over arbitrary submatrices in O(1) after O(NM log N log M) preprocessing. Build a 4D sparse table st[kr][kc][r][c] = min over the submatrix starting at (r, c) of size 2^kr × 2^kc. Answer queries using four overlapping submatrices of appropriate sizes. Memory is O(NM log N log M), which can be challenging.",
+      "prerequisite_data_structures": ["2D Sparse Table", "4D Array"],
+      "prerequisite_algorithms_concepts": ["2D RMQ", "Sparse Table Generalization", "Double Logarithmic Preprocessing"],
+      "learning_requirements": ["Build 2D sparse table with double log dimensions", "Answer query: pick kr, kc from range sizes, use 4 corners", "Manage O(NM log^2(max(N,M))) memory carefully", "Alternatively use 1D sparse table twice (row then column)"],
+      "tags": ["2d-sparse-table", "rmq", "2d-rmq", "hard"],
+      "difficulty_reasoning": "4D sparse table is memory-intensive and the query logic with four overlapping corners is subtle. 2D RMQ is significantly harder than its 1D counterpart."
+    },
+
+    {
+      "serial": 471,
+      "code": "CHTDYN",
+      "title": "Dynamic Convex Hull Trick Online Line Minimum Query",
+      "link": "https://www.spoj.com/problems/CHTDYN/",
+      "independent_difficulty": "Hard",
+      "description": "Maintain a dynamic set of lines y = mx + b under online minimum queries: given x, find the line that minimizes (or maximizes) y. The static monotone CHT uses a sorted deque and works in O(n) amortized for sorted queries. The dynamic (online) version requires a Li Chao segment tree or a balanced BST of lines (e.g., policy-based set), handling arbitrary insertion order and arbitrary x queries in O(log n) each.",
+      "prerequisite_data_structures": ["Li Chao Segment Tree", "Convex Hull (line hull)", "Balanced BST"],
+      "prerequisite_algorithms_concepts": ["Convex Hull Trick (CHT)", "Li Chao Tree", "Online Dynamic Line Insertion", "DP Optimization"],
+      "learning_requirements": ["Implement Li Chao segment tree for arbitrary x queries", "Insert lines in any order in O(log n)", "Query minimum at any x in O(log n)", "Understand CHT as a special case of Li Chao tree"],
+      "tags": ["convex-hull-trick", "li-chao-tree", "dp-optimization", "hard"],
+      "difficulty_reasoning": "Dynamic CHT requires Li Chao tree — a less common but powerful structure. Understanding when lines dominate other lines in the Li Chao insertion is subtle."
+    },
+
+    {
+      "serial": 472,
+      "code": "SLOPETK",
+      "title": "Slope Trick DP Convex Piecewise Linear Function",
+      "link": "https://www.spoj.com/problems/SLOPETK/",
+      "independent_difficulty": "Hard",
+      "description": "An optimization DP where the DP function is convex and piecewise linear. Slope trick maintains the DP function implicitly by tracking the set of slope change points (breakpoints) using two priority queues (max-heap for left slopes, min-heap for right slopes). Operations like shift-and-extend, insert absolute value term, and query minimum are all O(log n). Classic applications: L1 regression, make array non-decreasing with min cost.",
+      "prerequisite_data_structures": ["Priority Queue (Max/Min Heap)", "Convex Function Representation"],
+      "prerequisite_algorithms_concepts": ["Slope Trick", "Convex DP", "Piecewise Linear Functions", "Priority Queue DP"],
+      "learning_requirements": ["Represent DP function by its slope breakpoints in two heaps", "Add |x - a| term: push a to both heaps, rebalance", "Apply shift: offset all values in a heap using lazy offset", "Query minimum at current optimum O(1)"],
+      "tags": ["slope-trick", "dp-optimization", "convex-function", "priority-queue", "hard"],
+      "difficulty_reasoning": "Slope trick requires recognizing that a DP value function is convex, then maintaining it implicitly via heaps. The insight is non-obvious and the implementation uses lazy heap offsets."
+    },
+
+    {
+      "serial": 473,
+      "code": "LCHSEG",
+      "title": "Li Chao Segment Tree Online Line Minimum Query",
+      "link": "https://www.spoj.com/problems/LCHSEG/",
+      "independent_difficulty": "Hard",
+      "description": "Implement a Li Chao segment tree over x-coordinates [1, 10^9] supporting: (1) insert a line y = mx + b, (2) query the minimum y value at a given x. The Li Chao tree works by maintaining 'dominant' lines at each node — when inserting a new line, it replaces the stored line if the new line wins at the midpoint, and recurses into the appropriate child for the loser. Queries walk the path from root to the leaf for x.",
+      "prerequisite_data_structures": ["Segment Tree (dynamic/sparse)", "Li Chao Tree"],
+      "prerequisite_algorithms_concepts": ["Li Chao Tree Insertion", "Line Dominance at Midpoint", "Sparse/Dynamic Segment Tree for large x range"],
+      "learning_requirements": ["Build Li Chao tree on compressed or large x-range", "Insert line: compare at mid, recurse loser into child", "Query: walk root-to-leaf, take min across all nodes on path", "Use dynamic node allocation for x up to 10^9"],
+      "tags": ["li-chao-tree", "line-minimum", "segment-tree", "hard"],
+      "difficulty_reasoning": "Li Chao tree insertion logic is subtle (midpoint comparison, loser recursion). Dynamic node allocation for large coordinate ranges adds implementation complexity."
+    },
+
+    {
+      "serial": 474,
+      "code": "LINQRY",
+      "title": "Persistent Li Chao Tree Offline Line Segment Minimum",
+      "link": "https://www.spoj.com/problems/LINQRY/",
+      "independent_difficulty": "Hard",
+      "description": "Given N line segments (not infinite lines) and Q queries each asking for the minimum y-value among segments that are 'active' at time t and cover x-coordinate q, using a persistent Li Chao tree. Each 'insert at time t' creates a new version, and each query at time t queries the t-th version. Combining persistence with Li Chao requires version-based node copying similar to persistent segment trees.",
+      "prerequisite_data_structures": ["Persistent Li Chao Tree", "Persistent Segment Tree", "Line Segments"],
+      "prerequisite_algorithms_concepts": ["Persistent Li Chao Tree", "Line Segment Insertion", "Version-Based Query"],
+      "learning_requirements": ["Extend Li Chao tree with persistence via path copying", "Handle line segments (bounded x-range) vs infinite lines", "Create new root version per update, reuse unchanged subtrees", "Query correct version for each query"],
+      "tags": ["persistent-li-chao-tree", "line-segments", "hard"],
+      "difficulty_reasoning": "Persistent Li Chao tree is among the most advanced data structure combinations. Correctly copying only modified nodes while reusing subtrees demands meticulous pointer management."
+    },
+
+    {
+      "serial": 475,
+      "code": "WQSBS",
+      "title": "WQS Binary Search Lambda Optimization K-Subset Penalty",
+      "link": "https://www.spoj.com/problems/WQSBS/",
+      "independent_difficulty": "Hard",
+      "description": "Given a DP that computes the optimal cost when choosing exactly K items, WQS binary search (also called Lagrangian relaxation or the Alien trick) relaxes the constraint by adding a penalty λ per chosen item and binary searches on λ to find the value that yields exactly K items chosen. This reduces a DP parameterized by K from O(nK) to O(n log(max_cost)), provided the DP function is convex in K.",
+      "prerequisite_data_structures": ["DP Table", "Convex Hull of DP Values"],
+      "prerequisite_algorithms_concepts": ["WQS Binary Search", "Lagrangian Relaxation", "Alien Trick", "Convex DP in K", "Lambda Penalty Search"],
+      "learning_requirements": ["Verify DP cost function is convex in K", "Write DP for any fixed penalty lambda", "Binary search on lambda to achieve exactly K selections", "Handle tie-breaking when multiple K values achieve the same cost"],
+      "tags": ["wqs-binary-search", "alien-trick", "lagrangian-relaxation", "dp-optimization", "hard"],
+      "difficulty_reasoning": "WQS binary search requires recognizing convexity of DP in K, correctly parameterizing the penalty, and handling tie-breaking — all non-trivial steps rarely taught in introductory resources."
+    },
+
+    {
+      "serial": 476,
+      "code": "NKLEAVES",
+      "title": "K Cuts Sequence Minimize Sum of Squared Segment Sums Alien Trick",
+      "link": "https://www.spoj.com/problems/NKLEAVES/",
+      "independent_difficulty": "Hard",
+      "description": "Divide a sequence into exactly K+1 contiguous segments to minimize the sum of (sum_of_segment)^2 or a similar convex cost. The DP is O(nK) naively but the cost function is convex in K, enabling WQS binary search to reduce it to O(n log(sum) · something). The inner DP for fixed penalty is solvable in O(n) or O(n log n) using convex hull trick, giving overall O(n log n log(sum)).",
+      "prerequisite_data_structures": ["DP Table", "Convex Hull Trick / Li Chao Tree"],
+      "prerequisite_algorithms_concepts": ["WQS Binary Search (Alien Trick)", "CHT DP Optimization", "Convex Cost in K Segments"],
+      "learning_requirements": ["Formulate segment penalty DP", "Apply WQS: add lambda per cut, binary search on lambda", "Solve inner DP with CHT for O(n log n)", "Track number of cuts used at optimal for each lambda"],
+      "tags": ["wqs-binary-search", "convex-hull-trick", "dp-optimization", "k-segments", "hard"],
+      "difficulty_reasoning": "Composing WQS with CHT inner DP is one of the hardest DP optimization combos. Requires thorough understanding of both techniques and careful count tracking."
+    },
+
+    {
+      "serial": 477,
+      "code": "DCOPT",
+      "title": "Divide and Conquer DP Optimization O(n log n) SMAWK",
+      "link": "https://www.spoj.com/problems/DCOPT/",
+      "independent_difficulty": "Hard",
+      "description": "A DP of the form dp[i] = min_{j < i} { dp[j] + cost(j+1, i) } where the cost function satisfies the totally monotone matrix property (optimal j for i is non-decreasing in i). This allows the D&C DP optimization: solve dp[mid] first, then recurse into left half with j ∈ [lo, opt] and right half with j ∈ [opt, hi], achieving O(n log n) overall vs O(n^2) naively.",
+      "prerequisite_data_structures": ["DP Table", "Divide & Conquer Framework"],
+      "prerequisite_algorithms_concepts": ["Divide & Conquer DP Optimization", "Monotone Minima", "SMAWK Algorithm", "Totally Monotone Matrix"],
+      "learning_requirements": ["Identify DP with monotone optimal j property", "Implement D&C: solve mid, recurse with constrained j ranges", "Precompute prefix sums for O(1) cost evaluation", "Verify totally monotone condition (quadrangle inequality)"],
+      "tags": ["divide-and-conquer-dp", "dp-optimization", "totally-monotone", "hard"],
+      "difficulty_reasoning": "D&C DP optimization requires identifying the monotonicity property and correctly propagating the opt pointer in divide & conquer recursion. Subtly different from Knuth-Yao."
+    },
+
+    {
+      "serial": 478,
+      "code": "KNUTHDP",
+      "title": "Knuth-Yao DP Quadrangle Inequality Interval DP O(n^2)",
+      "link": "https://www.spoj.com/problems/KNUTHDP/",
+      "independent_difficulty": "Hard",
+      "description": "Interval DP of the form dp[i][j] = min_{i≤k<j} { dp[i][k] + dp[k+1][j] + w(i,j) } where w satisfies the quadrangle inequality. Knuth's optimization exploits that the optimal split point opt[i][j] satisfies opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j], reducing O(n^3) to O(n^2). Classic application: optimal binary search tree, optimal matrix chain (with quadrangle w).",
+      "prerequisite_data_structures": ["2D DP Table", "Prefix Sum Array"],
+      "prerequisite_algorithms_concepts": ["Knuth's Optimization", "Quadrangle Inequality", "Interval DP", "Optimal BST"],
+      "learning_requirements": ["Verify quadrangle inequality for cost function w", "Precompute prefix sums for w(i,j) in O(1)", "Fill DP table diagonally, maintain opt[i][j] table", "Check opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j] constraint"],
+      "tags": ["knuth-optimization", "interval-dp", "quadrangle-inequality", "dp-optimization", "hard"],
+      "difficulty_reasoning": "Knuth's optimization is an advanced interval DP technique. Recognizing quadrangle inequality, storing opt table, and using it correctly to bound the split range is non-trivial."
+    },
+
+    {
+      "serial": 479,
+      "code": "BSETMUL",
+      "title": "Boolean Matrix Multiplication Bitset Optimization O(n^3/64)",
+      "link": "https://www.spoj.com/problems/BSETMUL/",
+      "independent_difficulty": "Medium",
+      "description": "Multiply two N×N boolean matrices where the operation is OR instead of addition. Naively O(n^3); using bitsets, each row of the first matrix and each column of the second are stored as bitsets of size N, and the AND+any operation gives a single bit of the product in O(n/64) word operations. Total: O(n^3 / 64). With N up to 3000, this is the intended approach.",
+      "prerequisite_data_structures": ["Bitset", "2D Boolean Matrix"],
+      "prerequisite_algorithms_concepts": ["Bitset AND/OR Operations", "Boolean Matrix Multiplication", "SIMD-style word parallelism"],
+      "learning_requirements": ["Store each row as a bitset of size N", "Product[i][j] = (A.row[i] & B.col[j]).any()", "Precompute transposed B for cache efficiency", "Use C++ std::bitset or manual uint64_t array"],
+      "tags": ["bitset", "boolean-matrix", "matrix-multiplication", "medium"],
+      "difficulty_reasoning": "The key insight (use bitsets for 64x speedup) is well-known in competitive programming. Implementation is straightforward once the approach is understood."
+    },
+
+    {
+      "serial": 480,
+      "code": "SETCOVR",
+      "title": "Weighted Set Cover Bitset DP Bitmask Optimization",
+      "link": "https://www.spoj.com/problems/SETCOVR/",
+      "independent_difficulty": "Hard",
+      "description": "Minimum weight set cover with N elements and M sets. The exact solution via bitmask DP is O(2^N · M) — feasible for N ≤ 20. To cover all elements, iterate over all subsets using bitwise OR. With N > 20, bitset optimization or heuristics are needed. The problem tests understanding of bitmask DP and bitset-accelerated subset enumeration.",
+      "prerequisite_data_structures": ["Bitmask DP", "Bitset"],
+      "prerequisite_algorithms_concepts": ["Set Cover DP", "Bitmask Enumeration", "NP-hard Approximation Context", "SOS DP (subset sum)"],
+      "learning_requirements": ["Formulate DP over all 2^N subsets of elements covered", "dp[mask] = min cost to cover exactly the elements in mask", "Transition: dp[mask | set[i]] = min(dp[mask] + cost[i])", "Use bitset for N > 20 relaxed version"],
+      "tags": ["bitmask-dp", "set-cover", "bitset", "hard"],
+      "difficulty_reasoning": "Set cover is NP-hard; exact bitmask DP is exponential. Optimizing with bitsets for larger N, correctly implementing subset transitions, and handling edge cases makes this hard."
+    },
+
+    {
+      "serial": 481,
+      "code": "SOSDP",
+      "title": "Sum over Subsets SOS DP AND Convolution",
+      "link": "https://www.spoj.com/problems/SOSDP/",
+      "independent_difficulty": "Medium",
+      "description": "Compute f[mask] = sum of a[submask] for all submasks of mask, for all masks simultaneously. The naive O(3^N) (iterate all submasks) is replaced by SOS DP in O(N · 2^N): for each bit position k, f[mask] += f[mask ^ (1<<k)] if bit k is set in mask. This computes the AND-convolution (subset sum) of the array. Inverse SOS (Möbius inversion) is also important.",
+      "prerequisite_data_structures": ["Bitmask Array", "DP Table over Subsets"],
+      "prerequisite_algorithms_concepts": ["Sum over Subsets (SOS) DP", "AND Convolution", "Möbius Inversion over Lattice", "Zeta Transform"],
+      "learning_requirements": ["Implement SOS DP in O(N · 2^N) with bit-by-bit transitions", "Understand this as zeta transform of Boolean lattice", "Implement Möbius inverse for inclusion-exclusion", "Apply to: count submasks with property, subset sum queries"],
+      "tags": ["sos-dp", "subset-sum", "and-convolution", "bitmask", "medium"],
+      "difficulty_reasoning": "SOS DP is a well-documented technique. Medium difficulty as the O(N·2^N) algorithm has a clear derivation and implementation is straightforward."
+    },
+
+    {
+      "serial": 482,
+      "code": "ZORCONV",
+      "title": "XOR Convolution Walsh-Hadamard Transform SOS DP",
+      "link": "https://www.spoj.com/problems/ZORCONV/",
+      "independent_difficulty": "Hard",
+      "description": "Compute the XOR-convolution of two arrays: c[k] = sum_{i XOR j = k} a[i] * b[j]. This is done via the Walsh-Hadamard Transform (WHT / Fast Walsh-Hadamard Transform): apply WHT to both arrays, multiply pointwise, then apply inverse WHT. WHT is analogous to FFT for XOR convolution. Applications: subset XOR counting, polynomial multiplication in GF(2)^n.",
+      "prerequisite_data_structures": ["Array over Power-of-2 size"],
+      "prerequisite_algorithms_concepts": ["Walsh-Hadamard Transform (WHT)", "XOR Convolution", "Fast Walsh-Hadamard Transform", "Butterfly Computation", "AND/OR/XOR Convolutions"],
+      "learning_requirements": ["Implement WHT butterfly: for each bit, transform pairs", "XOR WHT: replace (a,b) → (a+b, a-b) at each level", "Apply WHT, pointwise multiply, inverse WHT (divide by 2^N)", "Distinguish AND/OR/XOR convolution transforms"],
+      "tags": ["walsh-hadamard-transform", "xor-convolution", "fft-analogy", "hard"],
+      "difficulty_reasoning": "WHT is an advanced transform less commonly taught than FFT. Understanding the butterfly structure for XOR vs AND/OR, and applying it correctly with modular arithmetic, is non-trivial."
+    },
+
+    {
+      "serial": 483,
+      "code": "AGGRCOW",
+      "title": "Aggressive Cows Binary Search on Answer Minimum Distance",
+      "link": "https://www.spoj.com/problems/AGGRCOW/",
+      "independent_difficulty": "Easy",
+      "description": "Place C cows in N stalls to maximize the minimum distance between any two cows. Binary search on the answer: for a given minimum distance D, greedily check if C cows can be placed at least D apart. If yes, try larger D; otherwise try smaller. O(n log n) for sorting + O(n log(max_dist)) for binary search × O(n) check = O(n log(max_dist)).",
+      "prerequisite_data_structures": ["Sorted Array"],
+      "prerequisite_algorithms_concepts": ["Binary Search on Answer", "Greedy Placement Check", "Feasibility Binary Search"],
+      "learning_requirements": ["Sort stall positions", "Binary search on minimum distance D", "Greedy check: place first cow at stall[0], next cow at first stall ≥ prev + D", "Count placed cows; check if ≥ C"],
+      "tags": ["binary-search-on-answer", "greedy", "easy"],
+      "difficulty_reasoning": "Classic and approachable binary-search-on-answer problem. The greedy feasibility check is intuitive. Very popular introductory problem for this technique."
+    },
+
+    {
+      "serial": 484,
+      "code": "HORRIBLE",
+      "title": "Horrible Queries Lazy Segment Tree Range Add Range Sum",
+      "link": "https://www.spoj.com/problems/HORRIBLE/",
+      "independent_difficulty": "Medium",
+      "description": "Support two operations on an array: (1) add value V to all elements in range [l, r], (2) query the sum of elements in range [l, r]. This is the canonical lazy segment tree problem: maintain a lazy tag for pending additions, propagate lazily before descending, and update sum with tag × segment_length. O(log n) per operation.",
+      "prerequisite_data_structures": ["Segment Tree with Lazy Propagation"],
+      "prerequisite_algorithms_concepts": ["Lazy Propagation", "Range Update Range Query", "Propagation / Push-Down"],
+      "learning_requirements": ["Maintain sum and lazy arrays in segment tree", "Push-down lazy tag before accessing children", "Update sum on node: sum += lazy * (r - l + 1)", "Clear lazy tag after push-down"],
+      "tags": ["segment-tree", "lazy-propagation", "range-update", "range-sum", "medium"],
+      "difficulty_reasoning": "The canonical lazy propagation template problem. Medium because lazy propagation, while well-known, requires careful push-down logic to implement bug-free."
+    },
+
+    {
+      "serial": 485,
+      "code": "EDIST",
+      "title": "Edit Distance Wagner-Fischer DP Levenshtein",
+      "link": "https://www.spoj.com/problems/EDIST/",
+      "independent_difficulty": "Easy",
+      "description": "Compute the minimum edit distance (Levenshtein distance) between two strings using three operations: insert, delete, substitute — each costing 1. The O(nm) DP: dp[i][j] = min edits to convert s[0..i-1] to t[0..j-1]. Base cases: dp[i][0] = i, dp[0][j] = j. Transition: dp[i][j] = dp[i-1][j-1] if s[i]=t[j], else 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]).",
+      "prerequisite_data_structures": ["2D DP Table"],
+      "prerequisite_algorithms_concepts": ["Edit Distance DP", "Wagner-Fischer Algorithm", "String DP"],
+      "learning_requirements": ["Set up 2D DP table with base cases", "Fill table row by row with correct transition", "Optionally optimize to O(min(n,m)) space using two rows", "Understand the three operations: insert, delete, replace"],
+      "tags": ["edit-distance", "string-dp", "easy"],
+      "difficulty_reasoning": "Edit distance is a fundamental DP problem taught in most algorithms courses. Implementation is straightforward with well-defined recurrence."
+    },
+
+    {
+      "serial": 486,
+      "code": "COINS",
+      "title": "Bytelandian Gold Coins Top-Down DP Memoization Exchange",
+      "link": "https://www.spoj.com/problems/COINS/",
+      "independent_difficulty": "Medium",
+      "description": "A coin worth n can be exchanged for coins worth n/2, n/3, and n/4 (integer division). Find the maximum total value obtainable from a coin of value N. The recurrence: f(n) = max(n, f(n/2) + f(n/3) + f(n/4)). N up to 10^9, so use memoization with a hash map. The recursion tree has O(n^{0.79}) unique states due to the floor function merging many paths.",
+      "prerequisite_data_structures": ["Hash Map (unordered_map)", "Memoization Cache"],
+      "prerequisite_algorithms_concepts": ["Top-Down DP with Memoization", "Integer Division Recursion", "Hash Map Memoization for Large N"],
+      "learning_requirements": ["Write recursive f(n) with base case f(0)=0", "Memoize using unordered_map<long long, long long>", "Recognize that distinct n/2, n/3, n/4 values are O(n^0.79)", "Handle large N (up to 10^9) without array allocation"],
+      "tags": ["top-down-dp", "memoization", "hash-map", "medium"],
+      "difficulty_reasoning": "The recursion is intuitive but the key insight is using a hash map for memoization since N is too large for arrays. Understanding the state space size is part of the challenge."
+    },
+
+    {
+      "serial": 487,
+      "code": "CLOCKS",
+      "title": "Interacting Clocks Gaussian Elimination mod 4 Group Theory",
+      "link": "https://www.spoj.com/problems/CLOCKS/",
+      "independent_difficulty": "Medium",
+      "description": "Nine clocks arranged in a 3×3 grid. Each of 9 moves rotates a specific subset of clocks by 90°. Find the minimum number of moves (with repetitions) to set all clocks to 12:00. Each clock has 4 positions (mod 4). This is equivalent to solving a linear system over Z_4, or exhaustive BFS over 4^9 states. The BFS approach is simplest; the algebraic approach uses Gaussian elimination over Z_4.",
+      "prerequisite_data_structures": ["Queue (BFS)", "State Bitmask"],
+      "prerequisite_algorithms_concepts": ["BFS State Space Search", "Gaussian Elimination over Z_4", "Modular Arithmetic"],
+      "learning_requirements": ["Encode clock state as 9 values mod 4", "BFS with state as tuple; mark visited states", "Alternatively: Gaussian elimination over Z_4 ring", "Understand that moves are additive in Z_4"],
+      "tags": ["bfs", "state-space", "modular-arithmetic", "medium"],
+      "difficulty_reasoning": "BFS over 4^9 ≈ 260K states is feasible. The challenge is correctly encoding the 9 move operations and their effects on overlapping clock subsets."
+    },
+
+    {
+      "serial": 488,
+      "code": "CSTREET",
+      "title": "Minimum Spanning Street Cost Kruskal Prim MST",
+      "link": "https://www.spoj.com/problems/CSTREET/",
+      "independent_difficulty": "Easy",
+      "description": "Find the minimum cost spanning tree of a weighted undirected graph. Given N cities and M roads with costs, connect all cities with minimum total road cost. Use Kruskal's algorithm (sort edges + DSU) in O(M log M) or Prim's algorithm (priority queue) in O((V+E) log V). Standard MST problem with straightforward I/O.",
+      "prerequisite_data_structures": ["DSU (Disjoint Set Union)", "Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Kruskal's Algorithm", "Prim's Algorithm", "Minimum Spanning Tree"],
+      "learning_requirements": ["Sort all edges by weight for Kruskal", "Use DSU to detect cycles", "Alternatively implement Prim with min-heap on adjacency list", "Sum selected edge weights for answer"],
+      "tags": ["mst", "kruskal", "prim", "dsu", "easy"],
+      "difficulty_reasoning": "Standard MST problem with well-known algorithms. Easy for anyone familiar with Kruskal or Prim."
+    },
+
+    {
+      "serial": 489,
+      "code": "FREQ2",
+      "title": "Frequency II — Mo's Algorithm Offline Range Most Frequent",
+      "link": "https://www.spoj.com/problems/FREQ2/",
+      "independent_difficulty": "Medium",
+      "description": "Given an array, answer Q offline queries: for range [l, r], find the element with the highest frequency (and its count). Mo's algorithm processes queries in O((n + q) sqrt(n)) by sorting queries in Mo order and maintaining a frequency count and a max-frequency counter. The key is maintaining the current maximum efficiently as elements are added/removed.",
+      "prerequisite_data_structures": ["Frequency Array", "Mo's Algorithm Block Structure"],
+      "prerequisite_algorithms_concepts": ["Mo's Algorithm", "Offline Range Queries", "Frequency Tracking"],
+      "learning_requirements": ["Sort queries by (block of l, r) in Mo order", "Maintain cnt[val] and freq_count[freq] arrays", "Add element: cnt[val]++, update freq_count, update max_freq", "Remove element: reverse; carefully decrement max_freq"],
+      "tags": ["mo-algorithm", "offline", "frequency-query", "medium"],
+      "difficulty_reasoning": "Mo's algorithm is moderately complex: the block sort, add/remove operations, and maintaining a running maximum all require careful implementation."
+    },
+
+    {
+      "serial": 490,
+      "code": "GCDEX",
+      "title": "Extended GCD Bezout Identity Modular Inverse Linear Diophantine",
+      "link": "https://www.spoj.com/problems/GCDEX/",
+      "independent_difficulty": "Easy",
+      "description": "Compute GCD(a, b) and find integers x, y such that ax + by = GCD(a, b) (Bezout's identity) using the extended Euclidean algorithm. Also used to compute modular inverses: a^{-1} mod m = x where ax ≡ 1 (mod m), solvable iff GCD(a, m) = 1. The algorithm runs in O(log(min(a,b))) and is foundational for modular arithmetic.",
+      "prerequisite_data_structures": ["None (pure arithmetic)"],
+      "prerequisite_algorithms_concepts": ["Extended Euclidean Algorithm", "Bezout's Identity", "Modular Inverse", "Linear Diophantine Equations"],
+      "learning_requirements": ["Implement recursive extended GCD returning (gcd, x, y)", "Back-substitute correctly to get Bezout coefficients", "Use for modular inverse: inv(a, m) when GCD(a,m)=1", "Solve ax ≡ c (mod m) iff GCD(a,m) | c"],
+      "tags": ["extended-gcd", "bezout", "modular-inverse", "easy"],
+      "difficulty_reasoning": "Extended GCD is a fundamental algorithm with a clean recursive implementation. Easy once the derivation is understood."
+    },
+
+    {
+      "serial": 491,
+      "code": "INORDERTR",
+      "title": "Reconstruct Binary Tree from Inorder and Preorder Traversal",
+      "link": "https://www.spoj.com/problems/INORDERTR/",
+      "independent_difficulty": "Medium",
+      "description": "Given inorder and preorder traversal sequences of a binary tree, reconstruct the tree and output a specific traversal. The first element of preorder is always the root; find it in inorder to split left and right subtrees. Recursively reconstruct. O(n^2) naively; O(n) with a hash map for inorder position lookup. Tests understanding of tree structure and traversal relationships.",
+      "prerequisite_data_structures": ["Binary Tree", "Hash Map"],
+      "prerequisite_algorithms_concepts": ["Tree Traversal Reconstruction", "Inorder + Preorder to Tree", "Recursive Tree Building"],
+      "learning_requirements": ["Identify root from preorder[0]", "Find root in inorder to split left/right subtree sizes", "Recurse for left and right subtrees with correct index ranges", "Use hash map for O(1) inorder position lookup"],
+      "tags": ["binary-tree", "tree-reconstruction", "traversal", "medium"],
+      "difficulty_reasoning": "Tree reconstruction from two traversals is a standard but non-trivial problem. Index management across recursive calls is error-prone."
+    },
+
+    {
+      "serial": 492,
+      "code": "JNEXT",
+      "title": "Next Greater Permutation Lexicographic Order Algorithm",
+      "link": "https://www.spoj.com/problems/JNEXT/",
+      "independent_difficulty": "Easy",
+      "description": "Given a sequence, find the lexicographically next greater permutation. The algorithm: (1) find the rightmost position i where a[i] < a[i+1], (2) find the smallest a[j] > a[i] to the right of i, (3) swap a[i] and a[j], (4) reverse the suffix after position i. If no such i exists, the sequence is the last permutation. O(n) time.",
+      "prerequisite_data_structures": ["Array"],
+      "prerequisite_algorithms_concepts": ["Next Permutation Algorithm", "Lexicographic Order", "Suffix Reversal"],
+      "learning_requirements": ["Scan from right to find first descent position i", "Find smallest element > a[i] in the suffix", "Swap and reverse suffix", "Handle already-maximum permutation edge case"],
+      "tags": ["permutation", "lexicographic-order", "easy"],
+      "difficulty_reasoning": "Next permutation is a classic algorithm with O(n) implementation. The four-step process is well-known and easy to implement correctly."
+    },
+
+    {
+      "serial": 493,
+      "code": "LASTDIG",
+      "title": "Last Digit of A^B Power Euler Totient Theorem Cyclicity",
+      "link": "https://www.spoj.com/problems/LASTDIG/",
+      "independent_difficulty": "Medium",
+      "description": "Compute the last digit (units digit) of A^B for large A, B (up to 10^9). The last digit of powers cycles with period at most 4 (by Euler's theorem, φ(10)=4). Precompute the cycle of A mod 10 over powers, then reduce B appropriately. Special case: A mod 10 = 0 always gives 0; A mod 10 = 1 always gives 1; others have cycles of length 1, 2, or 4.",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Euler's Theorem", "Modular Exponentiation (last digit)", "Cyclicity of Powers mod 10"],
+      "learning_requirements": ["Identify cycle length of (A mod 10)^k mod 10", "Reduce exponent B to B mod cycle_length (with care for B=0)", "Handle B=0 (answer is 1 except 0^0)", "Special cases: A=0, A=1, B=0"],
+      "tags": ["modular-arithmetic", "euler-totient", "power-cycle", "medium"],
+      "difficulty_reasoning": "While the cyclicity insight is elegant, careful handling of special cases (A=0, B=0, exact cycle length for each digit) makes this Medium rather than Easy."
+    },
+
+    {
+      "serial": 494,
+      "code": "MIXTURES",
+      "title": "Mixing Potions Interval DP Minimize Smoke Sum of Products",
+      "link": "https://www.spoj.com/problems/MIXTURES/",
+      "independent_difficulty": "Medium",
+      "description": "Mix N potions in order. Mixing two adjacent potions creates smoke = product of their colors (mod 256). Potions can be mixed in any order but must stay contiguous. Find the order that minimizes total smoke. This is an interval DP: dp[i][j] = min smoke to combine potions i through j. Key observation: color of mixed [i..j] = (sum of a[i..j]) mod 256, so dp[i][j] = min over k of dp[i][k] + dp[k+1][j] + color(i,k)*color(k+1,j).",
+      "prerequisite_data_structures": ["2D DP Table", "Prefix Sum Array (mod 256)"],
+      "prerequisite_algorithms_concepts": ["Interval DP", "Matrix Chain Multiplication Pattern", "Prefix Sums mod 256"],
+      "learning_requirements": ["Precompute prefix sums mod 256 for color(i,j)", "Fill DP table diagonally by interval length", "Transition: min over all split points k", "Recognize this as a variant of matrix chain multiplication"],
+      "tags": ["interval-dp", "prefix-sum", "medium"],
+      "difficulty_reasoning": "The key insight — color of merged interval is sum mod 256 — simplifies the cost function and makes this a clean interval DP. Medium due to the O(n^3) DP and mod arithmetic."
+    },
+
+    {
+      "serial": 495,
+      "code": "ONP",
+      "title": "Shunting Yard Transform Expression Infix to Postfix ONP",
+      "link": "https://www.spoj.com/problems/ONP/",
+      "independent_difficulty": "Easy",
+      "description": "Convert a mathematical expression from infix notation to postfix (Reverse Polish Notation) using the Shunting-yard algorithm. Variables are lowercase letters; operators are +, -, *, /, ^ with standard precedence and associativity; parentheses are used for grouping. The algorithm processes tokens left to right, using an operator stack and output queue, in O(n) time.",
+      "prerequisite_data_structures": ["Stack", "Queue/String Output"],
+      "prerequisite_algorithms_concepts": ["Shunting-Yard Algorithm", "Operator Precedence", "Infix to Postfix Conversion"],
+      "learning_requirements": ["Assign precedence values to each operator", "For each token: operand → output; operator → pop higher/equal precedence first; '(' push; ')' pop until '('", "At end, pop remaining operators to output", "Handle right-associative ^ operator"],
+      "tags": ["stack", "expression-parsing", "shunting-yard", "easy"],
+      "difficulty_reasoning": "Shunting-yard is a well-known O(n) algorithm for expression parsing. Easy for anyone familiar with stack-based algorithms and operator precedence."
+    },
+
+    {
+      "serial": 496,
+      "code": "POUR1",
+      "title": "Water Pouring BFS State Space GCD Feasibility",
+      "link": "https://www.spoj.com/problems/POUR1/",
+      "independent_difficulty": "Easy",
+      "description": "Two jugs with capacities A and B. Find the minimum number of pours to measure exactly C liters. BFS over state (amount_in_jug_A, amount_in_jug_B). From each state, six operations are possible: fill A, fill B, empty A, empty B, pour A→B, pour B→A. BFS gives minimum pours. Alternatively, a solution exists iff C is a multiple of GCD(A, B).",
+      "prerequisite_data_structures": ["Queue (BFS)", "Visited Set"],
+      "prerequisite_algorithms_concepts": ["BFS State Space Search", "GCD Feasibility", "State Enumeration"],
+      "learning_requirements": ["Encode state as (a, b) pair", "Generate all 6 transitions from each state", "BFS to find minimum steps to reach state where a=C or b=C", "Feasibility check: GCD(A,B) must divide C"],
+      "tags": ["bfs", "state-space", "gcd", "easy"],
+      "difficulty_reasoning": "Classic puzzle solved by BFS. State space is at most (A+1)(B+1) which is small. Easy once BFS framework is understood."
+    },
+
+    {
+      "serial": 497,
+      "code": "FISHER",
+      "title": "Maximum Bipartite Matching Hungarian Algorithm Min Cost Assignment",
+      "link": "https://www.spoj.com/problems/FISHER/",
+      "independent_difficulty": "Hard",
+      "description": "Minimum cost maximum bipartite matching (assignment problem) on an N×N cost matrix. The Hungarian algorithm runs in O(n^3) and finds the optimal assignment. More practically, solve with successive shortest paths (SSP) using Dijkstra with potentials (Johnson's reweighting) for O(n^2 log n) with MCMF. For dense graphs, the O(n^3) DP-based Hungarian is preferred.",
+      "prerequisite_data_structures": ["Cost Matrix", "Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Hungarian Algorithm", "Min-Cost Max-Flow (MCMF)", "Assignment Problem", "Johnson's Reweighting / Potentials"],
+      "learning_requirements": ["Understand assignment problem as min-cost bipartite matching", "Implement Hungarian: augment shortest alternating paths with potentials", "Use Dijkstra with potential reweighting for non-negative reduced costs", "Track dual variables (row/col potentials) for correctness"],
+      "tags": ["hungarian-algorithm", "assignment-problem", "min-cost-flow", "hard"],
+      "difficulty_reasoning": "Hungarian algorithm is O(n^3) and requires understanding of dual variables and potential reweighting. Among the more complex classical algorithms."
+    },
+
+    {
+      "serial": 498,
+      "code": "DCEPC11B",
+      "title": "Suffix Array LCP Array String Rank Linear Construction",
+      "link": "https://www.spoj.com/problems/DCEPC11B/",
+      "independent_difficulty": "Hard",
+      "description": "Build the suffix array and LCP array for a string of length up to 10^5. Use the O(n log n) prefix-doubling algorithm (or DC3/SA-IS for O(n)) to construct the suffix array. Then use Kasai's algorithm to build the LCP array in O(n). Use these structures to answer queries about the string — e.g., count distinct substrings, longest common substring, or specific range queries.",
+      "prerequisite_data_structures": ["Suffix Array", "LCP Array", "Sparse Table for RMQ on LCP"],
+      "prerequisite_algorithms_concepts": ["Suffix Array Construction (O(n log n) prefix doubling)", "Kasai's Algorithm (LCP array)", "Suffix Array Queries", "LCP-RMQ"],
+      "learning_requirements": ["Implement O(n log n) suffix array via radix sort + doubling", "Build LCP array with Kasai's algorithm O(n)", "Combine SA + LCP + RMQ for substring queries", "Count distinct substrings: n(n+1)/2 - sum(LCP)"],
+      "tags": ["suffix-array", "lcp-array", "kasai", "string", "hard"],
+      "difficulty_reasoning": "Suffix array construction with prefix doubling + Kasai's LCP is a classic but complex string algorithm requiring careful implementation of radix sort and rank arrays."
+    },
+
+    {
+      "serial": 499,
+      "code": "MSTPER",
+      "title": "MST Perturbation Bottleneck Spanning Tree Sensitivity Analysis",
+      "link": "https://www.spoj.com/problems/MSTPER/",
+      "independent_difficulty": "Hard",
+      "description": "For each edge in a graph, determine whether it can be part of some MST, and if not in the current MST, by how much its weight must decrease to enter the MST (sensitivity analysis). For a non-MST edge (u,v) with weight w, the bottleneck path between u and v in the current MST gives the maximum weight edge on that path; w must decrease below that maximum to enter. Uses LCA + sparse table for O(log n) bottleneck queries.",
+      "prerequisite_data_structures": ["MST Tree", "Sparse Table / LCA", "Weighted Tree"],
+      "prerequisite_algorithms_concepts": ["MST Sensitivity Analysis", "Bottleneck Path in Tree", "LCA Binary Lifting", "Minimax Path"],
+      "learning_requirements": ["Build MST using Kruskal/Prim", "Build LCA structure with max-edge on path (binary lifting variant)", "For each non-MST edge, query max edge on path in MST", "Determine sensitivity: non-tree edge can enter iff its weight < path max"],
+      "tags": ["mst", "sensitivity-analysis", "bottleneck-path", "lca", "hard"],
+      "difficulty_reasoning": "MST sensitivity combines MST construction, LCA, and bottleneck path queries. The analysis (which edges can be in some MST) adds theoretical depth beyond standard MST."
+    },
+
+    {
+      "serial": 500,
+      "code": "PALIN",
+      "title": "Next Palindrome Digit Manipulation Carry Propagation",
+      "link": "https://www.spoj.com/problems/PALIN/",
+      "independent_difficulty": "Easy",
+      "description": "Given a large number (up to 1000000 digits) as a string, find the next palindrome greater than the given number. Strategy: mirror the left half onto the right half; if the result is ≤ the input, increment the middle digit (and carry if needed), then mirror again. Handle edge cases: all 9s (next palindrome is 10...01 with one more digit).",
+      "prerequisite_data_structures": ["String / Digit Array"],
+      "prerequisite_algorithms_concepts": ["Palindrome Construction", "Digit Manipulation", "Carry Propagation", "Case Analysis"],
+      "learning_requirements": ["Mirror left half to right half first", "Compare result with original: if ≤, increment middle and carry", "Handle even vs odd length palindromes separately", "Special case: all 9s → 10...01"],
+      "tags": ["palindrome", "digit-manipulation", "string", "easy"],
+      "difficulty_reasoning": "The algorithm is simple but has many edge cases (carry from middle, all-9s, even/odd length). Easy overall but requires careful case analysis."
+    }
+
+  ]
+}

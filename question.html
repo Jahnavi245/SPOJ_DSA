@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Question Practice Workspace</title>
+  <meta name="description" content="Offline question detail page and coding workspace.">
+  <link rel="icon" href="./assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <style>
+    /* Adjust shell for details view page */
+    .detail-shell {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Full description rendered content */
+    .full-desc-content h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0 0 16px 0;
+      color: var(--text);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 8px;
+    }
+    .full-desc-content p,
+    .full-desc-content strong {
+      line-height: 1.7;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .full-desc-content .desc-section {
+      margin: 18px 0;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--panel-bg, rgba(255,255,255,0.03));
+      border: 1px solid var(--border);
+    }
+    .full-desc-content .desc-section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .full-desc-content ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .full-desc-content ul li {
+      position: relative;
+      padding: 6px 0 6px 20px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .full-desc-content ul li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .full-desc-content .problem-statement {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      padding: 18px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(168,85,247,0.06));
+      border-left: 4px solid var(--accent);
+      margin-bottom: 20px;
+    }
+    .full-desc-content .difficulty-reasoning {
+      font-style: italic;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+    .full-desc-content .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .full-desc-content .tag-row .chip {
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="detail-shell">
+    
+    <!-- Top Nav Bar -->
+    <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+      <a class="button-secondary" href="./index.html">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        <span>Back to Dashboard</span>
+      </a>
+      
+      <button type="button" class="button-ghost" data-theme-toggle>Switch theme</button>
+    </header>
+
+    <!-- Detail Hero Header -->
+    <section class="panel detail-hero-content">
+      <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+        <span class="eyebrow" id="detailTopic">Topic</span>
+        <span class="subcopy">•</span>
+        <span class="subcopy" id="detailSubtopic">Subtopic</span>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+        <h1 id="detailTitle" style="font-size: 2.2rem; line-height: 1.15; max-width: 32ch;">Loading Question...</h1>
+        <span class="difficulty-badge" id="detailDifficulty">-</span>
+      </div>
+      
+      <!-- Meta details -->
+      <div class="detail-meta-horizontal" style="margin-top: 8px;">
+        <div class="detail-meta-item">
+          <span class="label">Problem Code</span>
+          <span class="value" id="detailCode">-</span>
+        </div>
+        <div class="detail-meta-item">
+          <span class="label">Popularity Score</span>
+          <span class="value" id="detailPopularity">-</span>
+        </div>
+        <div class="detail-meta-item">
+          <span class="label">Source File</span>
+          <span class="value" id="detailSourceFile" style="font-family: var(--font-mono); font-size: 0.8rem;">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error Panel (normally hidden) -->
+    <section id="detailError" class="panel" style="border-color: var(--danger); background: rgba(220, 38, 38, 0.05);" hidden></section>
+
+    <!-- Two Column Detail Layout -->
+    <div class="detail-layout">
+      
+      <!-- Left Column: Problem description & concepts -->
+      <div class="detail-stack">
+        
+        <!-- Full Description (rich structured content) -->
+        <article class="panel" id="fullDescriptionPanel">
+          <h3 style="font-size: 1.1rem; margin-bottom: 16px;">📖 Complete Problem Description</h3>
+          <div id="fullDescriptionContent" class="full-desc-content"></div>
+        </article>
+
+        <!-- Short Description (fallback) -->
+        <article class="panel">
+          <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Summary</h3>
+          <p id="detailDescription" class="subcopy" style="line-height: 1.6; font-size: 0.98rem;"></p>
+        </article>
+
+        <!-- Concept Learning & Prerequisites -->
+        <article class="panel">
+          <h3 style="font-size: 1.1rem; margin-bottom: 16px;">Prerequisites &amp; Concept Mapping</h3>
+          <div class="detail-stack" style="gap: 16px;">
+            <div>
+              <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 8px;">Recommended Prerequisites</h4>
+              <div id="detailPrerequisites" class="chip-wrap">No prerequisite data captured</div>
+            </div>
+            
+            <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+              <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 8px;">Problem Tags</h4>
+              <div id="detailTags" class="chip-wrap">No tags captured</div>
+            </div>
+
+            <div id="companySection" style="border-top: 1px solid var(--border); padding-top: 16px;" hidden>
+              <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 8px;">Companies Asked</h4>
+              <div id="detailCompanies" class="chip-wrap">No company data</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Related Problems -->
+        <article class="panel">
+          <h3 style="font-size: 1.1rem; margin-bottom: 16px;">Recommended Study Roadmap</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+              <h4 style="font-size: 0.82rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 10px;">Similar Problems</h4>
+              <div id="similarQuestions" class="link-list"></div>
+            </div>
+            
+            <div>
+              <h4 style="font-size: 0.82rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 10px;">Recommended Next</h4>
+              <div id="nextQuestions" class="link-list"></div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+      
+      <!-- Right Column: Interactive Solution Workspace -->
+      <div class="detail-stack">
+        
+        <article class="panel workspace-card">
+          <div class="workspace-status-row">
+            <h3 style="font-size: 1.1rem;">My Solution Workspace</h3>
+            
+            <!-- Status Button Toggle -->
+            <div class="status-buttons">
+              <button class="status-btn active" data-status="unsolved">Unsolved</button>
+              <button class="status-btn" data-status="in-progress">In Progress</button>
+              <button class="status-btn" data-status="solved">Solved</button>
+            </div>
+          </div>
+
+          <!-- Code & Notes Area -->
+          <div class="code-editor-wrapper">
+            <div class="code-editor-header">
+              <label for="solutionCode" style="font-weight: 600;">Solution Code &amp; Analysis Notes</label>
+              <span class="save-indicator" id="saveIndicator">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline-block; vertical-align:middle; margin-right:4px;">
+                  <path d="M5 13l4 4L19 7"></path>
+                </svg>
+                Auto-saved
+              </span>
+            </div>
+            <textarea id="solutionCode" class="code-editor" placeholder="// Paste your clean C++, Python or Java code here...&#10;// Add your notes, complexity analysis, and approach details.&#10;// Your inputs are saved locally in the browser's storage."></textarea>
+          </div>
+          
+          <!-- Limits / Metadata Flags -->
+          <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+            <h4 style="font-size: 0.82rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 10px;">Limits &amp; Acceptance</h4>
+            <div id="detailFlags" class="chip-wrap"></div>
+          </div>
+        </article>
+
+      </div>
+      
+    </div>
+    
+  </div>
+
+  <script type="module" src="./assets/js/question.js"></script>
+</body>
+</html>

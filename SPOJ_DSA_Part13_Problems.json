@@ -1,0 +1,640 @@
+{
+  "part": 13,
+  "serial_range": "546-590",
+  "total_problems": 45,
+  "topics_covered": "180-192",
+  "description": "Part 13 of SPOJ DSA problem set — Sqrt Decomposition on Trees, Small-to-Large Merging, Offline Deletion DSU, Kinetic Heaps, Treap Implicit, Splay Tree, Convex Hull 3D, Half-Plane Intersection, Minkowski Sum, Rotating Calipers, Suffix Structure Advanced, Aho-Corasick Advanced, More Classic SPOJ XIII",
+  "problems": [
+
+    {
+      "serial": 546,
+      "code": "SQTREE",
+      "title": "Sqrt Decomposition on Tree Path Heavy-Light Block",
+      "link": "https://www.spoj.com/problems/SQTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Decompose a tree into blocks of size √n. For path queries, process the O(√n) complete blocks and at most 2 partial blocks. Each block precomputes aggregates (sum, min, etc.) over all paths passing through it. Updates to individual nodes or edges require rebuilding the affected block in O(√n). This gives O(√n) per query and O(√n) per update without heavy-light decomposition.",
+      "prerequisite_data_structures": ["Block Decomposition on Tree", "Euler Tour"],
+      "prerequisite_algorithms_concepts": ["Sqrt Decomposition on Trees", "Block Precomputation", "Path Traversal via Blocks"],
+      "learning_requirements": ["Partition tree nodes into blocks of size √n using DFS order", "Precompute block aggregates along paths", "For path query (u,v): process O(√n) full blocks + partial blocks at ends", "Update: recompute one block in O(√n)"],
+      "tags": ["sqrt-decomposition", "tree", "path-query", "hard"],
+      "difficulty_reasoning": "Sqrt decomposition on trees is less standard than on arrays. Correctly partitioning the tree into blocks and efficiently processing path queries through block boundaries is non-trivial."
+    },
+
+    {
+      "serial": 547,
+      "code": "SQTREEU",
+      "title": "Sqrt Tree Updates Path Aggregate Block Rebuild",
+      "link": "https://www.spoj.com/problems/SQTREEU/",
+      "independent_difficulty": "Hard",
+      "description": "Extend sqrt decomposition on trees to handle both point updates and path aggregate queries. When a node value is updated, only the O(1) blocks containing that node on its root-to-leaf path need rebuilding — O(√n) cost each, O(√n) blocks → O(n) worst case per update on a chain. Optimization: lazy batch updates per block. Tests understanding of sqrt trade-offs on tree structures.",
+      "prerequisite_data_structures": ["Block Decomposition on Tree", "Lazy Block Aggregates"],
+      "prerequisite_algorithms_concepts": ["Sqrt Decomposition Updates on Trees", "Block Lazy Updates", "Amortized Block Rebuild Cost"],
+      "learning_requirements": ["Track which nodes belong to which block", "Point update: mark block dirty, rebuild only on next query for that block", "Or eagerly rebuild all affected blocks in O(block_size)", "Balance query vs update cost by tuning block size"],
+      "tags": ["sqrt-decomposition", "tree", "update", "hard"],
+      "difficulty_reasoning": "Adding updates to tree sqrt decomposition requires careful lazy vs eager rebuild decisions and block size tuning. More complex than query-only version."
+    },
+
+    {
+      "serial": 548,
+      "code": "DSUSMALL",
+      "title": "Small-to-Large Merging DSU Multiset Tree Subtree",
+      "link": "https://www.spoj.com/problems/DSUSMALL/",
+      "independent_difficulty": "Medium",
+      "description": "Merge multisets associated with tree nodes: each leaf has a set; internal nodes' sets are unions of children's sets. The small-to-large (DSU on Tree) technique merges the smaller set into the larger one, so each element moves O(log n) times total, giving O(n log n) total. Used for subtree queries: 'count distinct values in subtree of v', 'find the k-th most frequent element in subtree', etc.",
+      "prerequisite_data_structures": ["std::map / std::set / std::multiset", "Heavy Child Pointer"],
+      "prerequisite_algorithms_concepts": ["Small-to-Large Merging", "DSU on Tree (Sack Algorithm)", "O(n log^2 n) Subtree Queries"],
+      "learning_requirements": ["For each node, merge all small children sets into a single set", "Keep the largest child's set (heavy child) and merge others into it", "Each element is merged O(log n) times → O(n log n) total", "Extend to DSU on Tree (Sack) for subtree queries with DFS"],
+      "tags": ["small-to-large", "dsu-on-tree", "multiset", "subtree", "medium"],
+      "difficulty_reasoning": "Small-to-large merging is an elegant and powerful technique. Medium because the O(n log n) amortized bound is non-obvious but the implementation using std::set::merge is clean."
+    },
+
+    {
+      "serial": 549,
+      "code": "DSUTREE",
+      "title": "DSU on Tree Sack Algorithm Offline Subtree Queries",
+      "link": "https://www.spoj.com/problems/DSUTREE/",
+      "independent_difficulty": "Hard",
+      "description": "DSU on Tree (also called Sack algorithm) answers offline subtree queries efficiently: DFS the tree, process light children first (discard their contribution), then heavy child (keep its data structure), then re-add light children's subtree values. Answers queries for node v after processing its entire subtree. Time: O(n log n) for n queries. Used for: count distinct, count values in range, most frequent element in subtree.",
+      "prerequisite_data_structures": ["Frequency Array / Fenwick Tree", "Heavy-Light Decomposition (heavy child only)"],
+      "prerequisite_algorithms_concepts": ["DSU on Tree (Sack Algorithm)", "Heavy Child Inheritance", "Offline Subtree Query Processing"],
+      "learning_requirements": ["Find heavy child of each node (largest subtree child)", "DFS: process light children with add=false (clean up), then heavy with add=true (keep)", "Re-add light children's values with add=true after heavy child processed", "Answer queries for node v using current data structure state"],
+      "tags": ["dsu-on-tree", "sack", "offline", "subtree-query", "hard"],
+      "difficulty_reasoning": "DSU on Tree requires understanding of heavy child propagation and the three-phase DFS (light clean, heavy keep, re-add light). The add/remove phases and query timing are subtle."
+    },
+
+    {
+      "serial": 550,
+      "code": "KINHEAP",
+      "title": "Kinetic Heaps Priority Queue Moving Values Certificates",
+      "link": "https://www.spoj.com/problems/KINHEAP/",
+      "independent_difficulty": "Hard",
+      "description": "A kinetic heap maintains a priority queue of elements whose keys change linearly over time (key_i(t) = a_i*t + b_i). At each moment, the heap correctly identifies the current minimum. 'Certificates' are future times when the heap structure might change (element overtakes the current min); when a certificate expires, the heap fixes itself. Used in geometric sweep-line and moving-object problems.",
+      "prerequisite_data_structures": ["Binary Heap", "Priority Queue of Events"],
+      "prerequisite_algorithms_concepts": ["Kinetic Data Structures", "Certificate-Based Maintenance", "Event-Driven Simulation", "Heapify with Time Parameter"],
+      "learning_requirements": ["Each heap edge (parent, child) has a certificate: time when child's key < parent's key", "Maintain an event queue of certificate expiration times", "At each event: swap parent/child, update affected certificates", "Answer queries: current minimum is always heap root (valid until next event)"],
+      "tags": ["kinetic-heap", "kinetic-data-structure", "event-driven", "hard"],
+      "difficulty_reasoning": "Kinetic data structures are an advanced topic rarely covered in standard courses. Certificate management, event queue integration, and correct key function evaluation require deep understanding."
+    },
+
+    {
+      "serial": 551,
+      "code": "TREAPBST",
+      "title": "Implicit Treap Split Merge Sequence Operations",
+      "link": "https://www.spoj.com/problems/TREAPBST/",
+      "independent_difficulty": "Hard",
+      "description": "An implicit treap (treap indexed by implicit key = position in sequence) supports O(log n) split and merge operations on sequences. Operations: insert element at position i, delete element at position i, query aggregate of range [l,r], reverse range [l,r]. Each operation decomposes into O(log n) split/merge calls. The implicit treap generalizes balanced BST to sequences, equivalent to rope.",
+      "prerequisite_data_structures": ["Treap (Randomized BST)", "Implicit Key Treap"],
+      "prerequisite_algorithms_concepts": ["Implicit Treap Split/Merge", "Lazy Propagation in Treap", "Sequence Operations via BST", "Priority = Random Key for Balance"],
+      "learning_requirements": ["Maintain size, lazy_reverse, aggregate at each treap node", "Split(T, k): split into first k and remaining elements", "Merge(L, R): merge two treaps by priority", "Push lazy flag down before split/merge; pull aggregate up after"],
+      "tags": ["implicit-treap", "split-merge", "sequence-operations", "hard"],
+      "difficulty_reasoning": "Implicit treap is one of the most flexible data structures but requires implementing split/merge correctly with lazy propagation. Pointer management and lazy push-down order are error-prone."
+    },
+
+    {
+      "serial": 552,
+      "code": "SPLAYTREE",
+      "title": "Splay Tree Self-Adjusting BST Access Split Merge",
+      "link": "https://www.spoj.com/problems/SPLAYTREE/",
+      "independent_difficulty": "Hard",
+      "description": "A splay tree is a self-adjusting BST that splays (rotates to root) every accessed node. Amortized O(log n) per operation. Operations: insert, delete, find, split, merge, range aggregate. The splay operation uses zig, zig-zig, and zig-zag rotations. Splay trees are simpler than red-black trees for split/merge but harder to implement correctly with lazy propagation for sequence problems.",
+      "prerequisite_data_structures": ["BST", "Splay Tree with Lazy"],
+      "prerequisite_algorithms_concepts": ["Splay Operation (Zig/Zig-Zig/Zig-Zag)", "Amortized Analysis via Potential Function", "Lazy Propagation in Splay Tree"],
+      "learning_requirements": ["Implement splay(x): rotate x to root using zig/zig-zig/zig-zag", "Push lazy down before any rotation", "Split at key k: splay predecessor, detach right child", "Merge L and R: splay max of L, attach R as right child"],
+      "tags": ["splay-tree", "self-adjusting-bst", "amortized", "hard"],
+      "difficulty_reasoning": "Splay trees require implementing three rotation cases correctly. Lazy propagation in splay trees during rotations is especially error-prone. Among the hardest BST implementations."
+    },
+
+    {
+      "serial": 553,
+      "code": "CHDIV",
+      "title": "Convex Hull 3D Randomized Incremental Algorithm",
+      "link": "https://www.spoj.com/problems/CHDIV/",
+      "independent_difficulty": "Hard",
+      "description": "Compute the 3D convex hull of N points. The randomized incremental algorithm runs in O(n log n) expected. The output is a triangulated polyhedron. Key steps: (1) maintain a conflict graph linking points to visible faces, (2) for each new point, find all visible faces, remove them, and add new triangular faces, (3) update conflict graph. Applications: 3D Delaunay triangulation, furthest-site Voronoi.",
+      "prerequisite_data_structures": ["Doubly Connected Edge List (DCEL)", "Conflict Graph"],
+      "prerequisite_algorithms_concepts": ["3D Convex Hull (Randomized Incremental)", "Half-Space Intersection in 3D", "Conflict Graph Maintenance"],
+      "learning_requirements": ["Maintain DCEL for polyhedron faces/edges/vertices", "For each point: find visible faces via conflict list", "Remove visible faces; create new cone of triangles", "Update conflict lists for new faces in O(log n) expected per step"],
+      "tags": ["convex-hull-3d", "randomized-incremental", "computational-geometry", "hard"],
+      "difficulty_reasoning": "3D convex hull is substantially harder than 2D. The DCEL maintenance, conflict graph, and visibility queries require advanced computational geometry knowledge."
+    },
+
+    {
+      "serial": 554,
+      "code": "HPLANE",
+      "title": "Half-Plane Intersection Feasible Region Linear Programming 2D",
+      "link": "https://www.spoj.com/problems/HPLANE/",
+      "independent_difficulty": "Hard",
+      "description": "Given N half-planes (each defined by a linear inequality ax+by ≤ c), compute their intersection — a convex polygon (possibly empty or unbounded). The O(n log n) algorithm: sort half-planes by angle, use a deque-based sweep removing dominated half-planes. Used for: 2D linear programming, range intersection queries, minimum enclosing halfspace. The output polygon can have O(n) vertices.",
+      "prerequisite_data_structures": ["Deque of Half-Planes", "Convex Polygon"],
+      "prerequisite_algorithms_concepts": ["Half-Plane Intersection", "Deque-Based Sweep", "2D Linear Programming via Half-Planes", "Angular Sorting"],
+      "learning_requirements": ["Sort half-planes by direction angle", "Deque: maintain current feasible region as sorted wedge", "Remove back of deque if intersection of last two is outside new half-plane", "Remove front if intersection of first two is outside new half-plane", "Check remaining deque for empty intersection"],
+      "tags": ["half-plane-intersection", "computational-geometry", "2d-lp", "hard"],
+      "difficulty_reasoning": "Half-plane intersection requires careful angular sorting, deque maintenance with intersection checks, and handling degenerate cases (parallel half-planes, empty intersection). Among the hardest 2D geometry problems."
+    },
+
+    {
+      "serial": 555,
+      "code": "MINKSUM",
+      "title": "Minkowski Sum Two Convex Polygons Merge Sorted Edges",
+      "link": "https://www.spoj.com/problems/MINKSUM/",
+      "independent_difficulty": "Hard",
+      "description": "Compute the Minkowski sum of two convex polygons P and Q: the set of all points p+q where p∈P and q∈Q. The result is a convex polygon with at most |P|+|Q| vertices. Algorithm: rotate both polygons to start at the bottom-most vertex, merge their edge sequences sorted by angle (like merging two sorted arrays), accumulate edge vectors to build the result. O(|P|+|Q|).",
+      "prerequisite_data_structures": ["Convex Polygon (vertex list)", "Two-Pointer Merge"],
+      "prerequisite_algorithms_concepts": ["Minkowski Sum of Convex Polygons", "Edge Vector Merge by Angle", "Convex Polygon Properties"],
+      "learning_requirements": ["Extract edge vectors of both polygons (consecutive vertex differences)", "Rotate both to start at bottommost-leftmost vertex", "Merge edge vectors by polar angle (two-pointer on circular lists)", "Accumulate merged edges from starting point to get result polygon"],
+      "tags": ["minkowski-sum", "convex-polygon", "computational-geometry", "hard"],
+      "difficulty_reasoning": "Minkowski sum requires understanding polygon edge vector representation, polar angle merging, and correct starting point selection. Implementation with circular polygon indexing is tricky."
+    },
+
+    {
+      "serial": 556,
+      "code": "ROTCAL",
+      "title": "Rotating Calipers Diameter Antipodal Pair Convex Hull",
+      "link": "https://www.spoj.com/problems/ROTCAL/",
+      "independent_difficulty": "Hard",
+      "description": "Find the diameter (maximum distance between any two points) of a convex polygon using rotating calipers. After computing the convex hull, rotate a pair of parallel supporting lines (calipers) around the polygon, checking each antipodal pair — O(n) after O(n log n) hull. Rotating calipers generalizes to: minimum width, maximum width, largest empty rectangle, smallest enclosing rectangle.",
+      "prerequisite_data_structures": ["Convex Hull (sorted vertices)", "Two Pointers"],
+      "prerequisite_algorithms_concepts": ["Rotating Calipers", "Antipodal Pairs", "Convex Polygon Diameter", "Convex Hull Preprocessing"],
+      "learning_requirements": ["Compute convex hull first", "Initialize two pointers at antipodal vertices (farthest pair heuristic)", "Advance the pointer with smaller cross product (smaller angle rotation)", "Track maximum distance across all antipodal pairs"],
+      "tags": ["rotating-calipers", "convex-hull", "diameter", "computational-geometry", "hard"],
+      "difficulty_reasoning": "Rotating calipers is an advanced convex hull technique. Correctly identifying when to advance which caliper using cross product comparison, and handling polygon traversal, requires deep geometry knowledge."
+    },
+
+    {
+      "serial": 557,
+      "code": "GSUFFIX",
+      "title": "Generalized Suffix Array Multiple Strings LCP Separator",
+      "link": "https://www.spoj.com/problems/GSUFFIX/",
+      "independent_difficulty": "Hard",
+      "description": "Build a generalized suffix array for multiple strings by concatenating them with unique separator characters (outside the alphabet) and running the standard suffix array algorithm. LCP array entries spanning two different strings are 0 at the separator boundary. Applications: longest common substring of K strings, shortest common superstring, minimum rotation among strings.",
+      "prerequisite_data_structures": ["Suffix Array (generalized)", "LCP Array", "Sparse Table for RMQ"],
+      "prerequisite_algorithms_concepts": ["Generalized Suffix Array", "Separator-Based Concatenation", "Multi-String LCP Queries", "Kasai's Algorithm on Generalized SA"],
+      "learning_requirements": ["Concatenate strings with unique separators: s1$s2#s3@...", "Build suffix array on concatenated string", "Mark each suffix with its source string ID", "LCP between suffixes from different strings: min LCP array in SA range (via RMQ), but always ≤ min separator distance"],
+      "tags": ["generalized-suffix-array", "multi-string", "lcp", "hard"],
+      "difficulty_reasoning": "Generalized suffix array requires careful separator handling to prevent LCP from crossing string boundaries. Building and querying correctly across multiple strings adds complexity."
+    },
+
+    {
+      "serial": 558,
+      "code": "AHOCOMP",
+      "title": "Aho-Corasick with DP Pattern Matching Automaton State DP",
+      "link": "https://www.spoj.com/problems/AHOCOMP/",
+      "independent_difficulty": "Hard",
+      "description": "Build an Aho-Corasick automaton from K patterns and use it as a DP state machine: count strings of length L over alphabet Σ that contain at least one of the K patterns as a substring. DP states are (length, automaton_node); transitions follow automaton edges. Total states: O(L × total_pattern_length). Uses matrix exponentiation if L is very large (up to 10^18) to reduce to O(M^3 log L) where M = automaton size.",
+      "prerequisite_data_structures": ["Aho-Corasick Automaton", "DP Table", "Matrix Exponentiation"],
+      "prerequisite_algorithms_concepts": ["Aho-Corasick with DP", "Automaton State DP", "Matrix Exponentiation on Automaton", "Complement Counting (strings NOT containing patterns)"],
+      "learning_requirements": ["Build Aho-Corasick with failure links and output links", "DP: dp[i][node] = number of length-i strings reaching non-accepting node", "Complement: total strings - strings avoiding all patterns", "For large L: represent transitions as matrix, exponentiate"],
+      "tags": ["aho-corasick", "automaton-dp", "matrix-exponentiation", "string", "hard"],
+      "difficulty_reasoning": "Combining Aho-Corasick with DP and matrix exponentiation requires mastery of three separate advanced techniques. The automaton transition matrix setup and complement counting are subtle."
+    },
+
+    {
+      "serial": 559,
+      "code": "DICTCOMP",
+      "title": "Dictionary Compression LZ77 Suffix Array Longest Match",
+      "link": "https://www.spoj.com/problems/DICTCOMP/",
+      "independent_difficulty": "Hard",
+      "description": "Given a dictionary of words and a text, compress the text by replacing substrings with dictionary references. Uses suffix array on the dictionary to find the longest match for each position in the text. LZ77-style compression finds the longest prefix of text[i..] that appears in the dictionary. Suffix array with LCP RMQ gives O(n log n) or O(n log^2 n) total compression.",
+      "prerequisite_data_structures": ["Suffix Array (generalized)", "LCP Array + Sparse Table"],
+      "prerequisite_algorithms_concepts": ["Dictionary Compression", "LZ77 Compression", "Longest Match via Suffix Array", "Greedy Compression"],
+      "learning_requirements": ["Build suffix array on dictionary string", "For each position in text, binary search SA for longest matching prefix", "Use LCP-based binary search for efficient longest match finding", "Track total compression ratio and output compressed representation"],
+      "tags": ["lz77", "suffix-array", "compression", "hard"],
+      "difficulty_reasoning": "Combining suffix array-based longest match search with LZ77-style greedy compression requires deep understanding of suffix array operations and efficient substring search."
+    },
+
+    {
+      "serial": 560,
+      "code": "COUNTSTR",
+      "title": "Count Strings with Pattern Suffix Automaton Counting",
+      "link": "https://www.spoj.com/problems/COUNTSTR/",
+      "independent_difficulty": "Hard",
+      "description": "Build a suffix automaton (SAM) of a text string and count the number of substrings (with multiplicity) matching various queries. The SAM has O(n) states, each representing an equivalence class of substrings by their right-extension sets. The endpos size of each state = number of occurrences. Applications: count total distinct substrings, count occurrences of a pattern, lexicographically k-th substring.",
+      "prerequisite_data_structures": ["Suffix Automaton (SAM)", "DAG DP on SAM"],
+      "prerequisite_algorithms_concepts": ["Suffix Automaton Construction", "Endpos Sets", "DAG DP for Counting", "Suffix Link Tree"],
+      "learning_requirements": ["Build SAM: O(n) states, O(n) transitions", "Compute endpos sizes via suffix link tree DFS (leaf = 1, internal = sum of children)", "Count occurrences of pattern P: follow transitions, read final state's endpos size", "Distinct substrings: sum over all states of (len[v] - len[link[v]])"],
+      "tags": ["suffix-automaton", "sam", "counting", "hard"],
+      "difficulty_reasoning": "Suffix automaton construction is complex with O(n) states and careful suffix link management. Computing endpos sizes and using them for counting requires deep understanding of SAM theory."
+    },
+
+    {
+      "serial": 561,
+      "code": "EXPTREE",
+      "title": "Expression Tree Evaluation Parsing Recursive Descent",
+      "link": "https://www.spoj.com/problems/EXPTREE/",
+      "independent_difficulty": "Medium",
+      "description": "Parse and evaluate a mathematical expression given as a string, building an expression tree. Recursive descent parsing handles operator precedence naturally: expression → term (('+' | '-') term)*, term → factor (('*' | '/') factor)*, factor → number | '(' expression ')'. Build the AST and evaluate, or evaluate directly during parsing. Handles standard arithmetic with correct precedence and associativity.",
+      "prerequisite_data_structures": ["Expression Tree (AST)", "Stack"],
+      "prerequisite_algorithms_concepts": ["Recursive Descent Parsing", "Expression Evaluation", "Operator Precedence Grammar"],
+      "learning_requirements": ["Implement grammar: expr → term { (+|-) term }, term → factor { (*|/) factor }, factor → ['-'] (num | '(' expr ')')", "Parse left-to-right, build AST or evaluate inline", "Handle unary minus and operator precedence via grammar levels", "Evaluate AST recursively or iteratively"],
+      "tags": ["expression-tree", "recursive-descent", "parsing", "medium"],
+      "difficulty_reasoning": "Recursive descent parsing is a well-known technique. Medium because implementing correct precedence via grammar levels and handling all edge cases requires careful design."
+    },
+
+    {
+      "serial": 562,
+      "code": "DQUERY2",
+      "title": "D-Query II Online Distinct Values Range Mo's Sqrt",
+      "link": "https://www.spoj.com/problems/DQUERY2/",
+      "independent_difficulty": "Hard",
+      "description": "Extension of D-Query (offline) to online queries: each query is XOR-encoded with the previous answer. Cannot use Mo's offline. Online solutions: persistent segment tree over value space (O(n log n) build, O(log n) per query) or merge sort tree. For each position i, track the previous occurrence prev[i]; the distinct count in [l,r] = count of positions i in [l,r] where prev[i] < l. This is a 2D dominance count solvable online with persistent BIT.",
+      "prerequisite_data_structures": ["Persistent Segment Tree or BIT", "Previous Occurrence Array"],
+      "prerequisite_algorithms_concepts": ["Online Distinct Count Range Query", "Persistent Data Structure", "2D Point Dominance Online"],
+      "learning_requirements": ["Precompute prev[i] = last position before i where a[i] appeared (or 0)", "Build persistent BIT/seg tree: version r = insert position i with key prev[i]", "Query [l,r]: in version r, count keys < l (positions with prev < l, i.e., first occurrence in [l,r])", "Decode XOR-encoded online queries"],
+      "tags": ["persistent-segment-tree", "distinct-range", "online", "hard"],
+      "difficulty_reasoning": "Online distinct range count via persistent segment tree requires understanding the prev-occurrence reformulation and persistent data structure queries. The online encoding adds additional complexity."
+    },
+
+    {
+      "serial": 563,
+      "code": "HLDXOR",
+      "title": "HLD XOR Path Queries Segment Tree Range XOR",
+      "link": "https://www.spoj.com/problems/HLDXOR/",
+      "independent_difficulty": "Hard",
+      "description": "A weighted tree with XOR edge weights. Support: (1) update edge weight, (2) query XOR of all edge weights on path from u to v. Uses Heavy-Light Decomposition to reduce path to O(log n) contiguous segments in the HLD linearization, then a segment tree with XOR operations (no lazy needed, since XOR is self-inverse) handles each segment query in O(log n). Total O(log^2 n) per query.",
+      "prerequisite_data_structures": ["Heavy-Light Decomposition", "Segment Tree (XOR)"],
+      "prerequisite_algorithms_concepts": ["HLD Path XOR Query", "Segment Tree XOR (no lazy)", "Edge Weight to Node Mapping"],
+      "learning_requirements": ["Map edge (u,v) to child node (deeper of u,v) in HLD", "Build segment tree supporting point update and range XOR query", "HLD path query: process O(log n) chains, XOR their contributions", "XOR is associative, commutative, self-inverse → easy range queries"],
+      "tags": ["hld", "xor", "segment-tree", "path-query", "hard"],
+      "difficulty_reasoning": "HLD with XOR is simpler than HLD with sum+lazy (XOR is self-inverse so no lazy needed), but the composition of HLD and segment tree, plus edge-to-node mapping, makes this Hard overall."
+    },
+
+    {
+      "serial": 564,
+      "code": "TREEISO",
+      "title": "Tree Isomorphism AHU Canonical Hash Rooted Unrooted",
+      "link": "https://www.spoj.com/problems/TREEISO/",
+      "independent_difficulty": "Hard",
+      "description": "Determine if two trees are isomorphic (structurally identical up to relabeling). For rooted trees: AHU (Aho-Hopcroft-Ullman) assigns canonical hashes bottom-up. Canonicalize children's hashes in sorted order; use hash map to assign integer labels. Two trees are isomorphic iff their root hashes match. For unrooted trees: find the center(s) (via leaf removal), root at center, apply rooted algorithm. O(n log n).",
+      "prerequisite_data_structures": ["Hash Map", "Tree (adjacency list)"],
+      "prerequisite_algorithms_concepts": ["Tree Isomorphism", "AHU Algorithm", "Canonical Tree Hash", "Tree Center Finding"],
+      "learning_requirements": ["Find tree center(s): iteratively remove leaves until ≤ 2 nodes remain", "Root both trees at center", "DFS: compute canonical hash = sorted tuple of children hashes (mapped to integers)", "Compare root hashes of both trees"],
+      "tags": ["tree-isomorphism", "ahu", "canonical-hash", "hard"],
+      "difficulty_reasoning": "Tree isomorphism via AHU requires canonical hash assignment, sorted child hash tuples, and hash-map-based integer mapping. Handling unrooted trees adds the center-finding step."
+    },
+
+    {
+      "serial": 565,
+      "code": "DIGROOT",
+      "title": "Digital Root Repeated Digit Sum Congruence mod 9",
+      "link": "https://www.spoj.com/problems/DIGROOT/",
+      "independent_difficulty": "Easy",
+      "description": "The digital root of a positive integer n is the single digit obtained by repeatedly summing its digits until one digit remains. Formula: digital_root(n) = 1 + (n-1) mod 9 (for n > 0); digital_root(0) = 0. This follows from the congruence n ≡ digit_sum(n) (mod 9). O(1) per query after understanding the formula.",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Digital Root", "Modular Arithmetic mod 9", "Congruence of Digit Sum"],
+      "learning_requirements": ["For n=0: answer is 0", "For n>0: answer is 1 + (n-1) % 9 (equivalently: n%9 == 0 ? 9 : n%9)", "Understand derivation: each power of 10 ≡ 1 (mod 9), so digit sum ≡ n (mod 9)", "Handle very large n given as string: compute n mod 9 via digit sum"],
+      "tags": ["digital-root", "modular-arithmetic", "easy"],
+      "difficulty_reasoning": "Digital root has a closed-form O(1) formula. Easy once the mod-9 congruence is understood."
+    },
+
+    {
+      "serial": 566,
+      "code": "FLOW007",
+      "title": "Maximum Flow Network Dinic BFS DFS Augmentation",
+      "link": "https://www.spoj.com/problems/FLOW007/",
+      "independent_difficulty": "Medium",
+      "description": "Find the maximum flow in a directed network from source s to sink t using Dinic's algorithm. Dinic's builds a level graph via BFS, then finds blocking flows via DFS using the current_edge optimization. Time complexity: O(V^2 · E) general, O(E √V) for unit graphs, O(V^(2/3) · E) for unit-capacity. Vastly better than Ford-Fulkerson for dense graphs.",
+      "prerequisite_data_structures": ["Flow Network (adjacency list)", "Level Array (BFS)", "Current Edge Pointer"],
+      "prerequisite_algorithms_concepts": ["Dinic's Algorithm", "Level Graph BFS", "Blocking Flow DFS", "Current Edge Optimization"],
+      "learning_requirements": ["BFS to compute level[v] from source", "DFS blocking flow: follow only edges to level+1, use current edge pointer", "Repeat BFS+DFS until sink is unreachable", "Use reverse edge indexing: edge[i]'s reverse is edge[i^1]"],
+      "tags": ["max-flow", "dinic", "blocking-flow", "medium"],
+      "difficulty_reasoning": "Dinic's algorithm is the standard max-flow implementation. Medium because the level graph, current edge optimization, and DFS blocking flow must all be implemented correctly."
+    },
+
+    {
+      "serial": 567,
+      "code": "MMATCH",
+      "title": "Maximum Bipartite Matching Hopcroft-Karp O(E√V)",
+      "link": "https://www.spoj.com/problems/MMATCH/",
+      "independent_difficulty": "Medium",
+      "description": "Find maximum matching in a bipartite graph using Hopcroft-Karp algorithm. Like Dinic's for unit-capacity bipartite graphs: BFS finds shortest augmenting paths layer by layer; DFS augments along them. Each BFS phase increases matching by the set of vertex-disjoint shortest augmenting paths. Number of phases: O(√V), each O(E) → total O(E√V). Much faster than simple DFS augmentation O(VE).",
+      "prerequisite_data_structures": ["Bipartite Graph (adjacency list)", "Matching Array", "Level Array"],
+      "prerequisite_algorithms_concepts": ["Hopcroft-Karp Algorithm", "Augmenting Path BFS/DFS", "Bipartite Matching"],
+      "learning_requirements": ["BFS from all unmatched left nodes to find shortest augmenting path lengths", "DFS: try to augment along level-graph paths", "Repeat BFS+DFS until no augmenting path found", "O(√V) phases, O(E) per phase"],
+      "tags": ["bipartite-matching", "hopcroft-karp", "medium"],
+      "difficulty_reasoning": "Hopcroft-Karp is the standard efficient bipartite matching algorithm. Medium because the BFS phase discovery and DFS augmentation must be carefully integrated."
+    },
+
+    {
+      "serial": 568,
+      "code": "STPATH",
+      "title": "Shortest Path Bellman-Ford SPFA Negative Weights",
+      "link": "https://www.spoj.com/problems/STPATH/",
+      "independent_difficulty": "Medium",
+      "description": "Single-source shortest path with possibly negative edge weights (but no negative cycles). Bellman-Ford: relax all edges n-1 times, O(VE). SPFA (Shortest Path Faster Algorithm): queue-based Bellman-Ford relaxing only vertices whose distance changed, average O(E) but worst-case O(VE). Both detect negative cycles (a vertex relaxed in the n-th iteration implies a negative cycle).",
+      "prerequisite_data_structures": ["Adjacency List Graph", "Distance Array", "Queue (SPFA)"],
+      "prerequisite_algorithms_concepts": ["Bellman-Ford Algorithm", "SPFA", "Negative Cycle Detection", "Relaxation"],
+      "learning_requirements": ["Bellman-Ford: n-1 rounds of all-edge relaxation", "SPFA: queue of updated nodes, relax neighbors, re-add if updated", "Negative cycle: n-th Bellman-Ford round relaxes a node → cycle detected", "In SPFA: a node queued n times → negative cycle"],
+      "tags": ["bellman-ford", "spfa", "negative-weights", "shortest-path", "medium"],
+      "difficulty_reasoning": "Bellman-Ford and SPFA are standard algorithms. Medium because negative edge handling, negative cycle detection, and SPFA queue management require careful implementation."
+    },
+
+    {
+      "serial": 569,
+      "code": "TRIOMINO",
+      "title": "Triomino Tiling L-Shaped Divide and Conquer Recursion",
+      "link": "https://www.spoj.com/problems/TRIOMINO/",
+      "independent_difficulty": "Medium",
+      "description": "Tile a 2^n × 2^n board with one missing cell using L-shaped triominoes. The classic divide-and-conquer proof: split into four 2^(n-1) × 2^(n-1) quadrants; the missing cell is in one quadrant. Place an L-triomino at the center covering one cell from the other three quadrants. Recurse on all four quadrants each with exactly one 'missing' cell. O(4^n) = O(n^2) tile placements.",
+      "prerequisite_data_structures": ["2D Grid Array"],
+      "prerequisite_algorithms_concepts": ["Triomino Tiling", "Divide and Conquer on Grid", "Recursive Construction"],
+      "learning_requirements": ["Implement divide(r, c, mr, mc, size): tile (r,c) to (r+size-1, c+size-1) with missing cell at (mr,mc)", "Find quadrant of missing cell; place center L-triomino", "Recurse on four quadrants each with one 'missing' cell", "Number tiles 1 to (4^n-1)/3 and output grid"],
+      "tags": ["divide-and-conquer", "triomino", "grid", "medium"],
+      "difficulty_reasoning": "Triomino tiling is a beautiful recursive construction. Medium because the four-quadrant recursion and center L-placement must be implemented correctly with correct cell mapping."
+    },
+
+    {
+      "serial": 570,
+      "code": "ARITH",
+      "title": "Arithmetic Expression Evaluation Large Numbers Precision",
+      "link": "https://www.spoj.com/problems/ARITH/",
+      "independent_difficulty": "Medium",
+      "description": "Evaluate complex arithmetic expressions involving very large integers or high-precision decimals. Requires big integer or arbitrary precision arithmetic combined with a correct expression parser (shunting-yard or recursive descent). Tests the combination of parsing correctness and arithmetic precision — neither alone is the full challenge.",
+      "prerequisite_data_structures": ["Big Integer / Python Decimal", "Stack / Expression Tree"],
+      "prerequisite_algorithms_concepts": ["Expression Parsing", "Big Integer Arithmetic", "Operator Precedence"],
+      "learning_requirements": ["Parse expression correctly with precedence and associativity", "Handle big integers (Python natively; C++ requires implementation)", "Evaluate division carefully (integer vs floating-point)", "Output in required format (trimmed, rounded, exact)"],
+      "tags": ["expression-parsing", "big-integer", "precision", "medium"],
+      "difficulty_reasoning": "Combining expression parsing with big integer arithmetic is moderately challenging. Medium because Python handles big integers natively, but C++ requires extra implementation."
+    },
+
+    {
+      "serial": 571,
+      "code": "NTTMOD",
+      "title": "Number Theoretic Transform NTT Polynomial Multiply mod p",
+      "link": "https://www.spoj.com/problems/NTTMOD/",
+      "independent_difficulty": "Hard",
+      "description": "Multiply two polynomials modulo a prime p using the Number Theoretic Transform (NTT) — an FFT-like algorithm over finite fields. NTT works when p = c·2^k + 1 (NTT-friendly primes like 998244353 = 119·2^23+1). Uses a primitive root g of p as the analogue of the complex root of unity. O(n log n) with exact integer arithmetic, avoiding floating-point precision issues of FFT.",
+      "prerequisite_data_structures": ["Array (polynomial coefficients)", "Modular Arithmetic"],
+      "prerequisite_algorithms_concepts": ["Number Theoretic Transform (NTT)", "FFT over Finite Fields", "Primitive Root of NTT Prime", "Butterfly Operation mod p"],
+      "learning_requirements": ["Verify p = c·2^k+1 and find primitive root g", "NTT: replace e^(2πi/n) with g^((p-1)/n) mod p", "Implement butterfly (Cooley-Tukey) with modular arithmetic", "Inverse NTT: use g^(-(p-1)/n) and divide by n (multiply by modular inverse of n)"],
+      "tags": ["ntt", "polynomial-multiplication", "finite-field", "hard"],
+      "difficulty_reasoning": "NTT requires understanding of NTT-friendly primes, primitive roots, butterfly operations with modular arithmetic. More complex than FFT due to modular field arithmetic."
+    },
+
+    {
+      "serial": 572,
+      "code": "POLYPRD",
+      "title": "Polynomial Multiplication Product Multiply FFT NTT",
+      "link": "https://www.spoj.com/problems/POLYPRD/",
+      "independent_difficulty": "Hard",
+      "description": "Multiply two polynomials of degree up to 10^5, outputting all coefficients. If coefficients are small integers, use NTT mod 998244353 for exact arithmetic. If large, use 3-NTT (split into three 32-bit pieces) or floating-point FFT with rounding. Tests practical polynomial multiplication implementation. Applications: counting paths, power series operations, generating functions.",
+      "prerequisite_data_structures": ["Polynomial Coefficient Array"],
+      "prerequisite_algorithms_concepts": ["FFT Polynomial Multiplication", "NTT for Exact Integer Multiplication", "3-NTT for Large Coefficients", "Convolution Theorem"],
+      "learning_requirements": ["Implement FFT (Cooley-Tukey) for floating-point or NTT for modular", "Pad both polynomials to power of 2", "Transform, pointwise multiply, inverse transform", "Round floating-point results for exact integer output"],
+      "tags": ["fft", "ntt", "polynomial-multiplication", "hard"],
+      "difficulty_reasoning": "Practical FFT/NTT implementation requires correct butterfly indexing, padding, and inverse transform normalization. For large coefficients, 3-NTT splitting adds further complexity."
+    },
+
+    {
+      "serial": 573,
+      "code": "POLYINV",
+      "title": "Polynomial Inverse Modulo x^n Newton's Method O(n log n)",
+      "link": "https://www.spoj.com/problems/POLYINV/",
+      "independent_difficulty": "Hard",
+      "description": "Compute the inverse of polynomial A(x) modulo x^n: find B(x) such that A(x)·B(x) ≡ 1 (mod x^n). Newton's method on polynomials: start with B_1 ≡ A(0)^{-1} (mod x), then iterate B_{2k} = B_k · (2 - A · B_k) (mod x^{2k}) doubling the precision each step. O(n log n) total using NTT for each polynomial multiplication. Foundation for polynomial operations: division, square root, exp, log.",
+      "prerequisite_data_structures": ["NTT / FFT Polynomial Multiplication"],
+      "prerequisite_algorithms_concepts": ["Polynomial Inverse Newton's Method", "Polynomial Newton Iteration", "Modular Polynomial Arithmetic"],
+      "learning_requirements": ["Base: B_1 = inverse of A[0] modulo field prime", "Iterate: B_{2k} = 2*B_k - A*B_k^2 (mod x^{2k})", "Use NTT for O(n log n) polynomial multiplication at each step", "Total cost: O(n log n) by geometric series of NTT sizes"],
+      "tags": ["polynomial-inverse", "newton-iteration", "ntt", "hard"],
+      "difficulty_reasoning": "Polynomial inverse via Newton's method requires chaining multiple NTT multiplications with correct modular truncation. Understanding convergence and implementation details is graduate-level."
+    },
+
+    {
+      "serial": 574,
+      "code": "LOGPOLY",
+      "title": "Formal Power Series Log Exp Derivative Integration NTT",
+      "link": "https://www.spoj.com/problems/LOGPOLY/",
+      "independent_difficulty": "Hard",
+      "description": "Compute ln(A(x)) and exp(A(x)) for formal power series A(x) modulo x^n. ln(A) = integral of A'/A; exp(A) via Newton's method: B_{2k} = B_k·(1 - ln(B_k) + A) mod x^{2k}. Requires polynomial inverse + derivative + integration + NTT multiplication. These operations are the foundation of generating function algorithms in competitive programming.",
+      "prerequisite_data_structures": ["NTT + Polynomial Inverse + Derivative + Integral"],
+      "prerequisite_algorithms_concepts": ["Formal Power Series ln/exp", "Newton's Method for Polynomial exp", "Polynomial Derivative and Integration", "Generating Functions"],
+      "learning_requirements": ["Derivative: shift coefficients; D(sum a_i x^i) = sum i*a_i x^{i-1}", "Integration: I(sum a_i x^i) = sum a_i/(i+1) x^{i+1}", "ln(A) = integral(A'/A) using polynomial inverse and NTT", "exp(A): Newton iteration with ln; O(n log n) per step"],
+      "tags": ["formal-power-series", "polynomial-exp-log", "ntt", "hard"],
+      "difficulty_reasoning": "Formal power series exp/log are among the most advanced polynomial operations. They compose Newton iteration, inverse, derivative, and integration — each individually complex."
+    },
+
+    {
+      "serial": 575,
+      "code": "MATDET",
+      "title": "Matrix Determinant Gaussian Elimination mod p",
+      "link": "https://www.spoj.com/problems/MATDET/",
+      "independent_difficulty": "Hard",
+      "description": "Compute the determinant of an N×N matrix modulo a prime p using Gaussian elimination. Eliminate columns using modular division (multiply by modular inverse), tracking row swaps (each swap flips sign). Handle singular matrices (det = 0). For non-modular determinants with large integers, use fraction-free Bareiss algorithm. Applications: linear algebra, permanent via inclusion-exclusion, counting spanning trees.",
+      "prerequisite_data_structures": ["N×N Matrix"],
+      "prerequisite_algorithms_concepts": ["Gaussian Elimination mod p", "Bareiss Algorithm (fraction-free)", "Modular Inverse for Pivot", "Sign Tracking for Row Swaps"],
+      "learning_requirements": ["Gaussian elimination: for each column, find pivot row, eliminate below", "Each row swap: flip determinant sign", "Modular division: multiply by modular inverse of pivot", "Product of diagonal elements × sign = determinant mod p"],
+      "tags": ["gaussian-elimination", "determinant", "modular-arithmetic", "hard"],
+      "difficulty_reasoning": "Modular Gaussian elimination requires careful pivot selection, modular inverse computation, and sign tracking. Bareiss for non-modular is even more complex to keep integers exact."
+    },
+
+    {
+      "serial": 576,
+      "code": "MATRANK",
+      "title": "Matrix Rank Gaussian Elimination over GF(2) Bitset",
+      "link": "https://www.spoj.com/problems/MATRANK/",
+      "independent_difficulty": "Hard",
+      "description": "Compute the rank of a matrix over GF(2) (binary field: arithmetic mod 2). Each row is a bitset; elimination uses XOR instead of subtraction. Bitset optimization reduces each elimination step from O(n) to O(n/64), giving O(n^3/64) total. Applications: linear XOR basis, number of solutions to XOR linear system, XOR spanning forest.",
+      "prerequisite_data_structures": ["Matrix over GF(2)", "Bitset Rows"],
+      "prerequisite_algorithms_concepts": ["Gaussian Elimination over GF(2)", "XOR Operations", "Bitset Optimization O(n^3/64)", "Linear Algebra over Binary Field"],
+      "learning_requirements": ["Represent each row as a bitset", "Elimination: find pivot row (first set bit in column), XOR into all other rows with that bit set", "Rank = number of non-zero rows after elimination", "Bitset XOR row operations: O(n/64) per elimination step"],
+      "tags": ["gaussian-elimination", "gf2", "bitset", "matrix-rank", "hard"],
+      "difficulty_reasoning": "GF(2) Gaussian elimination with bitsets is a powerful technique for XOR-based linear algebra. Combining bitset optimization with correct pivot finding and elimination order is non-trivial."
+    },
+
+    {
+      "serial": 577,
+      "code": "CHEFEXQ",
+      "title": "Chef and XOR Queries Square Root Decomposition Update Query",
+      "link": "https://www.spoj.com/problems/CHEFEXQ/",
+      "independent_difficulty": "Medium",
+      "description": "Support range XOR update (XOR every element in [l,r] with a value v) and range XOR query on an array. A standard segment tree with lazy XOR handles this in O(log n). Alternatively, sqrt decomposition: maintain block-level XOR laziness and element-level values; update: full blocks flip lazy, partial blocks update elements; query: aggregate block lazy and element values. O(√n) per operation.",
+      "prerequisite_data_structures": ["Segment Tree with Lazy (XOR)", "Sqrt Decomposition"],
+      "prerequisite_algorithms_concepts": ["Range XOR Update and Query", "Lazy Propagation (XOR)", "Sqrt Decomposition Range Operations"],
+      "learning_requirements": ["Lazy XOR: push down XOR tag to children (XOR is self-cancelling)", "Segment tree: standard range update range query with XOR aggregation", "Sqrt alternative: block_xor lazy for full blocks, direct element XOR for partial", "Query: XOR block lazies with individual elements in range"],
+      "tags": ["range-xor", "lazy-propagation", "sqrt-decomposition", "medium"],
+      "difficulty_reasoning": "Range XOR with lazy propagation is simpler than range add because XOR is self-inverse. Medium because the lazy push-down and merge logic needs careful implementation."
+    },
+
+    {
+      "serial": 578,
+      "code": "LUCIFER",
+      "title": "Lucas' Theorem Binomial Coefficient mod Prime Combination",
+      "link": "https://www.spoj.com/problems/LUCIFER/",
+      "independent_difficulty": "Medium",
+      "description": "Compute C(n, k) mod p for large n, k and prime p. Lucas' theorem: C(n, k) mod p = product of C(n_i, k_i) mod p where n_i and k_i are digits of n and k in base p. Each factor C(n_i, k_i) is computed with precomputed factorials mod p. For prime powers p^q (not prime), use Granville's generalization or Andrew Granville's algorithm.",
+      "prerequisite_data_structures": ["Precomputed Factorials mod p", "Modular Inverse Array"],
+      "prerequisite_algorithms_concepts": ["Lucas' Theorem", "Binomial Coefficient mod Prime", "Base-p Digit Decomposition"],
+      "learning_requirements": ["Precompute fact[0..p-1] and inv_fact[0..p-1] mod p", "C(n,k) mod p: decompose n, k into base-p digits n_i, k_i", "Multiply C(n_i, k_i) mod p for each digit position", "If k_i > n_i for any position: C(n,k) ≡ 0 (mod p)"],
+      "tags": ["lucas-theorem", "binomial-coefficient", "modular-arithmetic", "medium"],
+      "difficulty_reasoning": "Lucas' theorem is a well-documented technique. Medium because correct base-p decomposition and factorial precomputation need to be implemented together correctly."
+    },
+
+    {
+      "serial": 579,
+      "code": "POLYTREE",
+      "title": "Counting Labeled Trees Prüfer Sequence Cayley's Formula",
+      "link": "https://www.spoj.com/problems/POLYTREE/",
+      "independent_difficulty": "Medium",
+      "description": "Count the number of distinct labeled trees on n vertices: Cayley's formula gives n^{n-2}. More generally, count trees with specific degree constraints using Prüfer sequences: a Prüfer sequence of length n-2 where each element is in [1,n] bijectively corresponds to a labeled tree. The degree of vertex i = (number of times i appears in sequence) + 1. Used for counting spanning trees with degree constraints.",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Cayley's Formula", "Prüfer Sequence", "Tree Counting by Degree Sequence", "Multinomial Coefficient"],
+      "learning_requirements": ["Cayley: n^{n-2} labeled trees on n vertices", "Prüfer sequence: encode tree as sequence; decode to reconstruct tree", "Degree constraint: number of trees where deg[i]=d[i] = (n-2)! / product((d[i]-1)!) via multinomial", "Compute mod large prime using modular factorials"],
+      "tags": ["cayley-formula", "prufer-sequence", "tree-counting", "medium"],
+      "difficulty_reasoning": "Cayley's formula is straightforward. The Prüfer sequence encoding/decoding and degree-constrained counting require deeper combinatorial understanding."
+    },
+
+    {
+      "serial": 580,
+      "code": "TWOFL",
+      "title": "Two-Commodity Flow Max Flow Planar Duality",
+      "link": "https://www.spoj.com/problems/TWOFL/",
+      "independent_difficulty": "Hard",
+      "description": "Find the maximum flow of two commodities simultaneously in a planar undirected graph from source-sink pairs (s1,t1) and (s2,t2). In planar graphs, two-commodity flow = shortest path in dual graph between faces containing s1t1 and s2t2. This elegant duality reduces a hard multi-commodity problem (NP-hard in general) to a polynomial planar algorithm via planar graph duality.",
+      "prerequisite_data_structures": ["Planar Graph Embedding", "Dual Graph", "Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Two-Commodity Flow in Planar Graphs", "Planar Graph Duality", "Min Cut via Dual Shortest Path", "Planar Embedding"],
+      "learning_requirements": ["Compute planar embedding and identify faces", "Build dual graph with edge weights", "Identify which faces contain s1-t1 and s2-t2 boundary edges", "Run Dijkstra on dual for shortest path = max two-commodity flow"],
+      "tags": ["two-commodity-flow", "planar-graph", "duality", "hard"],
+      "difficulty_reasoning": "Two-commodity planar flow via duality is a beautiful but advanced result. Requires planar embedding, face computation, dual graph construction, and the theoretical insight."
+    },
+
+    {
+      "serial": 581,
+      "code": "BALLFALL",
+      "title": "Falling Ball Simulation Segment Intersections Event Queue",
+      "link": "https://www.spoj.com/problems/BALLFALL/",
+      "independent_difficulty": "Medium",
+      "description": "Simulate a ball falling through horizontal line segments. The ball falls vertically until hitting a segment, then slides to the lower endpoint and falls again. For each starting column, find the final resting position or determine the ball falls off. Use segment tree or binary search over y-coordinate to find the next segment hit. O(n log n) per ball or O(n log n) preprocessing + O(log n) per query.",
+      "prerequisite_data_structures": ["Segment Tree (y-coordinate)", "Sorted Events"],
+      "prerequisite_algorithms_concepts": ["Falling Ball Simulation", "Next Segment Below a Point", "Sweep Line"],
+      "learning_requirements": ["For each ball at x, find highest segment covering x, below current y", "Use coordinate-compressed segment tree or sorted interval list per x", "Simulate: land on segment, slide to lower end, update x and y, repeat", "Memoize intermediate states to avoid re-simulation"],
+      "tags": ["simulation", "segment-tree", "sweep-line", "medium"],
+      "difficulty_reasoning": "Falling ball simulation with correct segment lookup and memoization of visited states is moderately complex. The key challenge is efficiently finding the next segment below a given point."
+    },
+
+    {
+      "serial": 582,
+      "code": "CBISQ",
+      "title": "Count Binary Indexed Squares Bit Manipulation Sum",
+      "link": "https://www.spoj.com/problems/CBISQ/",
+      "independent_difficulty": "Medium",
+      "description": "Count numbers in a range [L, R] satisfying a bit-manipulation property (e.g., numbers whose digit sum in some base equals a perfect square, or numbers whose binary representation forms a square pattern). Digit DP over binary/decimal representation counts valid numbers in O(log n · states) per query. The specific bit/digit property defines the DP state.",
+      "prerequisite_data_structures": ["Digit DP Table"],
+      "prerequisite_algorithms_concepts": ["Digit DP", "Binary Representation", "Counting in Ranges via DP"],
+      "learning_requirements": ["Define DP states: (position, tight_bound, current_sum/pattern)", "For each digit position, choose 0 or 1 (binary) or 0-9 (decimal)", "Tight constraint: if still bounded by N", "Memoize and return count of valid completions"],
+      "tags": ["digit-dp", "bit-manipulation", "counting", "medium"],
+      "difficulty_reasoning": "Digit DP is a well-documented technique for range counting. Medium because the specific bit property determines the DP state space, requiring careful problem-specific formulation."
+    },
+
+    {
+      "serial": 583,
+      "code": "MINMOVE",
+      "title": "Minimum Moves Sorting BFS State Permutation Pancake",
+      "link": "https://www.spoj.com/problems/MINMOVE/",
+      "independent_difficulty": "Medium",
+      "description": "Find the minimum number of operations (e.g., adjacent swaps, pancake flips, or cyclic rotations) to sort a permutation. For adjacent swaps: answer = number of inversions. For pancake sorting: iterative flip to place largest element, O(2n) flips total. For cyclic rotation minimum moves: convert to cycle decomposition; answer = n - number_of_cycles. Depends on allowed operations.",
+      "prerequisite_data_structures": ["Permutation Array"],
+      "prerequisite_algorithms_concepts": ["Inversion Count", "Cycle Decomposition of Permutation", "Pancake Sorting", "Minimum Transpositions"],
+      "learning_requirements": ["Identify allowed operation type from problem", "Inversions → adjacent swap count via merge sort", "Cycle decomposition: min transpositions = n - #cycles", "Pancake: simulate optimal flip strategy"],
+      "tags": ["permutation", "inversion-count", "cycle-decomposition", "medium"],
+      "difficulty_reasoning": "The specific type of move operation determines the algorithm. Recognizing which formula applies and implementing the corresponding count correctly is the core challenge."
+    },
+
+    {
+      "serial": 584,
+      "code": "ROOTED",
+      "title": "Rooted Tree Modification Queries Euler Tour LCA",
+      "link": "https://www.spoj.com/problems/ROOTED/",
+      "independent_difficulty": "Hard",
+      "description": "A rooted tree with queries: (1) change root to a different node, (2) query subtree sum after rerooting. Rerooting queries are answered using Euler tour + difference arrays or HLD. Key insight: when re-rooted at r, the subtree of v is either its original subtree (if r is not in v's subtree) or the complement (if r is in v's subtree). LCA between old root, new root, and v determines which case applies.",
+      "prerequisite_data_structures": ["Euler Tour", "Fenwick Tree", "LCA Sparse Table"],
+      "prerequisite_algorithms_concepts": ["Virtual Rerooting", "Euler Tour for Subtree Queries", "LCA for Root Change Case Detection"],
+      "learning_requirements": ["Euler tour: in[v] and out[v] define subtree range", "Subtree sum of v with root r: if r not in original subtree of v → sum(in[v], out[v]); else → total - sum(in[v], out[v])", "Check if r is in subtree of v: in[v] ≤ in[r] ≤ out[v]", "Use Fenwick tree for prefix sum queries"],
+      "tags": ["rerooting", "euler-tour", "lca", "subtree-query", "hard"],
+      "difficulty_reasoning": "Rerooting subtree queries require the case analysis (is new root inside the original subtree of v?) using LCA and Euler tour. This combination makes it a Hard problem."
+    },
+
+    {
+      "serial": 585,
+      "code": "NUMGRAPH",
+      "title": "Number of Spanning Trees Matrix Tree Kirchhoff Theorem",
+      "link": "https://www.spoj.com/problems/NUMGRAPH/",
+      "independent_difficulty": "Hard",
+      "description": "Count the number of spanning trees of a graph using Kirchhoff's (Matrix Tree) Theorem: the count equals any cofactor of the Laplacian matrix L = D - A (D = degree matrix, A = adjacency matrix). Compute det(L') where L' is L with row/column i deleted, using Gaussian elimination. For modular count: use Gaussian elimination mod p. O(n^3) per query.",
+      "prerequisite_data_structures": ["Laplacian Matrix (n×n)"],
+      "prerequisite_algorithms_concepts": ["Kirchhoff's Matrix Tree Theorem", "Laplacian Matrix", "Gaussian Elimination for Determinant", "Modular Determinant"],
+      "learning_requirements": ["Construct Laplacian: L[i][i] = degree[i], L[i][j] = -adj[i][j]", "Delete any row and column (e.g., row/col 0)", "Compute determinant of (n-1)×(n-1) matrix via Gaussian elimination", "For weighted graphs: each edge of weight w contributes w to off-diagonal entries"],
+      "tags": ["kirchhoff-theorem", "matrix-tree", "laplacian", "determinant", "hard"],
+      "difficulty_reasoning": "Kirchhoff's theorem requires constructing the Laplacian and computing a determinant via Gaussian elimination. For large n and modular arithmetic, both steps must be implemented precisely."
+    },
+
+    {
+      "serial": 586,
+      "code": "TCOUNT",
+      "title": "Triangle Count in Graph Edge Orientation Matrix Multiply",
+      "link": "https://www.spoj.com/problems/TCOUNT/",
+      "independent_difficulty": "Hard",
+      "description": "Count the number of triangles in an undirected graph. Method 1: for each edge (u,v), count common neighbors → O(m√m). Method 2: matrix multiplication A^3; trace/6 = triangles → O(n^3). Method 3: orient all edges from low to high degree; for each edge (u,v), intersect adjacency lists → O(m√m). For dense graphs, A^3 with bitset optimization → O(n^3/64). Adjacency matrix trace: tr(A^3)/6.",
+      "prerequisite_data_structures": ["Adjacency Matrix / Adjacency List", "Bitset (for dense)"],
+      "prerequisite_algorithms_concepts": ["Triangle Counting", "Edge Orientation by Degree", "Matrix Multiplication A^3", "Bitset-Optimized Matrix Multiply"],
+      "learning_requirements": ["Method: orient edges u→v if deg[u]<deg[v] (or by ID if equal)", "For each (u→v): count vertices w with w→u and w→v", "Alternative: A^3[i][i] sums paths of length 3 from i back to i → divide by 6", "Bitset: bool matrix multiply, A^2 = A*A, then sum A&A^2 along diagonal"],
+      "tags": ["triangle-count", "edge-orientation", "matrix-multiply", "bitset", "hard"],
+      "difficulty_reasoning": "Triangle counting requires choosing the right algorithm based on graph density. The edge orientation O(m√m) method is elegant but requires understanding why it works. Matrix multiply needs bitset optimization for dense graphs."
+    },
+
+    {
+      "serial": 587,
+      "code": "BIPART",
+      "title": "Bipartiteness Check 2-Coloring BFS Odd Cycle Detection",
+      "link": "https://www.spoj.com/problems/BIPART/",
+      "independent_difficulty": "Easy",
+      "description": "Determine if an undirected graph is bipartite (2-colorable). BFS/DFS from each unvisited node: assign alternating colors; if a neighbor has the same color, the graph is not bipartite. Equivalently: a graph is bipartite iff it contains no odd-length cycle. O(V+E). Multiple connected components: repeat from each unvisited node.",
+      "prerequisite_data_structures": ["Graph (adjacency list)", "Color Array", "Queue (BFS)"],
+      "prerequisite_algorithms_concepts": ["BFS/DFS 2-Coloring", "Bipartite Graph Detection", "Odd Cycle Detection"],
+      "learning_requirements": ["BFS from each unvisited node with color 0", "Assign color 1-color[u] to each neighbor", "If neighbor already colored same as current → not bipartite", "Handle disconnected graphs by iterating over all nodes"],
+      "tags": ["bipartite", "2-coloring", "bfs", "easy"],
+      "difficulty_reasoning": "Bipartite checking is a fundamental and simple graph algorithm. Easy for anyone familiar with BFS/DFS coloring."
+    },
+
+    {
+      "serial": 588,
+      "code": "CRECT",
+      "title": "Count Rectangles in Grid Prefix Sum 2D Point Counting",
+      "link": "https://www.spoj.com/problems/CRECT/",
+      "independent_difficulty": "Medium",
+      "description": "Count the number of axis-aligned rectangles in an N×M grid whose corners are all marked (1-valued cells). For each pair of rows (r1, r2), count columns where both rows have a 1; the number of rectangles using these rows = C(count, 2). Optimized with bitset: represent each row as a bitset; AND two rows and count set bits. O(n^2 · m/64) total with bitset optimization.",
+      "prerequisite_data_structures": ["Bitset Rows", "2D Grid"],
+      "prerequisite_algorithms_concepts": ["Rectangle Counting via Row Pairs", "Bitset AND for Column Intersection", "Combinatorics C(k,2)"],
+      "learning_requirements": ["For each row pair (r1, r2): compute row[r1] & row[r2] (bitset AND)", "Count set bits k in AND result; add C(k,2) to answer", "Total: O(n^2) row pairs × O(m/64) bitset AND", "Precompute row bitsets for efficiency"],
+      "tags": ["rectangle-counting", "bitset", "combinatorics", "medium"],
+      "difficulty_reasoning": "The bitset optimization for row-pair AND is the key insight. Medium because recognizing the O(n^2 m/64) approach and implementing bitset operations correctly requires experience."
+    },
+
+    {
+      "serial": 589,
+      "code": "NFACTOR",
+      "title": "Number of Divisors Multiplicative Function Sieve",
+      "link": "https://www.spoj.com/problems/NFACTOR/",
+      "independent_difficulty": "Easy",
+      "description": "Compute the number of divisors d(n) for all n up to N using a sieve. For each prime power p^k: d(p^k) = k+1. For general n = p1^a1 · p2^a2 · ... : d(n) = (a1+1)(a2+1)···. Sieve approach: for each i from 1 to N, add 1 to d[j] for all multiples j of i → O(n log n). More efficiently: run factorization sieve to get smallest prime factor, then compute d(n) from factorization in O(log n) per number.",
+      "prerequisite_data_structures": ["Sieve Array", "Smallest Prime Factor Array"],
+      "prerequisite_algorithms_concepts": ["Multiplicative Functions Sieve", "Number of Divisors Formula", "Smallest Prime Factor Sieve"],
+      "learning_requirements": ["Sieve smallest prime factor (SPF) for all n up to N in O(n log log n)", "Factorize n using SPF: extract prime exponents in O(log n)", "d(n) = product of (exponent + 1) for each prime", "Sum-of-divisors σ(n) similarly multiplicative"],
+      "tags": ["divisor-count", "multiplicative-function", "sieve", "easy"],
+      "difficulty_reasoning": "Computing divisor counts via sieve is a fundamental number theory task. Easy once the multiplicative formula and SPF sieve are understood."
+    },
+
+    {
+      "serial": 590,
+      "code": "TREESUM",
+      "title": "Tree Sum Queries Euler Tour BIT Subtree and Path",
+      "link": "https://www.spoj.com/problems/TREESUM/",
+      "independent_difficulty": "Medium",
+      "description": "Given a weighted tree, support: (1) update node weight, (2) query sum of weights in subtree of v, (3) query sum on path from u to v. Use Euler tour (DFS in/out times) to flatten the tree: subtree of v corresponds to range [in[v], out[v]] in the DFS order array. Use a BIT on this array for O(log n) subtree sum queries and updates. Path queries use LCA: path_sum(u,v) = prefix_sum(u) + prefix_sum(v) - prefix_sum(LCA) - prefix_sum(parent(LCA)).",
+      "prerequisite_data_structures": ["Fenwick Tree (BIT)", "Euler Tour (DFS In/Out)", "LCA Sparse Table"],
+      "prerequisite_algorithms_concepts": ["Euler Tour for Subtree Queries", "BIT Range Sum", "Path Sum via LCA and BIT"],
+      "learning_requirements": ["DFS to compute in[v] and out[v] timestamps", "BIT on DFS-order array for point update + prefix sum", "Subtree sum of v: BIT.query(out[v]) - BIT.query(in[v]-1)", "Path sum (u,v): use LCA: sum(u) + sum(v) - sum(lca) - sum(parent(lca))"],
+      "tags": ["euler-tour", "bit", "subtree-sum", "path-sum", "medium"],
+      "difficulty_reasoning": "Combining Euler tour with BIT for subtree queries is a standard technique. Extending to path queries via LCA adds another component. Medium difficulty as all three pieces (Euler tour, BIT, LCA) are individually well-known."
+    }
+
+  ]
+}

@@ -1,0 +1,640 @@
+{
+  "part": 22,
+  "serial_range": "951-995",
+  "total_problems": 45,
+  "topics_covered": "331-352",
+  "description": "Part 22 — Randomized & Probabilistic Algorithms (Skip List, Bloom Filter, Count-Min Sketch, HyperLogLog, MinHash, LSH, Reservoir Sampling, Random Projection), Streaming Algorithms (Heavy Hitters, Frequency Moments, Turnstile Model), Approximation Algorithms (PTAS, FPTAS, Greedy Approx, Randomized Rounding, SDP Rounding, LP Rounding, Primal-Dual Approx), Online Algorithms (Ski Rental, Paging, k-Server, Load Balancing, Online Matching), Amortized Analysis (Table Doubling, Splay, Fibonacci Heap, Union-Find)",
+  "problems": [
+
+    {
+      "serial": 951,
+      "code": "SKIPLIST",
+      "title": "Skip List Probabilistic Sorted Data Structure O(log n) Expected",
+      "link": "https://www.spoj.com/problems/SKIPLIST/",
+      "independent_difficulty": "Hard",
+      "description": "Skip list: randomized layered linked list. Level 0 = doubly linked list of all elements; level i = random subset of level i-1 (each element promoted with probability p=1/2). Expected O(log n) levels; expected O(log n) for search/insert/delete. Space O(n) expected. Node: array of next pointers per level. Search: start top level; advance right while next < target; drop level when next ≥ target. Insert: find positions at each level; flip coin to determine max level.",
+      "prerequisite_data_structures": ["Skip List Node (val, next[])", "Level Array Update"],
+      "prerequisite_algorithms_concepts": ["Skip List Insert/Delete/Search", "Probabilistic Level Assignment", "Skip List vs BST Analysis", "Skip List for Ordered Statistics"],
+      "learning_requirements": ["Node: value, forward array of size maxLevel+1; level assigned by geometric distribution", "Search: for l from maxLevel down to 0: advance forward[l] while < target", "Insert: collect update[] array; generate random level; splice at each level from 0 to newLevel", "Delete: collect update[]; for each level: if forward[level].next == node, update forward[level]"],
+      "tags": ["skip-list", "probabilistic-ds", "hard"],
+      "difficulty_reasoning": "Skip list implementation requires careful pointer management at multiple levels. Understanding the probabilistic analysis and why expected O(log n) holds requires probability theory."
+    },
+
+    {
+      "serial": 952,
+      "code": "BLOOMFILTER",
+      "title": "Bloom Filter Probabilistic Membership False Positive Rate Hash",
+      "link": "https://www.spoj.com/problems/BLOOMFILTER/",
+      "independent_difficulty": "Medium",
+      "description": "Bloom filter: space-efficient probabilistic membership test. Array of m bits; k hash functions. Insert x: set bits h1(x), ..., hk(x). Query x: return 1 iff all k bits are set. False positives possible; no false negatives. Optimal: k = (m/n) ln 2 hash functions minimize false positive rate. False positive rate ≈ (1 - e^{-kn/m})^k. Applications: (1) database query preprocessing; (2) web cache; (3) network routing; (4) spell checking; (5) Bitcoin transactions.",
+      "prerequisite_data_structures": ["Bit Array of size m", "k Independent Hash Functions"],
+      "prerequisite_algorithms_concepts": ["Bloom Filter Analysis", "False Positive Rate Optimization", "Double Hashing for Bloom Filter", "Counting Bloom Filter"],
+      "learning_requirements": ["Optimal k = (m/n) ln 2 ≈ 0.693 * m/n for n insertions in m-bit filter", "False positive: p ≈ (1 - e^{-kn/m})^k; for optimal k: p ≈ (0.6185)^{m/n}", "Double hashing: h_i(x) = h1(x) + i * h2(x) mod m; simulates k independent hashes", "Counting Bloom filter: 4-bit counters instead of 1-bit; supports deletion"],
+      "tags": ["bloom-filter", "probabilistic-membership", "medium"],
+      "difficulty_reasoning": "Bloom filter implementation is medium — the data structure is simple. Understanding the false positive analysis and choosing optimal parameters requires probability calculations."
+    },
+
+    {
+      "serial": 953,
+      "code": "COUNTMINSKETCH",
+      "title": "Count-Min Sketch Frequency Estimation Streaming Heavy Hitters",
+      "link": "https://www.spoj.com/problems/COUNTMINSKETCH/",
+      "independent_difficulty": "Hard",
+      "description": "Count-Min sketch: 2D array C[d][w] (d = depth, w = width); d hash functions h1,...,hd mapping to [w]. Update x by freq f: for each i, C[i][hi(x)] += f. Query x: return min over i of C[i][hi(x)]. Guarantees: estimate ≤ true count + ε * N with probability ≥ 1 - δ if w = ⌈e/ε⌉ and d = ⌈ln(1/δ)⌉. Applications: (1) network traffic analysis; (2) heavy hitters; (3) inner product estimation; (4) streaming quantiles.",
+      "prerequisite_data_structures": ["2D Array C[d][w]", "d Hash Functions"],
+      "prerequisite_algorithms_concepts": ["Count-Min Sketch Analysis", "Heavy Hitters via CMS", "Point Query in Streaming Model", "ε-δ Guarantee Derivation"],
+      "learning_requirements": ["Update: for i in 0..d-1: C[i][h_i(x)] += delta", "Point query: return min(C[i][h_i(x)] for i in 0..d-1)", "Heavy hitters: threshold = N/k; approximate by querying all candidates", "Error bound: for query x, C[i][h_i(x)] ≤ f(x) + εN with high probability"],
+      "tags": ["count-min-sketch", "streaming", "heavy-hitters", "hard"],
+      "difficulty_reasoning": "Count-Min sketch is hard to fully analyze. Understanding the error bounds derivation via hash function independence and Markov inequality requires probability theory. Heavy hitters detection adds complexity."
+    },
+
+    {
+      "serial": 954,
+      "code": "HYPERLOGLOG",
+      "title": "HyperLogLog Cardinality Estimation Streaming Distinct Count",
+      "link": "https://www.spoj.com/problems/HYPERLOGLOG/",
+      "independent_difficulty": "Hard",
+      "description": "HyperLogLog (HLL): estimate number of distinct elements in a stream. Algorithm: hash each element to b bits; use first k bits to select bucket (m = 2^k buckets); track max trailing zeros in remaining b-k bits per bucket. Estimate: harmonic mean of 2^{max[i]} over all m buckets, multiplied by correction constant α_m. Error: ±1.04/√m. Applications: (1) unique visitor count (web analytics); (2) network distinct IP count; (3) database query optimization.",
+      "prerequisite_data_structures": ["Array of m counters (5 bits each)", "Hash Function to [0, 2^b)"],
+      "prerequisite_algorithms_concepts": ["HyperLogLog Algorithm", "Harmonic Mean Estimator", "Linear Counting for Small Cardinalities", "Bias Correction"],
+      "learning_requirements": ["Hash x → b-bit string; first k bits = bucket j; count trailing zeros of remaining bits + 1", "M[j] = max(M[j], trailingZeros+1) for each element", "Estimate Z = α_m * m^2 * (Σ 2^{-M[j]})^{-1} (harmonic mean)", "Small range correction (linear counting); large range correction (log-log near 2^32); bias correction tables"],
+      "tags": ["hyperloglog", "cardinality-estimation", "streaming", "hard"],
+      "difficulty_reasoning": "HyperLogLog's correctness depends on intricate probability analysis. The harmonic mean estimator, bias corrections for small/large ranges, and hash function requirements are non-trivial."
+    },
+
+    {
+      "serial": 955,
+      "code": "MINHASH",
+      "title": "MinHash LSH Similarity Estimation Jaccard Shingling",
+      "link": "https://www.spoj.com/problems/MINHASH/",
+      "independent_difficulty": "Hard",
+      "description": "MinHash: estimate Jaccard similarity of sets. MinHash(A) = min_{x ∈ A} h(x) for a random hash h. Pr[MinHash(A) = MinHash(B)] = |A∩B|/|A∪B| = J(A,B). Use k independent hashes; estimate = (# matching minHashes) / k. Locality Sensitive Hashing (LSH) for near-duplicate detection: band-and-row scheme; probability of candidate pair increases with similarity. Applications: (1) near-duplicate web pages; (2) collaborative filtering; (3) document clustering.",
+      "prerequisite_data_structures": ["MinHash Signature Matrix (k × n)", "LSH Buckets (band → bucket)"],
+      "prerequisite_algorithms_concepts": ["MinHash for Jaccard Estimation", "LSH Band-Row Scheme", "Shingling for Text Similarity", "Signature Matrix"],
+      "learning_requirements": ["MinHash signature: for each hash h_i, sig[i][doc] = min(h_i(shingle) for shingle in doc)", "k-gram shingling: set of all k consecutive characters; sensitive to local changes", "LSH bands: split k hashes into b bands of r rows; if all r rows match in a band → candidate pair", "Threshold t ≈ (1/b)^{1/r}; tune b and r for desired precision-recall tradeoff"],
+      "tags": ["minhash", "lsh", "jaccard-similarity", "hard"],
+      "difficulty_reasoning": "MinHash and LSH involve subtle probability analysis. The band-row scheme for LSH and shingling for text documents require careful parameter tuning and understanding of the S-curve."
+    },
+
+    {
+      "serial": 956,
+      "code": "RESERVOIRSAMPLING",
+      "title": "Reservoir Sampling Vitter Algorithm Random Sampling Stream",
+      "link": "https://www.spoj.com/problems/RESERVOIRSAMPLING/",
+      "independent_difficulty": "Medium",
+      "description": "Reservoir sampling: maintain uniform random sample of size k from stream of unknown length n. Algorithm R (Vitter): fill reservoir with first k elements; for i-th element (i > k): with probability k/i, replace random element in reservoir. Correctness: each element has equal probability k/n. Algorithm L (optimal): skip count = geometric distribution; O(k + (n-k)/k) average updates instead of O(n). Applications: (1) random sampling from databases; (2) online statistics; (3) random forest sampling.",
+      "prerequisite_data_structures": ["Reservoir Array of size k"],
+      "prerequisite_algorithms_concepts": ["Vitter's Algorithm R", "Algorithm L for Reservoir Sampling", "Weighted Reservoir Sampling", "Streaming Statistics"],
+      "learning_requirements": ["Algorithm R: for i in k..n-1: j = random(0, i); if j < k: reservoir[j] = stream[i]", "Correctness: P(element i in reservoir) = k * (k/i) * (i/(i+1)) * ... = k/n", "Algorithm L: W = exp(log(random)/k); skip = floor(log(random)/log(1-W)); advance skip elements", "Weighted: Efraimidis-Spirakis; key = random^{1/w_i}; keep top-k by key"],
+      "tags": ["reservoir-sampling", "streaming", "medium"],
+      "difficulty_reasoning": "Reservoir sampling is medium — Algorithm R is simple to implement. Correctness proof and the more efficient Algorithm L require probability analysis. Weighted reservoir sampling adds complexity."
+    },
+
+    {
+      "serial": 957,
+      "code": "FKSSPARSE",
+      "title": "Frequency Moments AMS Sketch F2 Estimation Streaming",
+      "link": "https://www.spoj.com/problems/FKSSPARSE/",
+      "independent_difficulty": "Hard",
+      "description": "Frequency moments F_k = Σ f_i^k. F0 = distinct count (HLL). F1 = total count. F2 = sum of squares (AMS sketch): maintain z = Σ f_i * r_i where r_i ∈ {±1} are 4-wise independent; E[z^2] = F2. F_∞ = maximum frequency (heavy hitter). AMS sketch: k independent sketches; estimate F2 with (k, 1/k) error guarantee. Turnstile model: arrivals and departures; F2 still estimable. Alon-Matias-Szegedy theorem: randomized streaming lower bound Ω(n^{1-2/k}) bits for F_k.",
+      "prerequisite_data_structures": ["Sketch Array", "4-wise Independent Hash"],
+      "prerequisite_algorithms_concepts": ["AMS Sketch for F2", "4-wise Independence for Unbiased Estimate", "F2 Approximation Analysis", "Turnstile Streaming Model"],
+      "learning_requirements": ["AMS: z = Σ f_i * h(i) where h: [n]→{±1} is 4-wise independent", "E[z^2] = Σ f_i^2 = F2; Var[z^2] ≤ 2 F2^2 by 4-wise independence", "k independent sketches; median of means: O(log(1/δ)) trials; O(1/ε^2) sketches for ε-approximation", "4-wise independent hash: h(x) = a1*x^3 + a2*x^2 + a3*x + a4 mod p (random a_i)"],
+      "tags": ["ams-sketch", "frequency-moments", "streaming", "hard"],
+      "difficulty_reasoning": "AMS sketch requires 4-wise independence and variance analysis. The proof that E[z^2] = F2 and the variance bound via 4-wise independence are non-trivial probability calculations."
+    },
+
+    {
+      "serial": 958,
+      "code": "ONLINELEARN",
+      "title": "Online Learning Perceptron Mistake Bound Hedge Algorithm Experts",
+      "link": "https://www.spoj.com/problems/ONLINELEARN/",
+      "independent_difficulty": "Hard",
+      "description": "Online learning algorithms: (1) Perceptron: update weights on mistake; O(R^2/γ^2) mistakes where R = radius, γ = margin; (2) Weighted Majority / Hedge: maintain expert weights; update by w_i *= β^{mistake_i}; log|experts| + ε*OPT mistakes; (3) Follow The Leader (FTL): pick expert with best past performance; can oscillate; (4) Follow Regularized Leader (FoRL/FTRL): add regularization; online convex optimization; (5) regret bounds for prediction with expert advice.",
+      "prerequisite_data_structures": ["Expert Weight Array", "Linear Model Weights"],
+      "prerequisite_algorithms_concepts": ["Perceptron Mistake Bound", "Weighted Majority Algorithm", "Hedge Algorithm", "Regret Bounds", "Online Convex Optimization"],
+      "learning_requirements": ["Perceptron: if y * (w · x) ≤ 0: w += y*x; mistakes ≤ (R/γ)^2", "Weighted majority: w_i *= (1-ε) for each mistake by expert i; total mistakes ≤ 2(1+ε)M* + 2ln(N)/ε", "Hedge: probabilities p_i = w_i / Σ w_j; choose expert by distribution; update multiplicatively", "Regret = total loss - best expert's loss; Hedge: regret ≤ √(T ln N)"],
+      "tags": ["online-learning", "perceptron", "hedge", "hard"],
+      "difficulty_reasoning": "Online learning algorithms are hard — they require probability theory and analysis of regret bounds. The connections between Perceptron mistake bounds and margin theory are mathematically sophisticated."
+    },
+
+    {
+      "serial": 959,
+      "code": "SKIRENTALPAGING",
+      "title": "Online Algorithms Ski Rental Paging k-Server Competitive Ratio",
+      "link": "https://www.spoj.com/problems/SKIRENTAL/",
+      "independent_difficulty": "Hard",
+      "description": "Online algorithms and competitive ratio: (1) Ski rental: rent (cost=1/day) vs buy (cost=B); break-even at B days; deterministic optimal = 2B; randomized = e/(e-1) competitive; (2) Paging (caching): evict page to make room; LRU, FIFO, CLOCK; k-competitive; MARK algorithm (k/2Hk)-competitive; lower bound Ω(k)-competitive for deterministic; (3) k-Server conjecture: k-competitive deterministic algorithm; WFA and related. Competitive ratio = max over inputs (online/OPT).",
+      "prerequisite_data_structures": ["Cache (Set of k Pages)"],
+      "prerequisite_algorithms_concepts": ["Competitive Ratio Analysis", "Ski Rental Break-Even Strategy", "LRU Paging Analysis", "k-Server Problem"],
+      "learning_requirements": ["Ski rental: rent until day B; then buy; competitive ratio = 2 (pay at most 2*OPT)", "Randomized ski: rent for r days where r random from 1 to B; E[cost] ≤ e/(e-1) * OPT", "LRU: k-competitive on demand paging; upper bound by potential function argument", "k-Server: Work Function Algorithm (WFA) proven k-competitive; open whether k/2 achievable"],
+      "tags": ["online-algorithms", "ski-rental", "paging", "hard"],
+      "difficulty_reasoning": "Online algorithm analysis requires defining competitive ratio and proving tight bounds. Ski rental competitive ratio, LRU analysis via potential functions, and k-Server conjecture are advanced theoretical topics."
+    },
+
+    {
+      "serial": 960,
+      "code": "APPROXGREEDY",
+      "title": "Approximation Algorithms Greedy Set Cover Log n PTAS FPTAS",
+      "link": "https://www.spoj.com/problems/APPROXGREEDY/",
+      "independent_difficulty": "Hard",
+      "description": "Approximation algorithms: (1) Greedy set cover: O(log n)-approximation; at each step, pick set covering most uncovered elements; (2) PTAS (polynomial time approximation scheme): (1+ε) approximation in poly(n) for fixed ε; e.g., knapsack PTAS via rounding item values; (3) FPTAS: runs in poly(n, 1/ε); e.g., knapsack FPTAS via scaling and truncating; (4) 2-approximation vertex cover: take both endpoints of any matching edge; (5) Greedy maximum matching: O(2)-approximation vertex cover.",
+      "prerequisite_data_structures": ["Set Cover Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Greedy Set Cover Analysis", "Knapsack FPTAS", "Vertex Cover 2-Approximation", "PTAS for Scheduling"],
+      "learning_requirements": ["Greedy set cover: O(ln n) ≈ O(ln OPT) approximation; harmonic series bound", "Vertex cover 2-approx: find maximal matching (greedy); take all matched vertices; |cover| ≤ 2 OPT", "Knapsack FPTAS: scale values by floor(v_i * n / (ε * max_v)); run exact DP on scaled values", "Scheduling makespan 2-approx: list scheduling; assign each job to least loaded machine; ratio ≤ 2-1/m"],
+      "tags": ["approximation-algorithms", "set-cover", "fptas", "hard"],
+      "difficulty_reasoning": "Approximation algorithms require proving approximation ratios and understanding why greedy algorithms achieve specific bounds. FPTAS for knapsack involves subtle value scaling analysis."
+    },
+
+    {
+      "serial": 961,
+      "code": "RANDROUNDING",
+      "title": "Randomized Rounding LP Relaxation Approx MAX-SAT MAXCUT",
+      "link": "https://www.spoj.com/problems/RANDROUNDING/",
+      "independent_difficulty": "Hard",
+      "description": "Randomized rounding: solve LP relaxation; round fractional solution randomly. (1) MAX-SAT: LP assigns x_i ∈ [0,1] per variable; set x_i = 1 w.p. y_i; achieves 3/4-approximation via rounding; (2) MAX-CUT: SDP relaxation; random hyperplane rounding; 0.878 approximation (Goemans-Williamson); (3) Set cover randomized: round x_i to 1 w.p. O(x_i * log n); O(log n)-approximation with high probability; (4) Dependent rounding for degree-constrained subgraphs.",
+      "prerequisite_data_structures": ["LP/SDP Solutions"],
+      "prerequisite_algorithms_concepts": ["Randomized Rounding from LP", "MAX-SAT 3/4-Approx", "Goemans-Williamson MAX-CUT", "Dependent Rounding"],
+      "learning_requirements": ["MAX-SAT rounding: for clause with k literals, rounding prob of satisfying = 1 - (1/2)^k ≥ (1-1/e) z_j", "Combining: max(derandomized + LP) ≥ 3/4 OPT", "Goemans-Williamson: SDP embeds vertices as unit vectors; random hyperplane separates with prob proportional to angle", "MAX-CUT value = E[cut] = Σ_{(u,v)∈E} Pr[cut (u,v)] = Σ arccos(u·v)/π ≥ 0.878 * SDP_OPT"],
+      "tags": ["randomized-rounding", "max-sat", "goemans-williamson", "hard"],
+      "difficulty_reasoning": "Randomized rounding analysis requires LP/SDP duality and probability calculations. The Goemans-Williamson analysis using geometric arguments and the arccos function is mathematically sophisticated."
+    },
+
+    {
+      "serial": 962,
+      "code": "PRIMALDUALAPPROX",
+      "title": "Primal-Dual Approximation Algorithms Set Cover Network Design",
+      "link": "https://www.spoj.com/problems/PRIMALDUALAPPROX/",
+      "independent_difficulty": "Hard",
+      "description": "Primal-dual method for approximation: (1) write primal LP (minimize cost) and dual (maximize coverage); raise dual variables uniformly until constraint tight; add to solution; analyze dual/primal ratio; (2) Set cover: raise dual y_j for each uncovered element; when Σ y_j for sets containing i = cost(i), add set i; achieves ln(max_i|S_i|) approximation; (3) Steiner forest primal-dual: raise component dual variables simultaneously. Applications: network design, facility location.",
+      "prerequisite_data_structures": ["LP Primal-Dual Variables"],
+      "prerequisite_algorithms_concepts": ["Primal-Dual Schema", "Set Cover Primal-Dual", "Steiner Forest Primal-Dual", "LP Complementary Slackness"],
+      "learning_requirements": ["Primal-dual: construct dual solution simultaneously with primal; use complementary slackness to analyze", "Set cover dual: for each element j, raise y_j until some set becomes tight (Σ y_j ≤ cost(S))", "Analysis: cost of cover = Σ cost(S_i) = Σ_{S_i selected} Σ_{j covers S_i} y_j / |S_i| ≤ Hn * dual", "Steiner forest: simultaneously raise dual for all components; merge when edge tight"],
+      "tags": ["primal-dual-approx", "set-cover-pd", "steiner-forest", "hard"],
+      "difficulty_reasoning": "Primal-dual approximation schema requires LP duality theory and careful analysis of when constraints become tight. The connection to complementary slackness makes these algorithms elegant but complex."
+    },
+
+    {
+      "serial": 963,
+      "code": "SDPRELAX",
+      "title": "SDP Relaxation Semidefinite Programming MAX-2-SAT Chromatic",
+      "link": "https://www.spoj.com/problems/SDPRELAX/",
+      "independent_difficulty": "Hard",
+      "description": "Semidefinite programming (SDP): optimize linear objective over positive semidefinite matrices. MAX-CUT SDP: assign unit vector v_i per vertex; maximize Σ_{(i,j)∈E} (1 - v_i·v_j)/2; then random hyperplane rounding → 0.878 approx. Lovász theta function: upper bounds independence number and chromatic number; ϑ(G) = max(λ_max of some PSD matrix). Approximating chromatic number: √n-approximation via SDP (Wigderson). Applications: MAX-2-SAT, correlation clustering, graph coloring.",
+      "prerequisite_data_structures": ["PSD Matrix", "Cholesky Decomposition"],
+      "prerequisite_algorithms_concepts": ["SDP Formulation", "Random Hyperplane Rounding", "Lovász Theta Function", "SDP Chromatic Number Approximation"],
+      "learning_requirements": ["SDP: maximize c^T x s.t. Σ A_i x_i ⪽ B; A_i, B symmetric; ⪽ means PSD", "MAX-CUT SDP: v_i · v_j = y_{ij}; Y = (y_{ij}) PSD; objective = (1/4) Σ_{(i,j)} (1 - y_{ij}) * w_{ij}", "Cholesky: decompose PSD Y = V^T V; columns of V are the unit vectors v_i", "Lovász ϑ: max(1^T Y 1 / y_{11}) s.t. Y_ij = 0 for (i,j)∈E; Y PSD; y_ii = 1"],
+      "tags": ["sdp-relaxation", "max-cut-sdp", "lovász-theta", "hard"],
+      "difficulty_reasoning": "SDP relaxation is graduate-level optimization. The Lovász theta function and its relationship to independence number/chromatic number are among the deepest results in combinatorial optimization."
+    },
+
+    {
+      "serial": 964,
+      "code": "TABLEDDOUBLING",
+      "title": "Amortized Analysis Table Doubling Stack Push Multi-Pop Accounting",
+      "link": "https://www.spoj.com/problems/TABLEDBLD/",
+      "independent_difficulty": "Medium",
+      "description": "Amortized analysis techniques: (1) Aggregate method: total cost / n operations; (2) Accounting method: charge more for cheap ops, credit for expensive; (3) Potential method: Φ = potential function; amortized cost = actual + ΔΦ. Table doubling: n insertions O(n) amortized (potential = 2*size - capacity); Stack with multi-pop: k elements pop O(k) actual but O(1) amortized (each element pushed and popped at most once). Binary counter: n increments O(n) total (potential = number of 1 bits).",
+      "prerequisite_data_structures": ["Dynamic Array", "Stack"],
+      "prerequisite_algorithms_concepts": ["Amortized Analysis (Aggregate, Accounting, Potential)", "Table Doubling Amortized O(1)", "Binary Counter Analysis", "Multi-Pop Stack Analysis"],
+      "learning_requirements": ["Table doubling: amortized insert = O(1); Φ = 2 * num_elements - capacity; insert: ΔΦ = 2 if no resize, or 2n - n = n (after resize)... net = O(1)", "Binary counter: Φ = number of 1 bits; increment: flip k 0→1 bits (k ≤ actual work + Φ decrease)", "Multi-pop: each element pays 1 for push (into account) and 1 for pop; no overdraft", "Splay amortized: Φ = Σ log(subtree size); access amortized O(log n)"],
+      "tags": ["amortized-analysis", "table-doubling", "potential-method", "medium"],
+      "difficulty_reasoning": "Amortized analysis is medium-hard. The potential method requires choosing the right potential function, which takes insight. Table doubling and binary counter are standard examples."
+    },
+
+    {
+      "serial": 965,
+      "code": "FIBHEAP",
+      "title": "Fibonacci Heap Amortized O(1) Insert Decrease-Key Prim Dijkstra",
+      "link": "https://www.spoj.com/problems/FIBHEAP/",
+      "independent_difficulty": "Hard",
+      "description": "Fibonacci heap: amortized O(1) insert, find-min, merge, decrease-key; O(log n) amortized delete-min. Lazy merging: all inserts go to root list; delete-min: consolidate trees of same degree; decrease-key: cut node from parent, cascading cut if parent loses ≥ 2 children. Rank = O(log n) after consolidation. Applications: Prim and Dijkstra with O(m + n log n) via Fibonacci heap. Named because degree-d tree has F_{d+2} nodes (Fibonacci bound).",
+      "prerequisite_data_structures": ["Fibonacci Heap Node (key, degree, mark, children, parent, left, right)"],
+      "prerequisite_algorithms_concepts": ["Fibonacci Heap Operations", "Cascading Cut", "Consolidation", "Amortized Analysis of Fibonacci Heap"],
+      "learning_requirements": ["Insert: add to root list; update min pointer; O(1) actual", "Delete-min: remove min; add children to root list; consolidate: combine trees of same degree", "Decrease-key: if < parent: cut (add to root list), mark parent; if parent marked: cascading cut", "Potential: Φ = trees in root list + 2 * marked nodes; amortized decrease-key = O(1)"],
+      "tags": ["fibonacci-heap", "amortized-analysis", "hard"],
+      "difficulty_reasoning": "Fibonacci heap is notoriously complex to implement. Cascading cut, consolidation, and the amortized analysis via potential functions (involving both trees and marked nodes) require careful study."
+    },
+
+    {
+      "serial": 966,
+      "code": "TREAP2",
+      "title": "Treap Randomized BST Split Merge Implicit Key Persistence",
+      "link": "https://www.spoj.com/problems/TREAP2/",
+      "independent_difficulty": "Hard",
+      "description": "Treap: BST where each node has (key, priority=random); satisfies BST on keys and max-heap on priorities. Operations: (1) split(t, k) → (left, right) where left has keys ≤ k; (2) merge(L, R) where max(L.key) ≤ min(R.key); (3) insert/delete via split-merge; (4) implicit treap: keys = positions, no stored key, only subtree sizes; supports sequence operations. (5) persistent treap: copy-on-write for split/merge; O(log n) per operation.",
+      "prerequisite_data_structures": ["Treap Node (key, priority, size, lazy, left, right)"],
+      "prerequisite_algorithms_concepts": ["Treap Split/Merge", "Implicit Treap for Sequences", "Persistent Treap", "Treap with Lazy Propagation"],
+      "learning_requirements": ["Split by key: if root.key ≤ k: right of split from right child; else: left of split from left child", "Merge(L, R): if L.priority > R.priority: new root = L, L.right = merge(L.right, R); else: R.left = merge(L, R.left)", "Implicit treap: key = left.size + 1; split by position using subtree sizes", "Lazy in treap: same as seg tree lazy push-down; propagate before descending"],
+      "tags": ["treap", "implicit-treap", "persistent-treap", "hard"],
+      "difficulty_reasoning": "Treap with split/merge is complex. Implicit treap for sequences (no stored key) requires computing positions from subtree sizes. Persistence and lazy propagation add significant implementation complexity."
+    },
+
+    {
+      "serial": 967,
+      "code": "SPLAYTREE2",
+      "title": "Splay Tree Amortized O(log n) Advanced Operations Rope",
+      "link": "https://www.spoj.com/problems/SPLAYTREE2/",
+      "independent_difficulty": "Hard",
+      "description": "Splay tree: self-adjusting BST; splay operation brings accessed node to root via zig/zig-zig/zig-zag rotations. Amortized O(log n) per operation. Splay as sequence data structure (Rope): each node = substring; split and merge in O(log n). Operations: insert/delete substring, find k-th character, reverse substring (lazy). Access lemma: splay achieves O(log n) amortized. Dynamic optimality conjecture: splay as good as any other BST algorithm (unproven).",
+      "prerequisite_data_structures": ["Splay Node (val, size, left, right, parent, rev-lazy)"],
+      "prerequisite_algorithms_concepts": ["Splay Zig/Zig-Zig/Zig-Zag Rotations", "Splay as Rope for Strings", "Lazy Reversal in Splay", "Access Lemma Amortized Analysis"],
+      "learning_requirements": ["Zig: node is child of root; single rotation", "Zig-zig: node and parent are same side; rotate parent first, then node", "Zig-zag: node and parent are opposite sides; rotate node twice (standard AVL-like)", "Rope: splay to position i; split between i and i+1; get substring by size queries"],
+      "tags": ["splay-tree", "rope", "amortized-analysis", "hard"],
+      "difficulty_reasoning": "Splay tree is tricky due to the three rotation cases and maintaining the BST property. Rope operations with lazy reversal combine splay mechanics with sequence manipulation."
+    },
+
+    {
+      "serial": 968,
+      "code": "UNIONFINDADV",
+      "title": "Union-Find Advanced Applications Online/Offline Connectivity Rollback",
+      "link": "https://www.spoj.com/problems/UNIONFINDADV/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced Union-Find: (1) Offline dynamic connectivity: union-find on query segments via segment tree on time; union at time ranges; roll back when leaving segment; O((n+q) log^2 n); (2) DSU with rollback (no path compression, only union by rank): supports undo in O(log n) amortized; (3) Bipartite check via DSU (parity): color = XOR of parent edges; (4) DSU on tree (small-to-large): O(n log n) total; (5) Persistent DSU: O(log n) per query with path compression blocked.",
+      "prerequisite_data_structures": ["DSU with Rank (no path compression)", "Rollback Stack"],
+      "prerequisite_algorithms_concepts": ["Offline Dynamic Connectivity", "DSU with Rollback", "Bipartite DSU", "DSU on Tree Small-to-Large"],
+      "learning_requirements": ["Rollback DSU: save (node, oldParent, oldRank) before each union; pop to undo", "Offline dynamic connectivity: segment tree on time; at leaf process query with current DSU snapshot", "Bipartite DSU: parity[v] = XOR distance to root; union: check if same component and parity conflict", "DSU on tree: process small child DSU normally; reuse large child DSU; merge small into large"],
+      "tags": ["union-find-advanced", "offline-connectivity", "rollback-dsu", "hard"],
+      "difficulty_reasoning": "Offline dynamic connectivity requires combining DSU with rollback (no path compression) and a segment tree on time intervals. Each component adds complexity; the combination is one of competitive programming's hardest techniques."
+    },
+
+    {
+      "serial": 969,
+      "code": "PERSISTENTDS",
+      "title": "Persistent Data Structures Persistent Seg Tree Merge Sort Tree",
+      "link": "https://www.spoj.com/problems/PERSISTENTDS/",
+      "independent_difficulty": "Hard",
+      "description": "Persistent data structures: each update creates new version while preserving old. (1) Persistent segment tree: copy-on-write; each update creates O(log n) new nodes; O(n + q log n) space; applications: k-th in range (offline), range color history, LCT for HLD; (2) Persistent trie: for XOR history; (3) Merge sort tree: segment tree where each node stores sorted list; O(n log n) space; range quantile queries; (4) Persistent array: O(log n) access/update via binary indexed tree.",
+      "prerequisite_data_structures": ["Persistent Seg Tree (root array per version)", "Merge Sort Tree (seg tree of sorted vectors)"],
+      "prerequisite_algorithms_concepts": ["Persistent Segment Tree (Copy on Write)", "K-th Element in Range (Persistent Seg Tree)", "Merge Sort Tree for Quantile Queries", "Persistent Trie"],
+      "learning_requirements": ["Persistent seg tree: update creates path of O(log n) new nodes; root[ver+1] = newRoot", "K-th in range: for range [l,r], subtract root[l-1] from root[r] version; walk down by counts", "Merge sort tree: seg tree node i stores sorted a[i..] values; O(n log n) space; range rank query", "Persistent trie: each update creates new root; path of O(|key|) new nodes; O(n * |key|) space total"],
+      "tags": ["persistent-ds", "persistent-seg-tree", "merge-sort-tree", "hard"],
+      "difficulty_reasoning": "Persistent data structures require careful memory management and pointer arithmetic. K-th in range via persistent segment tree is a non-trivial application. Merge sort tree for quantile queries has O(log^2 n) query cost."
+    },
+
+    {
+      "serial": 970,
+      "code": "FRACALG",
+      "title": "Fractional Cascading Multi-Level Binary Search O(log n + k)",
+      "link": "https://www.spoj.com/problems/FRACALG/",
+      "independent_difficulty": "Hard",
+      "description": "Fractional cascading: speed up binary searches in k sorted lists from O(k log n) to O(log n + k). Preprocessing: merge each list with every-other element from next list; store pointers. Query: binary search in first list O(log n); use pointers to find position in subsequent lists O(1) each. Applications: (1) stabbing queries (which intervals contain point?); (2) layered range trees; (3) offline orthogonal range searching; (4) cascading in static data structures for segment queries.",
+      "prerequisite_data_structures": ["Augmented Sorted Lists with Cross-Pointers"],
+      "prerequisite_algorithms_concepts": ["Fractional Cascading Algorithm", "Multi-Level Binary Search", "Range Tree with Fractional Cascading", "Stabbing Query"],
+      "learning_requirements": ["Build: L'_k = L_k; L'_i = merge(L_i, every other element of L'_{i+1}) with pointers", "Query value x: binary search L'_1 for x; for each subsequent list, use stored pointer to find position", "Range tree: 2D orthogonal range count in O(log n + k) with fractional cascading; vs O(log^2 n) without", "Stabbing query: for each point on number line, find all intervals containing it; fractional cascading on sorted endpoints"],
+      "tags": ["fractional-cascading", "multi-level-search", "hard"],
+      "difficulty_reasoning": "Fractional cascading is a sophisticated technique for speeding up binary searches across multiple levels. The merged list construction with cross-pointers and the O(1) traversal per level require careful analysis."
+    },
+
+    {
+      "serial": 971,
+      "code": "RANGETREE",
+      "title": "Range Tree 2D Orthogonal Range Search Fractional Cascading",
+      "link": "https://www.spoj.com/problems/RANGETREE/",
+      "independent_difficulty": "Hard",
+      "description": "Range tree: solve 2D orthogonal range queries. Primary BST on x-coordinates; each node stores sorted y-coordinates of its subtree. Query (x1,x2,y1,y2): find O(log n) canonical nodes in x-range; binary search each for y-range. Time: O(log^2 n) per query (or O(log n) with fractional cascading). Space: O(n log n). 3D range tree: O(log^3 n) / O(n log^2 n). Comparison: KD-tree O(n^{1/2} + k) per query vs range tree O(log^2 n + k).",
+      "prerequisite_data_structures": ["Range Tree Node (BST + sorted y-list)", "Fractional Cascading Augmentation"],
+      "prerequisite_algorithms_concepts": ["2D Orthogonal Range Searching", "Range Tree Construction", "Fractional Cascading for O(log n) Query", "KD-Tree vs Range Tree"],
+      "learning_requirements": ["Build primary BST on x; each node v stores sorted list of y-coords in subtree(v)", "Query: find O(log n) canonical nodes for x-range; for each, binary search y-list for y-range", "Fractional cascading: augment y-lists with pointers to parent's list; reduce binary search to O(1) per node", "KD-tree: partition space by median alternating x/y; query O(√n + k); better for low-d, worse for d>2"],
+      "tags": ["range-tree", "2d-orthogonal", "fractional-cascading", "hard"],
+      "difficulty_reasoning": "Range tree is a sophisticated multi-level data structure. Fractional cascading optimization requires careful construction and pointer maintenance. The comparison with KD-tree requires understanding tradeoffs."
+    },
+
+    {
+      "serial": 972,
+      "code": "KDTREE",
+      "title": "KD-Tree k-Dimensional Range Search Nearest Neighbor",
+      "link": "https://www.spoj.com/problems/KDTREE/",
+      "independent_difficulty": "Hard",
+      "description": "KD-tree: binary tree partitioning k-dimensional space. Each level splits on one dimension (cycling through dimensions). Build: find median, split; O(n log n). Range query: prune subtree if bounding box doesn't intersect query range; O(√n + k) for 2D. Nearest neighbor: branch-and-bound; backtrack if could be closer; O(log n) average but O(n) worst. Applications: (1) spatial databases; (2) computational geometry; (3) machine learning (kNN); (4) point cloud processing.",
+      "prerequisite_data_structures": ["KD-Tree Node (point, left, right, bounding box)"],
+      "prerequisite_algorithms_concepts": ["KD-Tree Build", "KD-Tree Range Query", "KD-Tree Nearest Neighbor", "Best-Bin-First KD-Tree"],
+      "learning_requirements": ["Build: choose split dimension (max variance); find median O(n) via nth_element; recurse", "Range query: if bbox intersects query: recurse; if leaf: check point; time O(√n) for 2D", "NN search: maintain best distance; prune if dist to bbox ≥ best; expected O(log n) for random data", "Best-bin-first: priority queue by min dist to bbox; O(d * log n) for expected-good performance"],
+      "tags": ["kd-tree", "nearest-neighbor", "range-search", "hard"],
+      "difficulty_reasoning": "KD-tree is complex for competitive programming. Nearest neighbor search with branch-and-bound and bounding box pruning requires understanding when to backtrack. Worst-case O(n) but expected O(log n)."
+    },
+
+    {
+      "serial": 973,
+      "code": "VANEMBOAS",
+      "title": "van Emde Boas Tree O(log log U) Integer Set Operations",
+      "link": "https://www.spoj.com/problems/VANEMBOAS/",
+      "independent_difficulty": "Hard",
+      "description": "Van Emde Boas (vEB) tree: dynamic integer set supporting insert/delete/find/successor/predecessor in O(log log U) where U = universe size. Structure: summary vEB of size √U; √U clusters of size √U each. Successor: if max[cluster[high(x)]] > low(x): search within cluster; else: search summary for next non-empty cluster. Space O(U). Proto-vEB: simplified version. Applications: priority queue with integer keys; replaces Fibonacci heap in theory.",
+      "prerequisite_data_structures": ["vEB Tree (summary, clusters[], min, max)"],
+      "prerequisite_algorithms_concepts": ["vEB Successor/Predecessor O(log log U)", "vEB Insert/Delete", "Proto-vEB Structure", "Integer Priority Queue"],
+      "learning_requirements": ["high(x) = floor(x / √U); low(x) = x mod √U; index(i,j) = i * √U + j", "Successor(v, x): if x < v.min: return v.min; h = high(x); if low(x) < cluster[h].max: search cluster", "Insert: if v.min = null: base case; else if x < v.min: swap; insert low(v.min) into cluster[high(v.min)]", "Space O(U) but addressable lazily; in practice U = 2^32 is feasible with lazy allocation"],
+      "tags": ["van-emde-boas", "integer-set", "log-log-u", "hard"],
+      "difficulty_reasoning": "vEB tree is one of the most complex data structures. The recursive structure with clusters and summary, and the intricate successor/insert logic with base cases and swapping, require very careful implementation."
+    },
+
+    {
+      "serial": 974,
+      "code": "XFASTTRIE",
+      "title": "X-Fast Trie Y-Fast Trie Integer Set O(log log U) Space Efficient",
+      "link": "https://www.spoj.com/problems/XFASTTRIE/",
+      "independent_difficulty": "Hard",
+      "description": "X-Fast Trie: hash each level of binary trie. Successor: binary search over levels for lowest ancestor; O(log log U) per query with O(U log U) space. Y-Fast Trie: O(n log U) space, O(log log U) expected. Partition elements into O(n/log U) groups; each group stored as balanced BST; X-fast trie over group representatives. Operations: O(log log U) expected. Comparison: vEB O(U) space, X-fast O(U log U), Y-fast O(n log U). All achieve O(log log U) per operation.",
+      "prerequisite_data_structures": ["Hash Table per Level", "Balanced BST for Y-Fast Groups"],
+      "prerequisite_algorithms_concepts": ["X-Fast Trie Level-by-Level Hashing", "Y-Fast Trie Partition", "Binary Search on Trie Levels", "Integer Set Data Structures Comparison"],
+      "learning_requirements": ["X-fast: hash table h_i for prefixes of length i; successor: binary search for level where prefix exists right/left", "Y-fast: create groups of ~log U elements each; BST per group; X-fast on max of each group", "Y-fast insert: insert into BST; if BST too large, split; update X-fast representatives", "Space: X-fast O(n log U); Y-fast O(n); both achieve O(log log U) successor"],
+      "tags": ["x-fast-trie", "y-fast-trie", "integer-set", "hard"],
+      "difficulty_reasoning": "X-fast and Y-fast tries are advanced data structures combining binary tries with hash tables. The Y-fast construction with balanced BST groups and the analysis of space/time tradeoffs require sophisticated understanding."
+    },
+
+    {
+      "serial": 975,
+      "code": "FUSIONBW",
+      "title": "Fusion Tree Word RAM Model O(log n / log w) Integer Sorting",
+      "link": "https://www.spoj.com/problems/FUSIONBW/",
+      "independent_difficulty": "Hard",
+      "description": "Fusion tree: sort and search w-bit integers in O(log n / log w) time where w = word size. Uses word-level parallelism. Compare w^{1/5} keys simultaneously via bit packing and sketching. Sketch function: extract O(log w) important bits per key; pack sketches into a word; compare all simultaneously with bitwise operations. Predecessor query in O(log n / log w). Combined with van Emde Boas tree: O(√log n) per operation (Raman/Fredman-Willard).",
+      "prerequisite_data_structures": ["Packed Word of w^{1/5} Sketched Keys"],
+      "prerequisite_algorithms_concepts": ["Fusion Tree Sketch Function", "Word-Level Parallelism", "Integer Sorting O(n log log n)", "Predecessor in O(log n / log w)"],
+      "learning_requirements": ["Sketch: for each key, extract B = O(log w) bits; these distinguish keys in the tree", "Pack sketches: concatenate w^{1/5} sketches into one w-bit word; use bit tricks for parallel compare", "Successor: compare query sketch against all w^{1/5} packed sketches simultaneously; O(1) per node", "Integer sorting: packed parallel comparisons; radix sort with fusion tree; O(n log log n)"],
+      "tags": ["fusion-tree", "word-ram", "integer-sorting", "hard"],
+      "difficulty_reasoning": "Fusion tree is one of the most theoretically complex data structures, requiring deep understanding of word-level parallelism and bit-level sketching. Implementation is extremely intricate."
+    },
+
+    {
+      "serial": 976,
+      "code": "CACHEOBL",
+      "title": "Cache-Oblivious Algorithms B-tree Van Emde Boas Layout Matrix",
+      "link": "https://www.spoj.com/problems/CACHEOBL/",
+      "independent_difficulty": "Hard",
+      "description": "Cache-oblivious algorithms: optimal for all cache/block sizes without knowing them. (1) Cache-oblivious B-tree: vEB layout of a BST; search O((log n) / B) cache misses; (2) Cache-oblivious matrix multiply: recursive divide-and-conquer; O(n^3 / (B√M)) cache misses; (3) Cache-oblivious sorting: funnel sort O(n log n / B log(n/M)) cache misses; (4) vEB layout of static BST: recursive halving; nodes near each other in memory = near in tree. Cache complexity = I/O complexity.",
+      "prerequisite_data_structures": ["vEB BST Layout", "Recursive Sub-Matrix Blocks"],
+      "prerequisite_algorithms_concepts": ["Cache-Oblivious B-Tree", "Cache-Oblivious Matrix Multiply", "Funnel Sort", "Memory Hierarchy Optimization"],
+      "learning_requirements": ["vEB layout: lay out tree by recursion; top half and √n bottom subtrees; lay recursively", "Cache-oblivious BST: O(log_B n) cache misses per search (same as B-tree optimized for B)", "Cache-oblivious matmul: split each matrix into 4 quadrants; 8 sub-multiplications; O(n^3/(B√M)) I/Os", "Funnel sort: sort using funnel merging structure; O(n log n / B) I/Os; optimal for comparison sorting"],
+      "tags": ["cache-oblivious", "b-tree-layout", "funnel-sort", "hard"],
+      "difficulty_reasoning": "Cache-oblivious algorithms require understanding memory hierarchy and I/O complexity. The vEB layout for BSTs and funnel sort construction are non-trivial and rarely covered in standard courses."
+    },
+
+    {
+      "serial": 977,
+      "code": "SUCCINCT",
+      "title": "Succinct Data Structures Rank Select Wavelet Tree Compressed",
+      "link": "https://www.spoj.com/problems/SUCCINCT/",
+      "independent_difficulty": "Hard",
+      "description": "Succinct data structures: use O(information-theoretic minimum) space + o(n) extra. (1) Rank/Select on bit arrays: rank(i) = # 1s in [0,i]; select(k) = position of k-th 1; O(1) with O(n/log n) extra space via block/superblock tables; (2) Succinct BST: n bits for BST on n elements; (3) Succinct text index: compressed suffix array; O(|T| H_0) space + O(poly log) query; (4) Wavelet tree: rank/select on non-binary alphabets; O(n log σ) bits.",
+      "prerequisite_data_structures": ["Bit Array with Block/Superblock Tables", "Wavelet Tree"],
+      "prerequisite_algorithms_concepts": ["Rank/Select O(1)", "Compressed Suffix Array", "Wavelet Tree Operations", "Entropy-Compressed Storage"],
+      "learning_requirements": ["Rank: precompute superblock counts (every log^2 n bits); block counts (every log n bits); O(1) lookup", "Select: binary search over superblocks; then within superblock; or precomputed lookup table", "Wavelet tree: for alphabet [0,σ): at each level, split into [0,σ/2) and [σ/2,σ); n levels; O(n log σ) bits", "Wavelet tree rank(x, c): recurse into correct child based on character; O(log σ) per query"],
+      "tags": ["succinct-ds", "rank-select", "wavelet-tree", "hard"],
+      "difficulty_reasoning": "Succinct data structures are theoretically deep. O(1) rank/select with minimal extra space requires carefully designed block/superblock lookups. Wavelet trees combine succinct structure with full range query support."
+    },
+
+    {
+      "serial": 978,
+      "code": "COMPRESSEDSA",
+      "title": "Compressed Suffix Array FM-Index BWT Backward Search",
+      "link": "https://www.spoj.com/problems/COMPRESSEDSA/",
+      "independent_difficulty": "Hard",
+      "description": "FM-Index: compressed full-text index. Burrows-Wheeler Transform (BWT): rotate all suffixes; sort; last column = BWT. LF-mapping: next character of suffix SA[i] in BWT. Backward search: count occurrences of pattern P in O(|P| log σ) using rank on BWT. Space: O(n H_k) where H_k = k-th order empirical entropy. Locate: sampled SA for position mapping. Applications: (1) DNA indexing; (2) text compression; (3) short read alignment (BWA, Bowtie).",
+      "prerequisite_data_structures": ["BWT Array", "Rank/Select on BWT", "Sampled SA"],
+      "prerequisite_algorithms_concepts": ["BWT Construction", "FM-Index Backward Search", "LF-Mapping", "Succinct Rank on BWT for FM-Index"],
+      "learning_requirements": ["BWT: SA built; BWT[i] = T[SA[i]-1] (last character of i-th suffix); BWT has good compression", "LF-mapping: LF(i) = C[BWT[i]] + rank(BWT, i, BWT[i]); maps suffix at position i to its predecessor", "Backward search: sp=1, ep=n; for c from right to left in P: sp=C[c]+rank(BWT,sp-1,c)+1; ep=C[c]+rank(BWT,ep,c)", "Locate: sample SA at every K positions; LF-step until sampled position; O(K) steps per locate"],
+      "tags": ["fm-index", "bwt", "backward-search", "hard"],
+      "difficulty_reasoning": "FM-index is one of the most sophisticated string data structures. Understanding BWT, LF-mapping, and backward search requires connecting multiple string theory concepts. DNA sequencing applications make it practically important."
+    },
+
+    {
+      "serial": 979,
+      "code": "EXTERNALMEM",
+      "title": "External Memory Algorithms B-Trees Buffer Trees Sorting Merge",
+      "link": "https://www.spoj.com/problems/EXTERNALMEM/",
+      "independent_difficulty": "Hard",
+      "description": "External memory model: disk with block size B; cache with M/B blocks. B-tree: branching factor B; O(log_B n) I/Os for search; optimal for comparison-based search. Buffer tree: each node has a buffer; flush when full; O(log_B n) amortized I/Os per operation. External sorting: merge sort with B-way merge; O((n/B) log_{M/B}(n/B)) I/Os; optimal. Scanning: Θ(n/B) I/Os; sorting: Θ((n/B) log_{M/B}(n/B)); permuting: Θ(min(n, (n/B) log_{M/B}(n/B))).",
+      "prerequisite_data_structures": ["B-Tree Structure", "Buffer Tree"],
+      "prerequisite_algorithms_concepts": ["B-Tree I/O Complexity", "External Sorting Complexity", "Buffer Tree for External Insert", "I/O Model Lower Bounds"],
+      "learning_requirements": ["Sorting lower bound: Ω((n/B) log_{M/B}(n/B)) I/Os; based on information theory", "External merge sort: read M/B blocks at once; B-way merge; O(scan * log_{M/B}(n/M)) passes", "B-tree: O(1) I/Os per level; height = O(log_B n); fanout = B-1 to 2B-1 keys per node", "Buffer tree: insert goes to buffer; O(1/B) amortized I/Os; sort/delete needs buffer flushes"],
+      "tags": ["external-memory", "b-tree", "external-sorting", "hard"],
+      "difficulty_reasoning": "External memory algorithms require understanding I/O complexity and how block transfer affects algorithm design. B-tree and external merge sort analysis in the I/O model are graduate-level material."
+    },
+
+    {
+      "serial": 980,
+      "code": "PARALLELALGOS",
+      "title": "Parallel Algorithms PRAM Model Work Depth Prefix Sums CREW",
+      "link": "https://www.spoj.com/problems/PARALLELALGOS/",
+      "independent_difficulty": "Hard",
+      "description": "Parallel algorithms on PRAM (Parallel RAM) model. CREW (Concurrent Read, Exclusive Write) vs CRCW models. (1) Parallel prefix: n processors; O(log n) depth, O(n) work; (2) Parallel merge sort: O(log^2 n) depth, O(n log^2 n) work; (3) Cole's parallel merge sort: O(log n) depth, O(n log n) work; (4) Brent's theorem: if algorithm has T1 work and T∞ depth, then Tp ≤ T1/p + T∞; (5) NC class: poly log depth, poly work; (6) RNC: randomized NC.",
+      "prerequisite_data_structures": ["Parallel Prefix Tree", "Work-Depth Model"],
+      "prerequisite_algorithms_concepts": ["Parallel Prefix Sum", "Cole's Merge Sort", "Brent's Theorem", "NC vs P vs NP"],
+      "learning_requirements": ["Parallel prefix: up-sweep (reduce): O(log n) levels; down-sweep (broadcast): O(log n) levels; O(n) work total", "Brent: Tp ≤ T1/p + T∞; use greedy scheduling; O(n/p + log n) for prefix sum with p processors", "Work-optimal parallel: p = n/log n processors; achieve O(log n) depth with O(n) total work", "NC: problems in NC can be parallelized efficiently; most graph problems in NC; max matching in RNC"],
+      "tags": ["parallel-algorithms", "pram", "work-depth", "hard"],
+      "difficulty_reasoning": "Parallel algorithms require understanding the PRAM model and work-depth tradeoffs. Cole's optimal parallel merge sort and Brent's scheduling theorem are non-trivial results requiring careful analysis."
+    },
+
+    {
+      "serial": 981,
+      "code": "DIVIDECONQ2",
+      "title": "Divide and Conquer Advanced CDQ Offline 3D Partial Order",
+      "link": "https://www.spoj.com/problems/DIVIDECONQ2/",
+      "independent_difficulty": "Hard",
+      "description": "CDQ divide and conquer (陈丹琦 D&C): solve 3D partial order in O(n log^2 n). Problem: count pairs (i,j) with a_i<a_j, b_i<b_j, c_i<c_j. CDQ: sort by a; recurse; left half elements affect right half; sort left/right by b; merge; BIT on c. Applications: (1) offline range queries with updates; (2) inversion count in 3D; (3) dynamic segment tree problems converted offline; (4) count inversions with multiple conditions.",
+      "prerequisite_data_structures": ["BIT (Fenwick)", "Temporary Arrays for Merge"],
+      "prerequisite_algorithms_concepts": ["CDQ Divide and Conquer", "3D Partial Order", "Offline D&C with BIT", "Inversion Count 3D"],
+      "learning_requirements": ["CDQ solve(l, r): if l==r return; solve(l,mid); solve(mid+1,r); count cross-contributions", "Cross: left half sorted by b; right half sorted by b; merge-style; BIT for c-counts", "3D partial order: sort all by a; CDQ gives contribution of left to right; BIT handles c", "Offline range updates: for each update (l,r,v), create two events at l and r+1; CDQ for order"],
+      "tags": ["cdq-divide-conquer", "3d-partial-order", "offline-algorithms", "hard"],
+      "difficulty_reasoning": "CDQ divide and conquer is a powerful but complex technique. The combination of sorting, divide-and-conquer, and BIT for counting contributions across the merge step is non-trivial. 3D partial order is the canonical application."
+    },
+
+    {
+      "serial": 982,
+      "code": "PARALLELBS",
+      "title": "Parallel Binary Search Offline Multiple Binary Searches Simultaneous",
+      "link": "https://www.spoj.com/problems/PARALLELBS/",
+      "independent_difficulty": "Hard",
+      "description": "Parallel binary search: solve Q independent binary search problems simultaneously in O((n + Q) log^2 n) instead of O(Q n log n). Each query: find minimal k such that condition(k, query) = true. Algorithm: maintain (lo, hi) per query; each round: assign each query to mid = (lo+hi)/2; process all n events/queries in one sweep; for each event at position k, answer all queries with mid = k; update (lo,hi). O(log n) rounds × O(n + Q) per round.",
+      "prerequisite_data_structures": ["Query Interval (lo, hi) Array", "Event Processing Structure (BIT/Seg Tree)"],
+      "prerequisite_algorithms_concepts": ["Parallel Binary Search", "Offline Query Processing", "K-th Occurrence Problem", "Event Simulation per Round"],
+      "learning_requirements": ["Initialize: lo[i]=0, hi[i]=n for all queries", "Each round: assign queries to event buckets by mid; process events 1..n; answer queries at each position", "After answering: if condition met: hi[i]=mid; else: lo[i]=mid+1", "After log n rounds: all lo[i]=hi[i] = answer; total O((n+Q) log n) per round × log n rounds = O((n+Q) log^2 n)"],
+      "tags": ["parallel-binary-search", "offline-queries", "hard"],
+      "difficulty_reasoning": "Parallel binary search is an elegant technique for reducing multiple binary search problems to O(log n) sweeps. The bookkeeping for query intervals and processing events in order requires careful implementation."
+    },
+
+    {
+      "serial": 983,
+      "code": "SQRTDECOMP2",
+      "title": "Sqrt Decomposition Advanced Mo Algorithm Variants Offline",
+      "link": "https://www.spoj.com/problems/SQRTDECOMP2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced Mo algorithm variants: (1) Mo with updates: add time dimension; sort by (block_l, block_r, time); O(n^{5/3}) queries; (2) Mo on trees: Euler tour + DFS order; XOR trick for path queries; O(n √n) queries; (3) Hilbert curve Mo: sort queries by Hilbert curve order; ~3× faster constant; (4) Mo with rollback: some operations not reversible; delete in O(1), no rollback; handle carefully; (5) Offline link-cut via Mo on query order.",
+      "prerequisite_data_structures": ["Query (l, r, time, idx)", "Addition/Deletion Data Structures"],
+      "prerequisite_algorithms_concepts": ["Mo with Modifications", "Mo on Trees", "Hilbert Curve Ordering", "Mo with Rollback"],
+      "learning_requirements": ["Mo with updates: 3D sort (block_l, block_r, time); add/remove elements and time points", "Mo on trees: use Euler tour; path u-v: DFS enter/exit; include XOR of endpoints on path", "Hilbert sort: map each query (l, r) to Hilbert curve distance; sort by distance; better cache performance", "Rollback Mo: for queries where right increases and left in same block, don't delete; process block by block"],
+      "tags": ["mo-advanced", "mo-updates", "mo-trees", "hard"],
+      "difficulty_reasoning": "Advanced Mo variants are complex. Mo with updates introduces a third dimension and changes complexity analysis. Mo on trees requires understanding the Euler tour trick and XOR for path queries."
+    },
+
+    {
+      "serial": 984,
+      "code": "SQRT2",
+      "title": "Sqrt Decomposition Block Update Block Query Heavy Path Decomp",
+      "link": "https://www.spoj.com/problems/SQRT2/",
+      "independent_difficulty": "Hard",
+      "description": "Sqrt-based data structures beyond basic blocks: (1) Sqrt of sqrt: B = n^{1/3} for 3D operations; (2) Sqrt decomposition for strings: blocks of √n characters; O(√n) per update/query; (3) Block decomposition for offline minimum: divide time into blocks; (4) Sqrt-based graph algorithms: process √n edges at a time; (5) Heavy-light in sqrt: combine with HLD; (6) Interval tree with sqrt buckets for stabbing; (7) √n-approximation via sampling.",
+      "prerequisite_data_structures": ["Block Arrays with Lazy Tags"],
+      "prerequisite_algorithms_concepts": ["Sqrt Decomposition Generalized", "Block Decomposition for Strings", "Sqrt for Graph Algorithms", "Offline Block Processing"],
+      "learning_requirements": ["String with sqrt: maintain √n blocks; update touches at most 2 partial blocks + O(√n) full blocks", "Block range update O(√n): partial blocks O(B) work; full blocks: lazy tag O(1) each", "Offline min: divide time into √n blocks; process queries per block; O(n √n) total", "Graph in √n: batch √n edges; update connectivity data structure once per batch"],
+      "tags": ["sqrt-advanced", "block-decomposition", "hard"],
+      "difficulty_reasoning": "Advanced sqrt decomposition requires generalization to non-standard scenarios (strings, graphs, higher dimensions). The constant factors and boundary case handling make it more complex than basic sqrt blocks."
+    },
+
+    {
+      "serial": 985,
+      "code": "NUMBERTHEORY3",
+      "title": "Advanced Number Theory Schur Jacobi Gauss Sum Quadratic Residues",
+      "link": "https://www.spoj.com/problems/NUMBERTHEORY3/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced number theory: (1) Legendre/Jacobi/Kronecker symbols for quadratic residues; (2) Quadratic reciprocity law: (p/q)(q/p) = (-1)^{(p-1)/2 * (q-1)/2}; (3) Gauss sums: G(χ) = Σ χ(a) e^{2πia/p}; |G(χ)| = √p; (4) Tonelli-Shanks for sqrt mod prime; Cipolla's algorithm; (5) Discrete logarithm algorithms: baby-step giant-step O(√p), Pohlig-Hellman, index calculus; (6) Primitive roots modulo prime.",
+      "prerequisite_data_structures": ["Hash Map for BSGS"],
+      "prerequisite_algorithms_concepts": ["Legendre Symbol and QR", "Baby-Step Giant-Step (BSGS)", "Pohlig-Hellman DLog", "Tonelli-Shanks Sqrt mod p"],
+      "learning_requirements": ["Legendre (a/p) = a^{(p-1)/2} mod p; 1 if QR, -1 if NR, 0 if divisible", "Tonelli-Shanks: find sqrt(n) mod p; factor p-1 = 2^s * q; iterative", "BSGS: solve g^x = h mod p; write x = i*m - j; baby steps: precompute g^j; giant steps: check h * g^{im}", "Pohlig-Hellman: if p-1 = Π p_i^{e_i}, solve DLog mod each p_i^{e_i}; combine via CRT"],
+      "tags": ["number-theory-advanced", "bsgs", "pohlig-hellman", "hard"],
+      "difficulty_reasoning": "Advanced number theory involves non-trivial algebraic structures (Gauss sums, primitive roots, quadratic reciprocity). BSGS and Pohlig-Hellman for discrete logarithm require careful modular arithmetic."
+    },
+
+    {
+      "serial": 986,
+      "code": "POLYOPS2",
+      "title": "Polynomial Advanced GCD Interpolation Division Multipoint Evaluation",
+      "link": "https://www.spoj.com/problems/POLYOPS2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced polynomial operations: (1) Polynomial GCD via Euclidean algorithm in O(n log^2 n); (2) Polynomial division with remainder in O(n log n) via Newton's method for inverse; (3) Lagrange interpolation O(n log^2 n): given n points, find degree n-1 polynomial; (4) Multipoint evaluation O(n log^2 n): evaluate polynomial at n points; (5) Formal power series: exp, log, sqrt in O(n log n); Newton's method for FPS inversion.",
+      "prerequisite_data_structures": ["Polynomial as Coefficient Array", "NTT for Multiplication"],
+      "prerequisite_algorithms_concepts": ["Polynomial GCD", "Polynomial Division via Newton Inversion", "Lagrange Interpolation O(n log^2 n)", "FPS exp/log via Newton's Method"],
+      "learning_requirements": ["Poly inverse: Newton's method; f^{-1} mod x^n; double precision each step; O(n log n)", "Poly division: q = (f rev)(g rev)^{-1} mod x^{n-m+1}; O(n log n)", "Poly GCD: Euclidean but with gcd of leading coefficient; O(n log^2 n)", "Multipoint eval: build product tree; evaluate top-down; O(n log^2 n)"],
+      "tags": ["polynomial-advanced", "poly-gcd", "multipoint-eval", "hard"],
+      "difficulty_reasoning": "Advanced polynomial operations require Newton's method for polynomial inversion and multipoint evaluation via product trees. The O(n log^2 n) divide-and-conquer for Lagrange and multi-point eval are highly non-trivial."
+    },
+
+    {
+      "serial": 987,
+      "code": "LINRECURRENCE",
+      "title": "Linear Recurrences Berlekamp-Massey Kitamasa Bostan-Mori Method",
+      "link": "https://www.spoj.com/problems/LINRECURRENCE/",
+      "independent_difficulty": "Hard",
+      "description": "Linear recurrences: (1) Berlekamp-Massey: find minimal LFSR (minimal polynomial) for a sequence; O(n^2); useful when characteristic polynomial unknown; (2) Kitamasa's method: compute n-th term of degree-k linear recurrence in O(k^2 log n) or O(k log k log n) with NTT; (3) Bostan-Mori: compute [x^n] P(x)/Q(x) for rational generating functions in O(k log k log n); faster than Kitamasa; (4) Matrix method: O(k^3 log n).",
+      "prerequisite_data_structures": ["Polynomial for Berlekamp-Massey", "NTT for Fast Polynomial Operations"],
+      "prerequisite_algorithms_concepts": ["Berlekamp-Massey Algorithm", "Kitamasa for n-th Linear Recurrence Term", "Bostan-Mori Method", "Linear Recurrence via Cayley-Hamilton"],
+      "learning_requirements": ["B-M: maintain LFSR; for each new element, compute discrepancy; update polynomial", "Kitamasa: express x^n mod char_poly; apply to initial values; reduce poly mod char_poly via doubling", "Bostan-Mori: to find [x^n] P/Q: if n odd: P = (P(x)Q(-x) coefficients of odd degree) / (Q(x)Q(-x)); halve n", "Matrix method: [[f_1,...,f_k], ...] ; faster Kitamasa via NTT polynomial mod char_poly"],
+      "tags": ["berlekamp-massey", "kitamasa", "bostan-mori", "hard"],
+      "difficulty_reasoning": "Berlekamp-Massey is a complex algorithm for finding minimal linear recurrences. Kitamasa and Bostan-Mori for fast n-th term computation require polynomial operations and careful modular arithmetic."
+    },
+
+    {
+      "serial": 988,
+      "code": "MOBIUS2",
+      "title": "Mobius Inversion Advanced Min-25 Sieve Lucy dp Multiplicative",
+      "link": "https://www.spoj.com/problems/MOBIUS2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced multiplicative function summation: (1) Min-25 sieve: compute Σ_{i≤n} f(i) for multiplicative f in O(n^{2/3} / log n); (2) Lucy_Hedgehog's sieve (fast primes counting): count primes and prime-valued functions in O(n^{3/4}) or O(n^{2/3} / log n); (3) Dirichlet hyperbola method: Σ f*g = Σ_{i≤√n} g(i) F(n/i) + Σ_{i≤√n} f(i) G(n/i) - F(√n)G(√n); (4) Powerful number sieve.",
+      "prerequisite_data_structures": ["Hash Map for Values at n/k"],
+      "prerequisite_algorithms_concepts": ["Min-25 Sieve", "Lucy dp for Prime Counting", "Dirichlet Hyperbola Method", "Multiplicative Function Sum"],
+      "learning_requirements": ["Min-25: phase 1 = compute S(x, j) = sum of prime-valued f up to x using primes ≤ p_j; phase 2 = include composites", "Lucy dp: F(x) = count of primes ≤ x; update for each prime p; F[x] -= F[x/p] - F[p-1]", "Hyperbola: Σ d(n) = 2 Σ_{k=1}^{√n} floor(n/k) - floor(√n)^2; generalize for any multiplicative f", "Powerful number: write f = g*h; Σ f(n) = Σ powerful k (Σ h(n/k) g(k/p^e))"],
+      "tags": ["min-25-sieve", "lucy-dp", "multiplicative-sum", "hard"],
+      "difficulty_reasoning": "Min-25 sieve and Lucy dp are cutting-edge competitive programming techniques for multiplicative function sums. They involve intricate dynamic programming with floor division values."
+    },
+
+    {
+      "serial": 989,
+      "code": "BITWISE2",
+      "title": "Bitwise Operations Advanced SOS DP Sum Over Subsets Superset",
+      "link": "https://www.spoj.com/problems/BITWISE2/",
+      "independent_difficulty": "Hard",
+      "description": "Sum over subsets (SOS) DP: compute f[mask] = Σ_{submask ⊆ mask} a[submask] for all masks in O(n * 2^n). Applications: (1) AND/OR convolution; (2) counting masks with k-bit property; (3) covering all masks. Superset sum (Möbius transform): f[mask] = Σ_{mask ⊆ S} a[S]. AND convolution: (A AND B)[k] = Σ_{a∩b=k} A[a]*B[b]; via SOS transform, pointwise multiply, inverse. OR convolution similarly. XOR convolution via Walsh-Hadamard transform (WHT/FWT).",
+      "prerequisite_data_structures": ["Array a[1<<n]"],
+      "prerequisite_algorithms_concepts": ["SOS DP", "AND/OR Convolution", "Walsh-Hadamard Transform (WHT)", "Zeta/Möbius Transform on Boolean Lattice"],
+      "learning_requirements": ["SOS: for i in 0..n-1: for mask in 0..2^n-1: if mask>>i&1: f[mask]+=f[mask^(1<<i)]", "AND conv: SOS both arrays; pointwise multiply; inverse SOS (Möbius inversion)", "OR conv: superset sum both; pointwise; inverse superset sum", "WHT/FWT for XOR: for each bit position, butterfly transform; inverse is same transform / 2"],
+      "tags": ["sos-dp", "and-or-convolution", "walsh-hadamard", "hard"],
+      "difficulty_reasoning": "SOS DP and AND/OR/XOR convolutions require understanding Möbius inversion on Boolean lattice. Walsh-Hadamard transform for XOR convolution is the XOR analog of FFT. These are advanced competitive programming tools."
+    },
+
+    {
+      "serial": 990,
+      "code": "STRINGMATRIX",
+      "title": "String Processing Advanced Aho-Corasick with DP Matrix Power",
+      "link": "https://www.spoj.com/problems/STRINGMATRIX/",
+      "independent_difficulty": "Hard",
+      "description": "Aho-Corasick combined with matrix exponentiation for counting strings of length n containing/avoiding patterns. Build Aho-Corasick automaton; transition matrix T where T[i][j] = 1 if state i transitions to state j; T^n gives paths of length n. Count: multiply T^n by initial state vector; sum accepting states. Applications: (1) count DNA strings of length n with no forbidden subsequence; (2) palindrome count in automaton states; (3) string generation with constraints.",
+      "prerequisite_data_structures": ["Aho-Corasick Automaton", "Matrix Multiplication mod M"],
+      "prerequisite_algorithms_concepts": ["Aho-Corasick Automaton", "Matrix Exponentiation on Automaton Transitions", "String Counting with Forbidden Patterns", "State Machine Matrix Power"],
+      "learning_requirements": ["Build AC automaton: trie + failure links; transition function goto(state, char)", "Transition matrix: T[i][j] = sum of chars c where goto(i, c) = j", "Count length-n strings: T^n * initial_vector; answer = sum of non-terminal states in result", "Modification: mark states passing through forbidden pattern as terminal; exclude from count"],
+      "tags": ["aho-corasick-matrix", "string-counting", "matrix-power", "hard"],
+      "difficulty_reasoning": "Combining Aho-Corasick with matrix exponentiation requires building the transition matrix correctly for the automaton states and handling failure links in the transition. The combination is more complex than either alone."
+    },
+
+    {
+      "serial": 991,
+      "code": "TREEHASHING",
+      "title": "Tree Isomorphism Hashing Centroid AHU Algorithm Small-to-Large",
+      "link": "https://www.spoj.com/problems/TREEHASHING/",
+      "independent_difficulty": "Hard",
+      "description": "Tree isomorphism: determine if two trees are structurally identical. (1) AHU algorithm: canonical form via post-order labeling; assign integers to subtree shapes bottom-up; O(n log n); (2) Centroid decomposition hashing: hash each subtree at centroid; O(n log n); (3) Subtree polynomial hashing: hash = polynomial of children's hashes; map equal hashes to same label; (4) Rooted vs unrooted tree isomorphism; (5) Isomorphism under color/label constraints.",
+      "prerequisite_data_structures": ["Hash Map for Canonical Labels", "Centroid Tree"],
+      "prerequisite_algorithms_concepts": ["AHU Tree Isomorphism", "Subtree Hashing", "Centroid Decomposition for Isomorphism", "Rooted Tree Canonical Form"],
+      "learning_requirements": ["AHU: sort children's labels; assign new label if novel combination; O(n log n) via sorting", "Hash approach: hash(v) = hash(sorted list of hash(children)); fast but probabilistic", "Centroid isomorphism: root at centroid; compare canonical forms; handle bicentroid case", "Unrooted: find centroid(s); for bicentroid, compare both orderings of two halves"],
+      "tags": ["tree-isomorphism", "ahu", "centroid-hashing", "hard"],
+      "difficulty_reasoning": "Tree isomorphism is a hard combinatorial problem. AHU algorithm requires careful label assignment and canonical form construction. Unrooted tree isomorphism via centroid requires handling the bicentroid edge case."
+    },
+
+    {
+      "serial": 992,
+      "code": "DFSORDER",
+      "title": "DFS Order Euler Tour Entry Exit Time Subtree Queries Offline",
+      "link": "https://www.spoj.com/problems/DFSORDER/",
+      "independent_difficulty": "Medium",
+      "description": "DFS order (Euler tour) applications: (1) Subtree queries: subtree of v = contiguous range [in[v], out[v]] in DFS order; range queries on DFS order = subtree queries; (2) LCA via DFS order: lca(u,v) = RMQ on Euler tour; (3) Path queries: use HLD or DFS with in/out; (4) Offline batch queries: sort by DFS order; (5) Centroid decomposition in/out times; (6) Heavy-path DFS order for contiguous heavy chains; (7) Virtual tree (auxiliary tree) construction via DFS order + LCA.",
+      "prerequisite_data_structures": ["in[], out[] DFS Timestamps", "Euler Tour Array"],
+      "prerequisite_algorithms_concepts": ["DFS in/out for Subtree", "LCA via RMQ on Euler Tour", "Virtual Tree Construction", "Offline DFS Order Processing"],
+      "learning_requirements": ["in[v] = entry time; out[v] = exit time; subtree v = nodes u with in[v] ≤ in[u] ≤ out[v]", "Euler tour for LCA: record each node when first visited and when re-visiting from child; RMQ on depth", "Virtual tree: given set S of key nodes; add all LCAs of consecutive nodes in DFS order of S; O(k log n)", "Heavy path DFS: DFS prioritizing heavy child; heavy path = contiguous in DFS order"],
+      "tags": ["dfs-order", "euler-tour", "virtual-tree", "medium"],
+      "difficulty_reasoning": "DFS order is medium — basic applications are straightforward. Virtual tree construction (auxiliary tree) for a subset of nodes requires understanding DFS order and LCA computation, which adds complexity."
+    },
+
+    {
+      "serial": 993,
+      "code": "SMALLTOLARGE",
+      "title": "DSU on Tree Small to Large Merging Set Union Subtree Statistics",
+      "link": "https://www.spoj.com/problems/SMALLTOLARGE/",
+      "independent_difficulty": "Hard",
+      "description": "Small-to-large merging (heavy-light for sets): merge smaller set into larger; each element moved O(log n) times → O(n log n) total. Applications: (1) count distinct colors in subtree; (2) find mode of subtree; (3) LCA by jumping through ancestors (O(n log n) per query); (4) Sack (DSU on tree): keep heavy child's data; add light children one by one; process; O(n log n). (5) Small-to-large with sets for offline LCA answering.",
+      "prerequisite_data_structures": ["Map/Set per Node"],
+      "prerequisite_algorithms_concepts": ["Small-to-Large Set Merging", "DSU on Tree (Sack Algorithm)", "Distinct Count in Subtree", "Heavy Child Optimization"],
+      "learning_requirements": ["Small-to-large: keep larger set; iterate over smaller set; insert each into larger; O(n log n) total", "Sack: DFS; process all light children (add and remove); then process heavy child (keep data); add light again", "Distinct in subtree: Sack with frequency map; answer[v] = size of map when processing v", "Count nodes with specific property in subtree: Sack + specific data structure per node"],
+      "tags": ["small-to-large", "dsu-on-tree", "sack", "hard"],
+      "difficulty_reasoning": "Small-to-large merging is a fundamental but non-obvious technique. DSU on tree (Sack) requires understanding why keeping heavy child data and re-adding light children achieves O(n log n) complexity."
+    },
+
+    {
+      "serial": 994,
+      "code": "CENTROIDDECOMP2",
+      "title": "Centroid Decomposition Advanced Centroid Tree Path Queries",
+      "link": "https://www.spoj.com/problems/CENTROIDDECOMP2/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced centroid decomposition: (1) Centroid tree: each node's parent in centroid tree = centroid of next larger component; depth O(log n); (2) Path queries: any path u-v passes through their LCA in centroid tree; compute via centroid tree path; O(log n) per query; (3) k-th ancestor in centroid tree; (4) Distance in centroid tree; (5) Dynamic centroid decomposition (online edge insertions); (6) Centroid decomposition for counting paths with specific lengths; (7) All-pairs path property via centroid.",
+      "prerequisite_data_structures": ["Centroid Tree Parent Array", "Depth Array in Centroid Tree"],
+      "prerequisite_algorithms_concepts": ["Centroid Tree Construction", "Path Query via Centroid LCA", "Dynamic Centroid Decomposition", "Counting Paths via Centroid"],
+      "learning_requirements": ["Build: find centroid; remove it; recurse on components; centroid = centroid_parent of all nodes", "Path u-v query: walk up centroid tree from u; for each ancestor check if v's subtree includes u's centroid path", "Count paths of length k: at centroid c, for each subtree count nodes at distance d; convolve", "Offline path queries: sort by LCA in centroid tree; process efficiently"],
+      "tags": ["centroid-decomposition-advanced", "centroid-tree", "path-queries", "hard"],
+      "difficulty_reasoning": "Advanced centroid decomposition requires understanding the centroid tree structure. Path queries via centroid tree LCA involve subtle arguments about which paths pass through which centroid ancestor."
+    },
+
+    {
+      "serial": 995,
+      "code": "HEAVYPATH2",
+      "title": "HLD Advanced Non-commutative Operations Subtree + Path Same",
+      "link": "https://www.spoj.com/problems/HEAVYPATH2/",
+      "independent_difficulty": "Hard",
+      "description": "HLD advanced: (1) Non-commutative path operations (matrix product): need direction awareness; path from u to LCA is reversed; use separate segment tree node for forward/backward; (2) Subtree + path queries on same structure; (3) Edge weight HLD (weight on child node, not parent); (4) HLD with lazy propagation (range update on path); (5) HLD + centroid for mixed queries; (6) Virtual tree HLD for subset paths; (7) HLD for counting distinct values on path (offline with Mo).",
+      "prerequisite_data_structures": ["HLD Position Array", "Segment Tree with Lazy + Direction-Aware Nodes"],
+      "prerequisite_algorithms_concepts": ["Non-Commutative HLD", "HLD with Lazy Path Update", "Edge Weight HLD", "Virtual Tree with HLD"],
+      "learning_requirements": ["Non-commutative: path from u to LCA: collect chains in reverse order; reverse within chain; compose in correct order", "Edge weight: store weight of edge (parent, child) at child's HLD position; exclude LCA node from query", "Lazy HLD: range update on path = O(log n) chain segments; each segment gets lazy update", "Subtree: subtree of v = HLD range [pos[v], pos[v] + sz[v] - 1]; can mix with path queries"],
+      "tags": ["hld-advanced", "non-commutative-path", "lazy-hld", "hard"],
+      "difficulty_reasoning": "Advanced HLD with non-commutative operations is tricky — path from u to LCA goes bottom-up, so segments must be reversed. Lazy propagation combined with direction-aware nodes makes it one of the hardest tree query problems."
+    }
+
+  ]
+}

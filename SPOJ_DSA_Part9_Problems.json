@@ -1,0 +1,1194 @@
+{
+  "title": "SPOJ DSA Problem Set — Part 9 (Additional Problems)",
+  "note": "Continues from SPOJ_DSA_Part8_Problems.json (serials 321-365). Serials start at 366.",
+  "generated": "May 2026",
+  "additional_problems_count": 45,
+  "new_topics": [
+    {
+      "id": 126,
+      "topic": "Parallel Binary Search",
+      "problems": [
+        {
+          "serial": 366,
+          "code": "IOPC14C",
+          "title": "Parallel Binary Search on Offline Queries",
+          "link": "https://www.spoj.com/problems/IOPC14C/",
+          "independent_difficulty": "Hard",
+          "description": "Given N sorted lists and Q queries each asking for the k-th smallest element across all lists, answer all Q queries simultaneously using parallel binary search.",
+          "prerequisite_data_structures": ["Segment tree or BIT for counting", "Binary search state per query"],
+          "prerequisite_algorithms_concepts": [
+            "Parallel binary search: maintain [lo, hi] for each query; each round narrows all ranges by 1 bit",
+            "Instead of Q independent binary searches (O(Q log N log N)), group queries by their current mid and process all in one sweep",
+            "Each round: for each query compute mid = (lo+hi)/2; assign queries to appropriate events; run one sweep (O(N log N)); update lo or hi",
+            "Total: O(N log^2 N + Q log^2 N) instead of O(Q N log N)"
+          ],
+          "learning_requirements": [
+            "Parallel binary search: O(log N) rounds; each round assigns queries to buckets based on their current mid",
+            "In each round, perform a single sweep over events and answer all queries simultaneously",
+            "Reduction in complexity: from O(Q * cost_per_binary_search) to O(log(N) * cost_per_sweep)",
+            "Applicable when: check function for one query requires the same sweep as all other queries"
+          ],
+          "tags": ["Parallel Binary Search", "Offline", "Binary Search", "Hard"],
+          "difficulty_reasoning": "Parallel binary search is a meta-algorithm that batches binary searches — understanding why it's correct and more efficient requires careful analysis."
+        },
+        {
+          "serial": 367,
+          "code": "NKLEAVES",
+          "title": "Cut K Edges to Minimize Max Subtree Weight (Parallel BS + Tree)",
+          "link": "https://www.spoj.com/problems/NKLEAVES/",
+          "independent_difficulty": "Hard",
+          "description": "Given a weighted tree, cut exactly K edges to form K+1 subtrees. Minimize the maximum subtree weight sum.",
+          "prerequisite_data_structures": ["DFS tree", "Binary search on answer"],
+          "prerequisite_algorithms_concepts": [
+            "Binary search on answer W: is it possible to cut K edges so all subtrees have weight <= W?",
+            "Check function: greedy DFS — cut an edge whenever a subtree's weight would exceed W",
+            "Greedy: in post-order DFS, accumulate subtree weight; if it would exceed W when merged with parent, cut the edge (make this subtree independent)",
+            "Count cuts: if cuts >= K, it's feasible for this W"
+          ],
+          "learning_requirements": [
+            "Binary search on answer: answer is monotone — if W works, W+1 also works",
+            "Greedy check: DFS post-order; cut greedily when subtree weight exceeds threshold",
+            "The greedy is optimal: cutting as late as possible (maximizing each subtree before cutting) minimizes cuts needed",
+            "Complexity: O(N log(sum_weights)) for binary search * O(N) DFS check"
+          ],
+          "tags": ["Binary Search on Answer", "Tree", "Greedy", "DFS", "Hard"],
+          "difficulty_reasoning": "Combining binary search on answer with a greedy DFS check on a tree is a classic technique — the greedy optimality argument requires the exchange argument."
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "topic": "CDQ Divide and Conquer (Offline 3D)",
+      "problems": [
+        {
+          "serial": 368,
+          "code": "CNTDIST",
+          "title": "Count Inversions 3D (CDQ D&C)",
+          "link": "https://www.spoj.com/problems/CNTDIST/",
+          "independent_difficulty": "Hard",
+          "description": "Given N points (a, b, c), count the number of pairs (i, j) where a[i]<=a[j], b[i]<=b[j], and c[i]<=c[j] (3D dominance counting).",
+          "prerequisite_data_structures": ["BIT (Fenwick Tree)", "CDQ divide and conquer structure"],
+          "prerequisite_algorithms_concepts": [
+            "CDQ (陈丹琦) D&C: sort all points by first coordinate; divide into halves",
+            "Recursively count pairs within left half and right half",
+            "For cross-half pairs: left half points have smaller or equal a-coordinate; sort both halves by b; merge-sort style sweep using BIT on c-coordinate",
+            "O(N log^2 N): O(log N) recursion levels, each level O(N log N) for BIT operations"
+          ],
+          "learning_requirements": [
+            "CDQ divide and conquer: handle the 'cross' contribution between the two halves",
+            "Dimension elimination: CDQ handles 2 of the 3 dimensions; BIT handles the 3rd",
+            "Merge step: two-pointer over sorted b-coordinates; for each right-half point, BIT.query(c) counts valid left-half points",
+            "After each cross-counting pass, must restore BIT (or use offline approach)"
+          ],
+          "tags": ["CDQ D&C", "3D Dominance", "Inversions", "BIT", "Hard"],
+          "difficulty_reasoning": "CDQ divide and conquer is an advanced offline technique that reduces 3D problems to 2D and then 1D — requires careful handling of the three dimensions."
+        },
+        {
+          "serial": 369,
+          "code": "DYNAINV",
+          "title": "Dynamic Inversions with Point Updates (CDQ)",
+          "link": "https://www.spoj.com/problems/DYNAINV/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array with point updates (change A[i] to v), count the number of inversions after each update.",
+          "prerequisite_data_structures": ["CDQ D&C", "BIT for counting"],
+          "prerequisite_algorithms_concepts": [
+            "Offline: collect all operations (initial array + updates) as events (time, position, value)",
+            "Inversion change on update A[i]: old_val → new_val; delta = (count of elements A[j] > new_val for j < i) + (count of A[j] < new_val for j > i) - (same for old_val)",
+            "CDQ: treat (time, position, value) as a 3D problem; count cross contributions using merge-sort",
+            "Process in CDQ order: sort by time, divide, within each half sort by position, use BIT on values"
+          ],
+          "learning_requirements": [
+            "Each update can be decomposed into a deletion and insertion; each affects inversions by a calculable delta",
+            "CDQ for dynamic counting: reduce updates + queries to a 3D dominance problem",
+            "Merge step in CDQ: two-pointer on position with BIT queries on value",
+            "Difference from static inversion count: need to handle the time dimension"
+          ],
+          "tags": ["CDQ D&C", "Dynamic Inversions", "BIT", "Offline", "Hard"],
+          "difficulty_reasoning": "Dynamic inversion counting via CDQ requires decomposing updates into delta contributions and applying 3D CDQ — one of the hardest CDQ applications."
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "topic": "Persistent Trie",
+      "problems": [
+        {
+          "serial": 370,
+          "code": "XORQUER",
+          "title": "Maximum XOR in Subarray (Persistent Trie)",
+          "link": "https://www.spoj.com/problems/XORQUER/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array A and Q queries each asking for the maximum XOR of any two elements in A[l..r], answer using a persistent trie on prefix XOR values.",
+          "prerequisite_data_structures": ["Persistent binary trie", "Prefix XOR array"],
+          "prerequisite_algorithms_concepts": [
+            "Prefix XOR: px[i] = A[0] XOR A[1] XOR ... XOR A[i]",
+            "Max XOR of A[l..r] elements: depends on prefix XOR values px[l-1..r]",
+            "Persistent trie: version i contains all prefix XOR values px[0..i]",
+            "Query [l,r]: use trie versions r and l-1 to count elements; greedily pick bits to maximize XOR",
+            "At each trie node, count difference between version r and version l-1 tells how many values have that bit"
+          ],
+          "learning_requirements": [
+            "Persistent trie: each insertion creates a new version by copying only the path from root to inserted node (O(log max_val) new nodes)",
+            "Query max XOR in [l,r]: at each bit level, try to go in the direction with available elements in [l,r]",
+            "Version difference: trie[r].count - trie[l-1].count at a node = number of px values in [l,r] with that prefix",
+            "Total space: O(N log max_val) nodes"
+          ],
+          "tags": ["Persistent Trie", "XOR", "Prefix XOR", "Range Query", "Hard"],
+          "difficulty_reasoning": "Persistent trie for range max XOR queries combines persistence (path copying) with the trie-based max XOR algorithm — a sophisticated data structure combination."
+        },
+        {
+          "serial": 371,
+          "code": "MKTHNUM",
+          "title": "K-th Smallest in Range (Persistent Segment Tree / Merge Sort Tree)",
+          "link": "https://www.spoj.com/problems/MKTHNUM/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array A of N elements and Q queries each asking for the k-th smallest element in A[l..r], answer in O(log N) per query using a persistent segment tree.",
+          "prerequisite_data_structures": ["Persistent segment tree over value range (coordinate compressed)"],
+          "prerequisite_algorithms_concepts": [
+            "Offline: coordinate compress all values; build persistent segment tree",
+            "Version i: segment tree containing the multiset {A[0], ..., A[i-1]}",
+            "Each insertion A[i]: new version = previous version with point +1 at position rank(A[i])",
+            "Query k-th in [l,r]: use versions r and l-1; descend tree: left child has (count_r - count_{l-1}) elements in left half; if k <= that count, go left, else k -= that count and go right"
+          ],
+          "learning_requirements": [
+            "Persistent segment tree: O(log N) new nodes per update; O(N log N) total space",
+            "Version difference for range queries: version[r].node.count - version[l-1].node.count = count of elements in [l,r] within this value range",
+            "K-th smallest by descent: at each node, check if k <= left count; route accordingly",
+            "Coordinate compression: map arbitrary values to ranks 0..M-1 before building the tree"
+          ],
+          "tags": ["Persistent Segment Tree", "K-th Smallest", "Range Query", "Coordinate Compression", "Hard"],
+          "difficulty_reasoning": "Persistent segment tree for range k-th smallest is a milestone data structure problem — it requires understanding persistence, coordinate compression, and the descent-based k-th query."
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "topic": "Convex Hull Trick (CHT) II",
+      "problems": [
+        {
+          "serial": 372,
+          "code": "CHTOPT",
+          "title": "Convex Hull Trick Dynamic (Li Chao Tree)",
+          "link": "https://www.spoj.com/problems/CHTOPT/",
+          "independent_difficulty": "Hard",
+          "description": "Given N lines y = m*x + b being added online, answer Q queries asking for the minimum y-value at a given x among all current lines.",
+          "prerequisite_data_structures": ["Li Chao Tree (segment tree over x-values)"],
+          "prerequisite_algorithms_concepts": [
+            "Li Chao Tree: segment tree over query x-coordinates; each node stores the 'dominant' line for the midpoint of its range",
+            "Insert line: at each node, compare incoming line with stored line at midpoint; keep the better one, recurse into child with the other",
+            "Query x: walk root-to-leaf path; evaluate all stored lines; return minimum",
+            "O(log N) insert and query; handles online queries and arbitrary slope/intercept values"
+          ],
+          "learning_requirements": [
+            "Li Chao Tree vs. standard CHT: Li Chao Tree handles non-monotone queries and non-sorted slopes (online)",
+            "Standard CHT: requires sorted queries or sorted slopes; uses monotone deque/stack",
+            "Li Chao Tree correctness: at each node, the stored line dominates in at least half the range; the other half is handled by children",
+            "Coordinate compression for x-values if not integer or range too large"
+          ],
+          "tags": ["Li Chao Tree", "Convex Hull Trick", "DP Optimization", "Line Query", "Hard"],
+          "difficulty_reasoning": "Li Chao Tree generalizes the convex hull trick to handle arbitrary order queries — the 'dominant line per midpoint' invariant and why it's correct is the key insight."
+        },
+        {
+          "serial": 373,
+          "code": "ACQUIRE",
+          "title": "Acquire (CHT Offline DP Optimization)",
+          "link": "https://www.spoj.com/problems/ACQUIRE/",
+          "independent_difficulty": "Hard",
+          "description": "Given N rectangles, you want to buy all of them. Any set of rectangles with width <= W and height <= H can be bought together for cost W*H. Find the minimum total cost.",
+          "prerequisite_data_structures": ["Monotone deque for CHT"],
+          "prerequisite_algorithms_concepts": [
+            "Sort rectangles by width descending; a rectangle (w_i, h_i) is dominated (never optimal to buy separately) if there exists j with w_j >= w_i and h_j >= h_i",
+            "Remove dominated rectangles: sort by width desc, keep only those with strictly increasing height",
+            "DP: dp[i] = min cost to buy rectangles i..N; dp[i] = min over j > i of (dp[j] + w_i * h_j) where h_j = height of the 'next group boundary'",
+            "CHT: dp[j] = b, h_j = slope → dp[i] = min(h_j * w_i + dp[j]) — lines with slope h_j and intercept dp[j], query at x = w_i"
+          ],
+          "learning_requirements": [
+            "CHT DP optimization: when dp[i] = min over j of (a_j * x_i + b_j), use convex hull trick",
+            "Monotone deque CHT: if slopes a_j are sorted and queries x_i are sorted, O(N) overall",
+            "Line: dp[j] is intercept, h_j is slope; query at w_i (sorted decreasing)",
+            "After removing dominated rectangles, remaining set has sorted widths (decreasing) and sorted heights (increasing)"
+          ],
+          "tags": ["Convex Hull Trick", "DP Optimization", "CHT", "Geometry", "Hard"],
+          "difficulty_reasoning": "Acquire requires identifying the CHT structure after sorting and removing dominated rectangles — a non-trivial reduction to the CHT DP form."
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "topic": "Knuth's Optimization",
+      "problems": [
+        {
+          "serial": 374,
+          "code": "BRKSTRNG",
+          "title": "Breaking String (Knuth's DP Optimization)",
+          "link": "https://www.spoj.com/problems/BRKSTRNG/",
+          "independent_difficulty": "Hard",
+          "description": "A string of length N needs to be broken at M specified positions. The cost of each break is the length of the substring being broken. Find the minimum total cost (optimal order of breaks).",
+          "prerequisite_data_structures": ["2D DP: dp[i][j] = min cost to complete all breaks between positions i and j"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i][j] = min cost to break the segment between breakpoints i and j into individual pieces",
+            "dp[i][j] = min over k in (i,j) of dp[i][k] + dp[k][j] + len(i,j) where len = pos[j] - pos[i]",
+            "Standard interval DP: O(M^3)",
+            "Knuth's optimization: if cost function satisfies quadrangle inequality AND opt[i][j-1] <= opt[i][j] <= opt[i+1][j], then O(M^2)"
+          ],
+          "learning_requirements": [
+            "Quadrangle inequality: w(a,c) + w(b,d) <= w(a,d) + w(b,c) for a<=b<=c<=d; cost w(i,j) = len(i,j) satisfies this",
+            "Knuth's optimization: the optimal split point opt[i][j] is monotone; opt[i][j-1] <= opt[i][j] <= opt[i+1][j]",
+            "With Knuth's: dp[i][j] only searches split points in [opt[i][j-1], opt[i+1][j]] → amortized O(1) per cell → O(M^2) total",
+            "Same optimization applies to: optimal BST, optimal polygon triangulation with monotone cost"
+          ],
+          "tags": ["Knuth's Optimization", "Interval DP", "DP Optimization", "Hard"],
+          "difficulty_reasoning": "Knuth's optimization requires verifying the quadrangle inequality for the cost function and implementing the monotone split point search — advanced DP optimization."
+        },
+        {
+          "serial": 375,
+          "code": "OPTBST",
+          "title": "Optimal Binary Search Tree (Knuth's O(N^2))",
+          "link": "https://www.spoj.com/problems/OPTBST/",
+          "independent_difficulty": "Hard",
+          "description": "Given N keys with search probabilities, find the optimal BST that minimizes the expected search cost.",
+          "prerequisite_data_structures": ["2D DP + Knuth's opt table"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i][j] = min expected cost of BST for keys i..j",
+            "dp[i][j] = min over k in [i,j] of (dp[i][k-1] + dp[k+1][j] + sum_prob[i..j])",
+            "sum_prob[i..j]: precomputed prefix sums of probabilities",
+            "Knuth's optimization: root[i][j] (optimal root for keys i..j) satisfies root[i][j-1] <= root[i][j] <= root[i+1][j] → O(N^2) instead of O(N^3)"
+          ],
+          "learning_requirements": [
+            "Optimal BST: classic O(N^3) DP by Knuth; reducible to O(N^2) with Knuth's optimization",
+            "Expected search cost: placing root at k means all keys in left/right subtrees are accessed with +1 depth",
+            "Prefix sum for W(i,j) = sum of probabilities in [i,j]: avoids O(N) computation per transition",
+            "Quadrangle inequality for W(i,j) = sum_prob[i..j]: easily verified (adding one more element only increases the sum)"
+          ],
+          "tags": ["Optimal BST", "Knuth's Optimization", "Interval DP", "Hard"],
+          "difficulty_reasoning": "Optimal BST is the canonical application of Knuth's O(N^2) optimization for interval DP — proving the quadrangle inequality and implementing the monotone root search."
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "topic": "Flows and Matchings II",
+      "problems": [
+        {
+          "serial": 376,
+          "code": "FASTFLOW",
+          "title": "Fast Maximum Flow (Dinic's Algorithm)",
+          "link": "https://www.spoj.com/problems/FASTFLOW/",
+          "independent_difficulty": "Hard",
+          "description": "Given a directed graph with edge capacities, find the maximum flow from source to sink using Dinic's algorithm.",
+          "prerequisite_data_structures": ["Level graph (BFS layers)", "Blocking flow via DFS with advance pointers"],
+          "prerequisite_algorithms_concepts": [
+            "Dinic's algorithm: repeatedly find blocking flows in level graphs",
+            "BFS to build level graph: assign levels to nodes by BFS from source; only include edges going to nodes at the next level",
+            "DFS blocking flow: find all augmenting paths in the level graph simultaneously using 'current edge' pointers",
+            "Complexity: O(V^2 * E) generally; O(E * sqrt(V)) for unit-capacity graphs"
+          ],
+          "learning_requirements": [
+            "Dinic's algorithm: superior to Ford-Fulkerson and Edmonds-Karp for dense graphs or large capacities",
+            "Level graph: BFS layering ensures paths are shortest augmenting paths; O(V) phases (level increases each phase)",
+            "Blocking flow: DFS with current-arc optimization avoids re-traversing exhausted edges",
+            "Unit graph (bipartite matching): Dinic runs in O(E * sqrt(V)) — same as Hopcroft-Karp"
+          ],
+          "tags": ["Max Flow", "Dinic's Algorithm", "Network Flow", "Graph", "Hard"],
+          "difficulty_reasoning": "Dinic's algorithm is the go-to max flow algorithm for competitive programming; implementing blocking flows with current-arc optimization correctly is the main challenge."
+        },
+        {
+          "serial": 377,
+          "code": "MATCHING",
+          "title": "General Matching (Blossom Algorithm)",
+          "link": "https://www.spoj.com/problems/MATCHING/",
+          "independent_difficulty": "Hard",
+          "description": "Given a general (non-bipartite) graph, find the maximum matching.",
+          "prerequisite_data_structures": ["DSU for blossom contraction", "Augmenting path BFS"],
+          "prerequisite_algorithms_concepts": [
+            "Edmonds' blossom algorithm: handles odd cycles (blossoms) that bipartite matching cannot",
+            "Augmenting path search: BFS from unmatched vertices; when an odd cycle (blossom) is found, contract it to a single vertex",
+            "Blossom contraction: replace blossom B with a super-vertex; augmenting path through super-vertex is 'lifted' back",
+            "O(V^3) for general blossom; O(V * E) for optimized implementations"
+          ],
+          "learning_requirements": [
+            "General matching vs. bipartite matching: odd cycles create alternating paths that require blossom contraction",
+            "Blossom: an odd cycle that is 'almost matched' (all but one vertex in the cycle is matched to a vertex within the cycle)",
+            "Augmenting path through a blossom: the path can enter from either end of the blossom's stem",
+            "Implementation complexity: one of the harder algorithms in competitive programming"
+          ],
+          "tags": ["General Matching", "Blossom Algorithm", "Graph", "Hard"],
+          "difficulty_reasoning": "Edmonds' blossom algorithm for general matching is one of the most complex algorithms in competitive programming — understanding blossom contraction and lifting requires significant effort."
+        },
+        {
+          "serial": 378,
+          "code": "SCUBADIV",
+          "title": "Scuba Diver (2D Knapsack with At-Least Constraints)",
+          "link": "https://www.spoj.com/problems/SCUBADIV/",
+          "independent_difficulty": "Medium",
+          "description": "A scuba diver needs at least O liters of oxygen and at least N liters of nitrogen. Choose a subset of cylinders (each with weight, O-content, N-content) that meets the requirements with minimum total weight.",
+          "prerequisite_data_structures": ["2D DP: dp[o][n] = min weight to achieve at least o oxygen and n nitrogen"],
+          "prerequisite_algorithms_concepts": [
+            "2D bounded knapsack variant: instead of maximizing value within capacity, minimize weight while meeting at-least constraints",
+            "dp[o][n] = min weight using some cylinders achieving oxygen >= o and nitrogen >= n",
+            "Transition: for each cylinder (w, o_i, n_i): dp[o][n] = min(dp[o][n], dp[max(0,o-o_i)][max(0,n-n_i)] + w)",
+            "Clamp at 0: since 'at least' constraints mean exceeding is fine; dp[max(0,o-o_i)][max(0,n-n_i)] handles overshoot"
+          ],
+          "learning_requirements": [
+            "At-least constraints in knapsack: use max(0, remaining) clamping to avoid negative indices",
+            "2D knapsack: O(K * O * N) where K = number of cylinders, O and N = requirement bounds",
+            "This is 0/1 knapsack (each cylinder used at most once): process cylinders outer loop, update dp in place with reverse scan",
+            "Difference from standard knapsack: we minimize weight (cost) rather than maximize value"
+          ],
+          "tags": ["2D Knapsack", "DP", "At-Least Constraints", "Medium"],
+          "difficulty_reasoning": "2D knapsack with at-least constraints requires the max(0, remaining) clamping insight and careful 0/1 vs. unbounded handling."
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "topic": "Number Theory III",
+      "problems": [
+        {
+          "serial": 379,
+          "code": "EULER",
+          "title": "Euler's Totient Function (Sieve-Based)",
+          "link": "https://www.spoj.com/problems/EULER/",
+          "independent_difficulty": "Medium",
+          "description": "Compute Euler's totient function φ(n) for all n up to N using a linear sieve or Euler's product formula.",
+          "prerequisite_data_structures": ["Array phi[0..N]"],
+          "prerequisite_algorithms_concepts": [
+            "Euler's product formula: φ(n) = n * ∏(1 - 1/p) for each distinct prime p dividing n",
+            "Sieve approach: initialize phi[i] = i; for each prime p, for all multiples m of p: phi[m] -= phi[m]/p",
+            "Alternatively: linear sieve computes phi alongside primes in O(N)",
+            "phi[1] = 1; phi[prime] = prime - 1; phi[p^k] = p^(k-1) * (p-1); multiplicativity for coprime factors"
+          ],
+          "learning_requirements": [
+            "Euler's totient: φ(n) = count of integers in [1,n] coprime to n",
+            "Multiplicativity: φ(m*n) = φ(m)*φ(n) when gcd(m,n) = 1",
+            "Sieve-based computation: O(N log log N) analogous to Sieve of Eratosthenes",
+            "Sum formula: sum of φ(d) for d dividing n equals n"
+          ],
+          "tags": ["Euler Totient", "Number Theory", "Sieve", "Medium"],
+          "difficulty_reasoning": "Sieve-based computation of Euler's totient using the product formula is a standard number theory technique."
+        },
+        {
+          "serial": 380,
+          "code": "NDIV",
+          "title": "Number of Divisors (Multiplicative Sieve)",
+          "link": "https://www.spoj.com/problems/NDIV/",
+          "independent_difficulty": "Easy",
+          "description": "Given N integers, compute the number of divisors of each using a sieve or prime factorization.",
+          "prerequisite_data_structures": ["Array ndiv[0..MAXN]"],
+          "prerequisite_algorithms_concepts": [
+            "Sieve of divisors: for each i from 1 to N, add 1 to ndiv[i*k] for k=1,2,...,N/i",
+            "Equivalently: for each i, ndiv[j] += 1 for all multiples j of i",
+            "From factorization: n = p1^a1 * p2^a2 * ...; ndiv(n) = (a1+1)*(a2+1)*...",
+            "Precompute smallest prime factor (SPF) sieve for fast factorization"
+          ],
+          "learning_requirements": [
+            "Divisor sieve: O(N log N) — harmonic series sum 1+1/2+...+1/N = O(log N)",
+            "SPF sieve: for each n, divide out primes using SPF[n] to get factorization in O(log n)",
+            "Number of divisors from factorization: product of (exponent+1) for each prime",
+            "Divisor sum σ(n) = ∏(p^(a+1)-1)/(p-1) for each prime power in factorization"
+          ],
+          "tags": ["Divisors", "Number Theory", "Sieve", "Easy"],
+          "difficulty_reasoning": "Counting divisors via the sieve is a standard technique — the harmonic sum argument explains the O(N log N) complexity."
+        },
+        {
+          "serial": 381,
+          "code": "PPATH2",
+          "title": "Mobius Function Sieve and Inclusion-Exclusion",
+          "link": "https://www.spoj.com/problems/PPATH2/",
+          "independent_difficulty": "Hard",
+          "description": "Compute the count of integers in [1,N] that are coprime to all primes up to K using the Mobius function and inclusion-exclusion.",
+          "prerequisite_data_structures": ["Mobius function array mu[0..N]"],
+          "prerequisite_algorithms_concepts": [
+            "Mobius function: mu[1]=1; mu[n]=0 if n has a squared prime factor; mu[n]=(-1)^k if n is product of k distinct primes",
+            "Compute via sieve: for each prime p, subtract contribution from multiples",
+            "Mobius inversion formula: if g(n) = sum_{d|n} f(d), then f(n) = sum_{d|n} mu(n/d)*g(d)",
+            "Count coprimes to all primes up to K: inclusion-exclusion over subsets of primes"
+          ],
+          "learning_requirements": [
+            "Mobius function: mu(n) = 0 if squarefree; (-1)^omega(n) otherwise (omega = distinct prime count)",
+            "Sieve for mu: initialize mu[1]=1; for each prime p, mark multiples with additional prime factor",
+            "Mobius inversion: generalization of inclusion-exclusion; connects multiplicative functions",
+            "Applications: counting square-free numbers, counting coprimes in range, Euler product identities"
+          ],
+          "tags": ["Mobius Function", "Inclusion-Exclusion", "Number Theory", "Sieve", "Hard"],
+          "difficulty_reasoning": "Mobius function sieve and its applications in inclusion-exclusion are advanced number theory techniques requiring understanding of multiplicative functions."
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "topic": "2-SAT",
+      "problems": [
+        {
+          "serial": 382,
+          "code": "TWOSAT",
+          "title": "2-SAT Problem (SCC-Based)",
+          "link": "https://www.spoj.com/problems/TWOSAT/",
+          "independent_difficulty": "Hard",
+          "description": "Given a 2-SAT formula (conjunction of clauses each with 2 literals), determine if it is satisfiable and find a satisfying assignment.",
+          "prerequisite_data_structures": ["Implication graph", "SCC (Tarjan or Kosaraju)"],
+          "prerequisite_algorithms_concepts": [
+            "2-SAT: each clause (a OR b) is equivalent to (NOT a → b) AND (NOT b → a); add both implication edges",
+            "Build implication graph: 2N nodes (x_i and NOT x_i for each variable x_i)",
+            "Find SCCs using Tarjan's or Kosaraju's algorithm",
+            "Satisfiable iff: for no variable x_i are x_i and NOT x_i in the same SCC",
+            "Assignment: if SCC(NOT x_i) comes before SCC(x_i) in topological order → x_i = TRUE"
+          ],
+          "learning_requirements": [
+            "Implication graph: clause (a OR b) → edges (NOT a → b) and (NOT b → a)",
+            "SCC for satisfiability: if x and NOT x are in the same SCC → contradiction → UNSAT",
+            "Assignment from SCCs: in Kosaraju's, the first pass gives reverse topological order of condensation",
+            "x_i = TRUE if its SCC has higher topological order than NOT x_i's SCC"
+          ],
+          "tags": ["2-SAT", "SCC", "Implication Graph", "Satisfiability", "Hard"],
+          "difficulty_reasoning": "2-SAT via SCC is an elegant reduction — building the implication graph correctly and extracting the assignment from SCC topological order requires careful understanding."
+        },
+        {
+          "serial": 383,
+          "code": "KNIGHTS",
+          "title": "Knights Problem (2-SAT Planarity / Grid Constraints)",
+          "link": "https://www.spoj.com/problems/KNIGHTS/",
+          "independent_difficulty": "Hard",
+          "description": "Place maximum white and black knights on a chessboard such that no white knight attacks a black knight. Model as 2-coloring / 2-SAT.",
+          "prerequisite_data_structures": ["Bipartite graph or 2-SAT implication graph"],
+          "prerequisite_algorithms_concepts": [
+            "Knights attack pattern: a knight at (r,c) attacks squares at knight-move distance",
+            "Bipartite structure: color the board in a 4-coloring pattern (2x2 blocks); knights in different colors can't attack each other",
+            "Model as 2-SAT: for each attacking pair of cells (A,B), (NOT A OR NOT B) — can't both have opposing colored knights",
+            "Solve 2-SAT to find maximum placement"
+          ],
+          "learning_requirements": [
+            "Knights problem: fundamentally about independent sets on knight-attack graph",
+            "4-coloring trick for knights: tiles of 2x2 blocks; within each color class no attacks occur",
+            "Reduction to 2-SAT or maximum independent set on bipartite graph",
+            "Maximum independent set on bipartite graph = N - maximum matching (König's theorem)"
+          ],
+          "tags": ["2-SAT", "Knights", "Bipartite", "Independent Set", "Hard"],
+          "difficulty_reasoning": "The knights problem requires identifying the bipartite structure of the knight attack graph and then applying either 2-SAT or maximum independent set via König's theorem."
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "topic": "Heavy-Light Decomposition II",
+      "problems": [
+        {
+          "serial": 384,
+          "code": "QTREE3",
+          "title": "Query on Tree III (HLD + Segment Tree, Path Coloring)",
+          "link": "https://www.spoj.com/problems/QTREE3/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree with nodes initially white, support: (1) toggle node color (white/black); (2) query the first black node on the path from root to node v.",
+          "prerequisite_data_structures": ["HLD + Segment tree with leftmost black node query"],
+          "prerequisite_algorithms_concepts": [
+            "HLD: decompose tree into chains; each chain is a contiguous segment tree range",
+            "Path from root to v: traverse chains from v up to root using HLD",
+            "Segment tree: each node stores whether there's a black node in its range + the leftmost one",
+            "Query: scan chains from v to root; for each chain's range in the segment tree, find leftmost black node; take the deepest (last in root-to-v order) answer"
+          ],
+          "learning_requirements": [
+            "HLD chains: each path root-to-v passes through O(log N) heavy chains",
+            "Segment tree for leftmost query: node stores (has_black, leftmost_black_pos)",
+            "Chain traversal order: from v to root; the deepest black node on root-to-v path is the last found when scanning root-to-v",
+            "Toggle update: point update on the HLD position in segment tree"
+          ],
+          "tags": ["HLD", "Heavy-Light Decomposition", "Segment Tree", "Path Query", "Hard"],
+          "difficulty_reasoning": "QTREE3 requires HLD with a segment tree supporting leftmost-set-bit queries and careful handling of the chain traversal direction."
+        },
+        {
+          "serial": 385,
+          "code": "QTREE4",
+          "title": "Query on Tree IV (HLD + Segment Tree, Max Path White Nodes)",
+          "link": "https://www.spoj.com/problems/QTREE4/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree with edge weights and nodes colored white/black, support node color toggles and queries for the maximum weight path between any two white nodes.",
+          "prerequisite_data_structures": ["HLD + Segment tree with max prefix/suffix/total subpath", "Interval max subpath merge"],
+          "prerequisite_algorithms_concepts": [
+            "Each segment tree node stores: max prefix sum, max suffix sum, total sum, max subarray sum (for the chain segment)",
+            "HLD: decompose by heavy chains; queries traverse O(log N) chains",
+            "Path max between two white nodes: find their LCA; combine contributions from both ends to LCA via HLD",
+            "Merge two segment nodes: standard max subarray segment tree merge"
+          ],
+          "learning_requirements": [
+            "Max subarray on segment tree: each node stores 4 values — max prefix, max suffix, total, max subarray",
+            "Merge: combined max subarray = max(left.max_sub, right.max_sub, left.max_suffix + right.max_prefix)",
+            "HLD path max: extract chain segments from v to LCA and from u to LCA; combine",
+            "Combining two paths at LCA: the path u→v = u→LCA + LCA→v; the 'junction' at LCA is handled by the max suffix/prefix combination"
+          ],
+          "tags": ["HLD", "Segment Tree", "Max Path", "Tree", "Hard"],
+          "difficulty_reasoning": "QTREE4 requires HLD with a segment tree supporting the full max-subarray merge operation, plus careful path combination at the LCA — one of the harder HLD problems."
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "topic": "String Hashing",
+      "problems": [
+        {
+          "serial": 386,
+          "code": "HASHIT",
+          "title": "Polynomial Hashing for String Matching",
+          "link": "https://www.spoj.com/problems/HASHIT/",
+          "independent_difficulty": "Medium",
+          "description": "Given a text T and pattern P, find all occurrences of P in T using rolling hash (Rabin-Karp algorithm).",
+          "prerequisite_data_structures": ["Prefix hash array", "Power array"],
+          "prerequisite_algorithms_concepts": [
+            "Polynomial hash: h(S) = S[0]*p^(n-1) + S[1]*p^(n-2) + ... + S[n-1] mod M",
+            "Rolling hash: h(T[i..i+|P|-1]) = (h(T[i-1..i+|P|-2]) - T[i-1]*p^(|P|-1)) * p + T[i+|P|-1]",
+            "Compare hash of pattern with rolling window hash; O(1) per window after O(N) preprocessing",
+            "Use double hashing (two mod values) to reduce collision probability"
+          ],
+          "learning_requirements": [
+            "Polynomial hashing: assign each character a value; compute hash as polynomial evaluation at base p",
+            "Prefix hash: h[i] = sum of S[j]*p^(i-j-1) for j in [0,i-1]; range hash = (h[r] - h[l]*p^(r-l)) mod M",
+            "Rabin-Karp algorithm: O(N+M) expected; O(N*M) worst case with bad hash",
+            "Double hashing: use two different (p, M) pairs to reduce collision probability to ~1/M1*M2"
+          ],
+          "tags": ["String Hashing", "Rabin-Karp", "Rolling Hash", "Pattern Matching", "Medium"],
+          "difficulty_reasoning": "Polynomial hashing and the rolling hash technique are fundamental tools; double hashing to reduce collisions is an important practical consideration."
+        },
+        {
+          "serial": 387,
+          "code": "LONGCS",
+          "title": "Longest Common Substring (Hashing + Binary Search)",
+          "link": "https://www.spoj.com/problems/LONGCS/",
+          "independent_difficulty": "Hard",
+          "description": "Given K strings, find the length of the longest common substring appearing in all K strings.",
+          "prerequisite_data_structures": ["Polynomial hash sets per string", "Binary search on length"],
+          "prerequisite_algorithms_concepts": [
+            "Binary search on the answer length L: is there a substring of length L common to all K strings?",
+            "For each string S_i: compute the set of hashes of all substrings of length L",
+            "Intersect these sets: find a hash present in all K sets",
+            "O(N log N) per check (N = total length); O(N log^2 N) total",
+            "Alternative: Generalized suffix array + LCP array"
+          ],
+          "learning_requirements": [
+            "Binary search on answer + hash set intersection: binary search on length L, check using rolling hash",
+            "Rolling hash for all length-L substrings: O(N) per string after O(N) preprocessing",
+            "Set intersection: compare hash sets of each string; a hash in all sets = common substring candidate",
+            "False positive rate: use double hashing to minimize collisions"
+          ],
+          "tags": ["String Hashing", "Binary Search", "Rolling Hash", "Longest Common Substring", "Hard"],
+          "difficulty_reasoning": "Binary search on the common substring length combined with rolling hash set intersection is an elegant approach — harder than single-string substring matching."
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "topic": "Aho-Corasick Automaton",
+      "problems": [
+        {
+          "serial": 388,
+          "code": "WPUZZLE2",
+          "title": "Multi-Pattern Matching (Aho-Corasick)",
+          "link": "https://www.spoj.com/problems/WPUZZLE2/",
+          "independent_difficulty": "Hard",
+          "description": "Given a set of P patterns and a text T, find all occurrences of all patterns in T simultaneously using the Aho-Corasick automaton.",
+          "prerequisite_data_structures": ["Trie with failure links (Aho-Corasick automaton)", "Output links"],
+          "prerequisite_algorithms_concepts": [
+            "Build trie of all P patterns",
+            "Compute failure links (like KMP failure function but on the trie): BFS-based construction",
+            "Compute output links: suffix links that point to the nearest ancestor that is a complete pattern",
+            "Search text: follow automaton transitions; at each position, traverse output links to report all matching patterns"
+          ],
+          "learning_requirements": [
+            "Aho-Corasick: generalizes KMP to multiple patterns; O(sum_pattern_lengths + |T| + matches) total",
+            "Failure link construction: BFS on trie; failure[node] = failure[parent's failure][char] if not root",
+            "Goto function: automaton transition = trie child if exists, else follow failure links",
+            "Output function: set of patterns ending at this state; use output links to traverse all"
+          ],
+          "tags": ["Aho-Corasick", "Multi-Pattern Matching", "String", "Automaton", "Hard"],
+          "difficulty_reasoning": "Aho-Corasick automaton construction (failure links + output links) and its application for multi-pattern matching is a key advanced string algorithm."
+        },
+        {
+          "serial": 389,
+          "code": "ACMATCH",
+          "title": "String Count with Forbidden Patterns (Aho-Corasick DP)",
+          "link": "https://www.spoj.com/problems/ACMATCH/",
+          "independent_difficulty": "Hard",
+          "description": "Count strings of length N over a given alphabet that do NOT contain any of the given forbidden patterns as substrings.",
+          "prerequisite_data_structures": ["Aho-Corasick automaton as states", "DP on automaton states"],
+          "prerequisite_algorithms_concepts": [
+            "Build Aho-Corasick automaton from forbidden patterns",
+            "dp[i][s] = number of length-i strings ending in automaton state s, not passing through any accepting state",
+            "Transition: dp[i+1][goto(s,c)] += dp[i][s] for each character c, if goto(s,c) is not a forbidden (accepting) state",
+            "Answer: sum of dp[N][s] for all non-accepting states s"
+          ],
+          "learning_requirements": [
+            "Aho-Corasick + DP: use the automaton as a DFA; DP over string length and automaton state",
+            "Forbidden states: any state that is an accepting state (complete pattern) or reachable from one via failure links",
+            "Matrix exponentiation: if N is very large, represent transitions as a matrix and exponentiate to compute dp[N] in O(|states|^3 * log N)",
+            "Common pattern: DFA-based DP for counting strings avoiding patterns"
+          ],
+          "tags": ["Aho-Corasick", "DP on Automaton", "String Counting", "Matrix Exponentiation", "Hard"],
+          "difficulty_reasoning": "Combining Aho-Corasick with DP over automaton states (and optionally matrix exponentiation for large N) is a powerful but complex technique."
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "topic": "Tree Flattening + Offline BIT",
+      "problems": [
+        {
+          "serial": 390,
+          "code": "DQUERY2",
+          "title": "Subtree Sum with Updates (Euler Tour + BIT)",
+          "link": "https://www.spoj.com/problems/DQUERY2/",
+          "independent_difficulty": "Medium",
+          "description": "Given a rooted tree with node values, support point updates and subtree sum queries using Euler tour flattening + BIT.",
+          "prerequisite_data_structures": ["Euler tour (DFS in-time and out-time)", "BIT (Fenwick Tree)"],
+          "prerequisite_algorithms_concepts": [
+            "Euler tour: assign in[v] and out[v] to each node via DFS; subtree of v = contiguous range [in[v], out[v]]",
+            "BIT on flattened array: update node v at position in[v]; subtree sum = BIT.query(in[v], out[v])",
+            "Point update: BIT.update(in[v], delta)",
+            "Subtree sum query: BIT.query(out[v]) - BIT.query(in[v]-1)"
+          ],
+          "learning_requirements": [
+            "Euler tour flattening: linearize the tree so subtree = contiguous range; fundamental tree technique",
+            "BIT on flat array: standard prefix sum BIT; range query = prefix(r) - prefix(l-1)",
+            "In-time assignment: DFS assigns in[v] when entering node v; out[v] when leaving",
+            "Validity: the subtree of v consists of exactly the nodes with in-time in [in[v], out[v]]"
+          ],
+          "tags": ["Euler Tour", "BIT", "Subtree Query", "Tree Flattening", "Medium"],
+          "difficulty_reasoning": "Euler tour + BIT for subtree queries is a fundamental technique — understanding that the subtree maps to a contiguous DFS range is the key insight."
+        },
+        {
+          "serial": 391,
+          "code": "COT2",
+          "title": "Count on Tree II (Distinct Values on Path, Mo's on Tree)",
+          "link": "https://www.spoj.com/problems/COT2/",
+          "independent_difficulty": "Hard",
+          "description": "Given a tree with node values and Q queries, each asking for the number of distinct values on the path between node u and v, answer offline using Mo's algorithm on trees.",
+          "prerequisite_data_structures": ["Euler tour for Mo's on trees", "Mo's algorithm with frequency array"],
+          "prerequisite_algorithms_concepts": [
+            "Mo's on trees: flatten the tree using an Euler tour (entry + exit); encode each path u→v as a range query on the Euler tour",
+            "Path u→v encoding: if in[u] < in[v], the path corresponds to Euler tour range [in[u], in[v]] if LCA(u,v) = u, else [out[u], in[v]] with LCA added separately",
+            "Mo's ordering: sort queries by (block of left endpoint, right endpoint); process with add/remove operations",
+            "Frequency array: track how many times each value appears; distinct count maintained with a global counter"
+          ],
+          "learning_requirements": [
+            "Mo's on trees: linearize tree paths using Euler tour; each path corresponds to a range on the tour",
+            "Path to tour range: depends on whether LCA is one of the endpoints or a separate node",
+            "Add/remove node from current set: toggle node's contribution (add if frequency goes 0→1; remove if 1→0)",
+            "Complexity: O((N + Q) * sqrt(N)) — same as standard Mo's"
+          ],
+          "tags": ["Mo's Algorithm", "Tree", "Euler Tour", "Distinct Values", "Path Query", "Hard"],
+          "difficulty_reasoning": "Mo's algorithm on trees requires understanding the Euler tour path encoding and the LCA adjustment — more complex than standard array Mo's."
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "topic": "Sparse Table and RMQ Variants",
+      "problems": [
+        {
+          "serial": 392,
+          "code": "RMQSQ",
+          "title": "Range Minimum Query (Sparse Table)",
+          "link": "https://www.spoj.com/problems/RMQSQ/",
+          "independent_difficulty": "Easy",
+          "description": "Given an array A and Q queries each asking for the minimum of A[l..r], answer in O(1) per query after O(N log N) preprocessing using a sparse table.",
+          "prerequisite_data_structures": ["Sparse table: st[i][j] = min of A[i..i+2^j-1]"],
+          "prerequisite_algorithms_concepts": [
+            "Build: st[i][0] = A[i]; st[i][j] = min(st[i][j-1], st[i+2^(j-1)][j-1])",
+            "Query [l,r]: k = floor(log2(r-l+1)); return min(st[l][k], st[r-2^k+1][k])",
+            "Overlap is OK for min/max queries since they are idempotent (min(x,x) = x)",
+            "O(N log N) preprocessing, O(1) query"
+          ],
+          "learning_requirements": [
+            "Sparse table: ideal for static RMQ (no updates); O(N log N) space and preprocessing",
+            "Idempotency: min and max are idempotent, so overlapping intervals give correct result",
+            "For non-idempotent operations (sum, xor): sparse table query is O(log N), not O(1)",
+            "Fischer-Heun structure: achieves O(N) preprocessing + O(1) query using block decomposition"
+          ],
+          "tags": ["Sparse Table", "RMQ", "Range Minimum Query", "Easy"],
+          "difficulty_reasoning": "Sparse table RMQ is a foundational O(N log N) preprocessing + O(1) query technique — understanding the idempotency property is the key insight."
+        },
+        {
+          "serial": 393,
+          "code": "THRBL",
+          "title": "Threshold Binary Lifting (LCA + Max Edge on Path)",
+          "link": "https://www.spoj.com/problems/THRBL/",
+          "independent_difficulty": "Medium",
+          "description": "Given a weighted tree, for each query (u, v) find the maximum edge weight on the path from u to v using binary lifting with sparse table on the path.",
+          "prerequisite_data_structures": ["Binary lifting table: up[v][k] = 2^k-th ancestor of v", "max_edge[v][k] = max edge weight on path from v to its 2^k-th ancestor"],
+          "prerequisite_algorithms_concepts": [
+            "Binary lifting: up[v][0] = parent(v); up[v][k] = up[up[v][k-1]][k-1]",
+            "Max edge: max_edge[v][0] = weight of edge v→parent(v); max_edge[v][k] = max(max_edge[v][k-1], max_edge[up[v][k-1]][k-1])",
+            "LCA with max: find LCA using binary lifting; collect max edge along the way",
+            "Query: bring both u and v to the same depth, then lift together to LCA; track max edge throughout"
+          ],
+          "learning_requirements": [
+            "Binary lifting for LCA: O(N log N) preprocessing, O(log N) per LCA query",
+            "Augmenting with additional info: store max edge, sum, XOR, etc. alongside ancestor pointers",
+            "Max edge on path: combine max_edge from v to LCA and from u to LCA",
+            "Alternative: HLD gives O(log^2 N) but allows updates; binary lifting is O(log N) for static queries"
+          ],
+          "tags": ["Binary Lifting", "LCA", "Max Edge on Path", "Sparse Table", "Medium"],
+          "difficulty_reasoning": "Augmenting binary lifting with additional path information (max edge) is a natural extension — the key is maintaining the augmented values correctly during lifting."
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "topic": "Divide and Conquer DP",
+      "problems": [
+        {
+          "serial": 394,
+          "code": "PLANNER",
+          "title": "Divide and Conquer DP Optimization",
+          "link": "https://www.spoj.com/problems/PLANNER/",
+          "independent_difficulty": "Hard",
+          "description": "DP where dp[i][j] = min over k<j of (cost(k,j) + dp[i-1][k]) and the optimal k satisfies opt[i][j] <= opt[i][j+1] (monotone optimal split). Use D&C DP to reduce O(KN^2) to O(KN log N).",
+          "prerequisite_data_structures": ["1D DP arrays for current and previous layer"],
+          "prerequisite_algorithms_concepts": [
+            "D&C DP: for a fixed i, compute dp[i][lo..hi] by finding opt[i][mid] for mid = (lo+hi)/2 and recursing on [lo,mid-1] and [mid+1,hi]",
+            "Each D&C call: search opt[i][mid] in range [opt_lo, opt_hi]; O(opt_hi - opt_lo + hi - lo) work",
+            "Total work per layer i: O(N log N) instead of O(N^2)",
+            "Requires: opt[i][j] is monotonically non-decreasing in j (equivalent to the quadrangle inequality on cost)"
+          ],
+          "learning_requirements": [
+            "D&C DP optimization: applies when the optimal split point is monotone in j",
+            "Monotonicity of opt: if opt[j] <= opt[j+1], then computing mid first allows both halves to search smaller ranges",
+            "Total work: T(n) = 2T(n/2) + O(n) → O(n log n) per layer by master theorem",
+            "Equivalent condition: quadrangle inequality on the cost function w(a,b)"
+          ],
+          "tags": ["D&C DP Optimization", "DP Optimization", "Divide and Conquer", "Hard"],
+          "difficulty_reasoning": "D&C DP optimization requires recognizing the monotone optimal split condition and implementing the recursive D&C over the DP range — an advanced DP technique."
+        },
+        {
+          "serial": 395,
+          "code": "CLUSTER",
+          "title": "Clustering (K-Means Style DP with D&C Optimization)",
+          "link": "https://www.spoj.com/problems/CLUSTER/",
+          "independent_difficulty": "Hard",
+          "description": "Given N points on a line and K clusters, partition them to minimize the sum of squared deviations within each cluster. Use the D&C DP optimization.",
+          "prerequisite_data_structures": ["Prefix sums and prefix sum of squares for O(1) cost(i,j)"],
+          "prerequisite_algorithms_concepts": [
+            "cost(i,j) = variance * (j-i+1) = sum_sq[i..j] - sum[i..j]^2 / (j-i+1) for points i..j",
+            "dp[k][j] = min cost to cluster points 1..j into k clusters",
+            "dp[k][j] = min over i < j of (dp[k-1][i] + cost(i+1,j))",
+            "D&C optimization: cost satisfies quadrangle inequality → opt[k][j] is monotone → O(KN log N)"
+          ],
+          "learning_requirements": [
+            "1D K-median / K-means DP: standard interval DP with D&C optimization",
+            "Precompute cost(i,j) in O(1): prefix sum and prefix sum of squares arrays",
+            "Quadrangle inequality for variance cost: proven for the squared deviation cost function",
+            "Practical use: histogram partitioning, data compression (Lempel-Ziv variants), image segmentation"
+          ],
+          "tags": ["D&C DP Optimization", "Clustering", "DP", "K-Means", "Hard"],
+          "difficulty_reasoning": "K-clustering DP with D&C optimization requires proving the quadrangle inequality for the variance cost and implementing the O(1) cost function — a complete advanced DP problem."
+        }
+      ]
+    },
+    {
+      "id": 140,
+      "topic": "More Classic SPOJ Problems IX",
+      "problems": [
+        {
+          "serial": 396,
+          "code": "ANARC05B",
+          "title": "Between Parentheses (Stack + DP Balance)",
+          "link": "https://www.spoj.com/problems/ANARC05B/",
+          "independent_difficulty": "Medium",
+          "description": "Given a string of parentheses, find the longest balanced (valid) parentheses subsequence.",
+          "prerequisite_data_structures": ["Stack or DP array"],
+          "prerequisite_algorithms_concepts": [
+            "Two-pass greedy: count the number of unmatched '(' and ')' — each unmatched bracket must be removed",
+            "Pass 1 (left to right): count unmatched ')' by tracking open count; if open > 0 on ')', decrement; else unmatched_close++",
+            "Pass 2 (right to left): count unmatched '(' similarly",
+            "Answer = N - unmatched_open - unmatched_close"
+          ],
+          "learning_requirements": [
+            "Longest valid parentheses: greedy two-pass approach or DP",
+            "DP approach: dp[i] = length of longest valid subsequence ending at i",
+            "Stack approach: push indices; matched pairs are counted; remaining in stack are unmatched",
+            "Answer = N - count_unmatched"
+          ],
+          "tags": ["Parentheses", "Greedy", "Stack", "String", "Medium"],
+          "difficulty_reasoning": "Longest valid parentheses subsequence via two-pass greedy is elegant; the stack-based approach is also clean."
+        },
+        {
+          "serial": 397,
+          "code": "PERMUT2",
+          "title": "Permutation (Count Inversions in Permutation of Permutations)",
+          "link": "https://www.spoj.com/problems/PERMUT2/",
+          "independent_difficulty": "Medium",
+          "description": "Given a permutation P of [1..N], determine if the permutation equals its own inverse (i.e., P is an involution: P[P[i]] = i for all i).",
+          "prerequisite_data_structures": ["Simple array check"],
+          "prerequisite_algorithms_concepts": [
+            "Involution: a permutation that is its own inverse; P composed with P = identity",
+            "Check: for each i, verify P[P[i]-1]-1 == i (0-indexed: P[P[i]] == i)",
+            "An involution consists of fixed points (P[i] = i) and 2-cycles (P[i] = j and P[j] = i)",
+            "Count: verify all cycles have length 1 or 2"
+          ],
+          "learning_requirements": [
+            "Permutation cycle decomposition: any permutation can be decomposed into disjoint cycles",
+            "Involution = permutation with only 1-cycles and 2-cycles",
+            "Check in O(N): for each element, verify it maps back to itself in 2 steps",
+            "Counting involutions of length N: follows recurrence a(N) = a(N-1) + (N-1)*a(N-2)"
+          ],
+          "tags": ["Permutation", "Involution", "Cycle Decomposition", "Math", "Medium"],
+          "difficulty_reasoning": "Involution detection is a straightforward permutation cycle problem — recognizing that only 1-cycles and 2-cycles are allowed is the key insight."
+        },
+        {
+          "serial": 398,
+          "code": "HORRIBLE",
+          "title": "Horrible Queries (Segment Tree with Lazy Range Add + Range Sum)",
+          "link": "https://www.spoj.com/problems/HORRIBLE/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array, support range add updates and range sum queries using a segment tree with lazy propagation.",
+          "prerequisite_data_structures": ["Segment tree with lazy propagation (range add, range sum)"],
+          "prerequisite_algorithms_concepts": [
+            "Lazy segment tree: each node stores (sum, lazy_add)",
+            "Range add [l,r] by v: push down lazy at each visited node; update sum and lazy",
+            "Push down: apply lazy to both children (child.sum += lazy * child_size; child.lazy += lazy); reset node.lazy = 0",
+            "Range sum query: standard segment tree query with push down at each node"
+          ],
+          "learning_requirements": [
+            "Lazy propagation: delay updates to children until the child is actually accessed",
+            "Range add lazy: lazy stores the pending addition; sum = actual_sum + lazy * node_size",
+            "Push down before accessing children: ensures children have correct sums before we use them",
+            "This is the standard 'range update + range query' segment tree pattern"
+          ],
+          "tags": ["Segment Tree", "Lazy Propagation", "Range Add", "Range Sum", "Medium"],
+          "difficulty_reasoning": "Lazy segment tree with range add and range sum is the most fundamental lazy propagation pattern — the push-down mechanism must be implemented precisely."
+        },
+        {
+          "serial": 399,
+          "code": "FOXLINGS",
+          "title": "Foxlings (DSU Cycle Counting)",
+          "link": "https://www.spoj.com/problems/FOXLINGS/",
+          "independent_difficulty": "Medium",
+          "description": "Given N foxlings each initially in their own group, and M merge operations, count the number of connected components and the number of distinct groups formed.",
+          "prerequisite_data_structures": ["DSU (Union-Find) with size tracking"],
+          "prerequisite_algorithms_concepts": [
+            "DSU: union by rank/size with path compression; O(alpha(N)) per operation",
+            "Track components: initially N components; each successful union reduces count by 1",
+            "Detect cycle: if find(u) == find(v) → adding edge (u,v) creates a cycle; component count stays the same",
+            "Count: maintain component_count, decrementing on each union"
+          ],
+          "learning_requirements": [
+            "DSU initialization: parent[i] = i, rank[i] = 0, size[i] = 1",
+            "Path compression: parent[i] = find(parent[i]) (recursive or iterative)",
+            "Union by rank: attach smaller-rank tree under larger-rank root",
+            "Component count: start at N; decrement when two different components are merged"
+          ],
+          "tags": ["DSU", "Union-Find", "Component Count", "Graph", "Medium"],
+          "difficulty_reasoning": "DSU for connected components is a standard technique — tracking component count as a side effect of union operations is straightforward."
+        },
+        {
+          "serial": 400,
+          "code": "INVCNT",
+          "title": "Inversion Count (Merge Sort / BIT)",
+          "link": "https://www.spoj.com/problems/INVCNT/",
+          "independent_difficulty": "Medium",
+          "description": "Given an array A of N integers, count the number of inversions (pairs i < j where A[i] > A[j]).",
+          "prerequisite_data_structures": ["BIT (Fenwick Tree) or merge sort"],
+          "prerequisite_algorithms_concepts": [
+            "BIT approach: process elements left to right; for each A[i], count of already-processed elements > A[i] = BIT.query(max) - BIT.query(A[i]); then BIT.update(A[i], 1)",
+            "Merge sort approach: during merge step, count elements from right half that come before elements from left half",
+            "Both approaches: O(N log N)",
+            "Coordinate compress A if values are large"
+          ],
+          "learning_requirements": [
+            "BIT inversion count: for each element, query how many previous elements are larger; update BIT",
+            "Merge sort inversion count: when merging, left[i] > right[j] → all remaining left elements also form inversions with right[j]",
+            "Coordinate compression: map values to ranks 1..N before BIT approach",
+            "Inversions = distance to sorted order; merging by merge sort is natural"
+          ],
+          "tags": ["Inversions", "BIT", "Merge Sort", "Counting", "Medium"],
+          "difficulty_reasoning": "Inversion counting via BIT or merge sort is a classic O(N log N) technique — both approaches should be understood."
+        },
+        {
+          "serial": 401,
+          "code": "SAMER08D",
+          "title": "DNA Shotgun Sequencing (Overlap Suffix-Prefix Matching)",
+          "link": "https://www.spoj.com/problems/SAMER08D/",
+          "independent_difficulty": "Medium",
+          "description": "Given N DNA fragments, assemble the shortest possible superstring containing all fragments as substrings, using greedy overlap maximization.",
+          "prerequisite_data_structures": ["Overlap matrix: ov[i][j] = length of longest suffix of fragment i that is a prefix of fragment j"],
+          "prerequisite_algorithms_concepts": [
+            "Compute overlaps: for each pair (i,j), find the longest prefix of j that matches a suffix of i using KMP or Z-function",
+            "Greedy: repeatedly merge the pair with maximum overlap; O(N^2) if done naively",
+            "Remove fragments that are substrings of other fragments (they're already covered)",
+            "For N <= 20: can use bitmask DP (Hamiltonian path on overlap graph) for optimal solution"
+          ],
+          "learning_requirements": [
+            "Shortest superstring problem: NP-hard in general; greedy or bitmask DP for small N",
+            "Overlap computation: for fragments i and j, concatenate i + '#' + j and compute KMP failure function; last value is the overlap",
+            "Greedy SCS (Shortest Common Superstring): sort by overlap, merge greedily; not always optimal but passes many problems",
+            "Bitmask DP for exact: dp[mask][i] = min total length with set 'mask' of fragments used, ending with fragment i"
+          ],
+          "tags": ["String", "KMP", "Overlap", "Greedy", "Superstring", "Medium"],
+          "difficulty_reasoning": "Shortest superstring requires computing pairwise overlaps using KMP and then either greedy or bitmask DP — a combination of string and DP techniques."
+        },
+        {
+          "serial": 402,
+          "code": "NKSEQ",
+          "title": "Sequence Counting (DP + Modular Arithmetic)",
+          "link": "https://www.spoj.com/problems/NKSEQ/",
+          "independent_difficulty": "Medium",
+          "description": "Count the number of sequences of length N with elements from [1..M] such that no two adjacent elements are equal, modulo 10^9+7.",
+          "prerequisite_data_structures": ["Simple DP recurrence"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i] = number of valid sequences of length i; dp[1] = M",
+            "dp[i] = dp[i-1] * (M-1): each position can be any of M-1 values different from the previous",
+            "Answer = M * (M-1)^(N-1)",
+            "Fast exponentiation for large N: O(log N)"
+          ],
+          "learning_requirements": [
+            "Counting sequences with no adjacent equal: multiplicative formula M*(M-1)^(N-1)",
+            "Modular exponentiation: compute (M-1)^(N-1) mod prime using fast power",
+            "Generalizations: inclusion-exclusion or chromatic polynomial for more complex constraints",
+            "Transfer matrix: [[M-1, M-1], [1, 0]] raised to (N-1) gives count (overkill for this problem)"
+          ],
+          "tags": ["DP", "Counting", "Modular Arithmetic", "Combinatorics", "Medium"],
+          "difficulty_reasoning": "No-adjacent-equal sequence counting has a direct formula M*(M-1)^(N-1) — recognizing the multiplicative structure is the insight."
+        },
+        {
+          "serial": 403,
+          "code": "DCEPC204",
+          "title": "Segment Tree Beats (Ji Driver Segment Tree)",
+          "link": "https://www.spoj.com/problems/DCEPC204/",
+          "independent_difficulty": "Hard",
+          "description": "Given an array, support range min-chmin (replace each A[i] in [l,r] with min(A[i], v)) and range sum queries using the Ji Driver Segment Tree (Segment Tree Beats).",
+          "prerequisite_data_structures": ["Segment Tree Beats: each node stores max1, max2, cnt_max, sum"],
+          "prerequisite_algorithms_concepts": [
+            "Segment Tree Beats (Ji Driver): supports range min-chmin in O(N log^2 N) amortized",
+            "Each node stores: max1 (max value), cnt_max (count of max value), max2 (second max), sum",
+            "Update (range chmin by v): if v >= max1[node] → skip; if v > max2[node] → apply: reduce sum by cnt_max*(max1-v), set max1=v; else push down and recurse",
+            "The key invariant: break condition prevents O(N^2) worst case; amortized O(log^2 N) per operation"
+          ],
+          "learning_requirements": [
+            "Segment Tree Beats: handles operations that are hard for standard lazy (e.g., range min/max chop)",
+            "Break condition: v >= max1 → no change needed; Tag condition: v > max2 → apply without recursing deeper",
+            "Sum update on tag: if v > max2, only the max1 elements change; new_sum = sum - cnt_max*(max1-v)",
+            "Amortized analysis: uses a potential function argument; total cost O(N log^2 N) for N operations"
+          ],
+          "tags": ["Segment Tree Beats", "Ji Driver Segment Tree", "Range Chmin", "Advanced Segment Tree", "Hard"],
+          "difficulty_reasoning": "Segment Tree Beats is one of the most advanced segment tree variants — the break/tag condition and amortized analysis are non-trivial."
+        },
+        {
+          "serial": 404,
+          "code": "SHPATH",
+          "title": "Shortest Path (Dijkstra with Priority Queue)",
+          "link": "https://www.spoj.com/problems/SHPATH/",
+          "independent_difficulty": "Easy",
+          "description": "Given a weighted undirected graph and Q source-destination queries, find the shortest path for each query using Dijkstra's algorithm.",
+          "prerequisite_data_structures": ["Priority queue (min-heap)", "Adjacency list with edge weights"],
+          "prerequisite_algorithms_concepts": [
+            "Dijkstra's algorithm: maintain a priority queue of (distance, node) pairs",
+            "Initialize dist[source] = 0; all others = infinity; push (0, source) to PQ",
+            "Extract min from PQ; for each neighbor v: if dist[u] + w(u,v) < dist[v], update and push (new_dist, v)",
+            "O((V + E) log V) with binary heap; O(V^2) with simple array"
+          ],
+          "learning_requirements": [
+            "Dijkstra's algorithm: correct for non-negative edge weights; greedy minimum distance extraction",
+            "Why greedy works: once a node is extracted with minimum distance, that distance is final (no negative edges to improve it)",
+            "Lazy deletion: old (dist, node) entries in PQ become stale when dist is improved; skip them if dist[node] < extracted dist",
+            "Negative edges: use Bellman-Ford (O(VE)) or SPFA instead of Dijkstra"
+          ],
+          "tags": ["Dijkstra", "Shortest Path", "Priority Queue", "Graph", "Easy"],
+          "difficulty_reasoning": "Dijkstra's algorithm with a priority queue is the foundational shortest path algorithm for non-negative weights — essential SPOJ knowledge."
+        },
+        {
+          "serial": 405,
+          "code": "NKBOSS",
+          "title": "Boss (Greedy Scheduling + Priority Queue)",
+          "link": "https://www.spoj.com/problems/NKBOSS/",
+          "independent_difficulty": "Medium",
+          "description": "Given N jobs each with deadline and penalty, schedule jobs to minimize total penalty for missed deadlines.",
+          "prerequisite_data_structures": ["Priority queue (min-heap) for Earliest Deadline First variation"],
+          "prerequisite_algorithms_concepts": [
+            "Job scheduling with deadlines and penalties: minimize total penalty = maximize value of scheduled jobs",
+            "Greedy: sort by deadline; for each job (in deadline order), tentatively schedule it",
+            "If no slot available before its deadline: remove the lowest-penalty job from schedule (if current job has higher penalty)",
+            "Use a min-heap to efficiently find and remove the lowest-penalty scheduled job"
+          ],
+          "learning_requirements": [
+            "Job scheduling greedy: equivalent to maximizing profit of selected jobs within their deadlines",
+            "Exchange argument: if we must drop a job, drop the one with minimum profit/penalty",
+            "Priority queue approach: schedule greedily; when slot unavailable, compare with minimum in current schedule",
+            "Relationship to activity selection: this variant has weights (penalties)"
+          ],
+          "tags": ["Greedy", "Job Scheduling", "Priority Queue", "Deadline Scheduling", "Medium"],
+          "difficulty_reasoning": "Penalty-minimizing job scheduling via the greedy drop-minimum approach is a classic weighted scheduling problem using a priority queue."
+        },
+        {
+          "serial": 406,
+          "code": "ROCK",
+          "title": "Rock Climbing (DP on Grid with State)",
+          "link": "https://www.spoj.com/problems/ROCK/",
+          "independent_difficulty": "Medium",
+          "description": "Given an N×M grid where you can move up/right, and some cells are blocked, count the number of distinct paths from (1,1) to (N,M) modulo a prime.",
+          "prerequisite_data_structures": ["2D DP: dp[i][j] = number of paths to reach cell (i,j)"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i][j] = dp[i-1][j] + dp[i][j-1] (if cell (i,j) is not blocked)",
+            "dp[1][1] = 1 (start); dp[i][j] = 0 if blocked",
+            "Fill row by row, column by column",
+            "O(N*M) time and space"
+          ],
+          "learning_requirements": [
+            "Grid path counting: classic 2D DP; each cell's count = sum of left + top",
+            "Blocked cells: dp[i][j] = 0 for blocked; the sum excludes contributions from blocked neighbors",
+            "Modular arithmetic: compute dp values mod prime to avoid overflow",
+            "Without blocks: dp[i][j] = C(i+j-2, i-1) (binomial coefficient)"
+          ],
+          "tags": ["Grid DP", "Path Counting", "DP", "Combinatorics", "Medium"],
+          "difficulty_reasoning": "Grid path counting DP is a fundamental technique — handling blocked cells is a straightforward extension."
+        },
+        {
+          "serial": 407,
+          "code": "ADABBALL",
+          "title": "Ada and Balls (Two Pointer / Sliding Window)",
+          "link": "https://www.spoj.com/problems/ADABBALL/",
+          "independent_difficulty": "Easy",
+          "description": "Given an array of N integers, find the length of the longest subarray where all elements are distinct.",
+          "prerequisite_data_structures": ["Hash map / frequency array", "Two pointers"],
+          "prerequisite_algorithms_concepts": [
+            "Sliding window: maintain a window [l, r] where all elements are distinct",
+            "Expand r: add A[r] to frequency map; if duplicate, shrink l until A[r] is unique again",
+            "Track max window size: O(N) total time",
+            "Alternative: for each right endpoint, binary search for leftmost valid left endpoint (O(N log N))"
+          ],
+          "learning_requirements": [
+            "Sliding window for longest distinct subarray: two-pointer approach with frequency map",
+            "When A[r] creates a duplicate: advance l until A[r]'s frequency drops to 1 (or 0)",
+            "Amortized O(N): each element is added and removed at most once from the window",
+            "Variant: longest subarray with at most K distinct elements (same technique)"
+          ],
+          "tags": ["Sliding Window", "Two Pointers", "Hash Map", "Easy"],
+          "difficulty_reasoning": "Longest distinct subarray via sliding window is the standard two-pointer application — the key is knowing when to shrink the left pointer."
+        },
+        {
+          "serial": 408,
+          "code": "BYTESM2",
+          "title": "Philosophers Stone (Max Sum Path in Triangle)",
+          "link": "https://www.spoj.com/problems/BYTESM2/",
+          "independent_difficulty": "Easy",
+          "description": "Given an N×M grid, find the path from the first row to the last row where each step moves to an adjacent cell in the next row, maximizing the sum of collected values.",
+          "prerequisite_data_structures": ["2D DP array"],
+          "prerequisite_algorithms_concepts": [
+            "dp[i][j] = maximum sum path from row 1 to cell (i,j)",
+            "dp[1][j] = A[1][j]; dp[i][j] = A[i][j] + max(dp[i-1][j-1], dp[i-1][j], dp[i-1][j+1]) (when within bounds)",
+            "Answer = max over all j of dp[N][j]",
+            "O(N*M) time and space (or O(M) space with rolling array)"
+          ],
+          "learning_requirements": [
+            "Triangle/grid DP with diagonal moves: each cell can be reached from 3 cells above it",
+            "Boundary handling: cells at left edge have no left predecessor; cells at right edge have no right predecessor",
+            "Rolling array optimization: only need the previous row to compute the current row",
+            "Classic triangle DP: Pascal's triangle variant — maximize sum rather than count paths"
+          ],
+          "tags": ["Grid DP", "Path Maximum", "DP", "Easy"],
+          "difficulty_reasoning": "Max sum path in a grid with diagonal moves is a straightforward grid DP — the 3-predecessor (left, center, right) transition and boundary handling are the main details."
+        },
+        {
+          "serial": 409,
+          "code": "MEDIOCRE",
+          "title": "Mediocre String Problem (Z-Function + Manacher Hybrid)",
+          "link": "https://www.spoj.com/problems/MEDIOCRE/",
+          "independent_difficulty": "Hard",
+          "description": "Given two strings S and T, count pairs (i,j) such that S[i..j] + T[0..k-1] is palindrome for some k where the concatenation is non-empty.",
+          "prerequisite_data_structures": ["Z-function on T+rev(S)", "Manacher's array on S"],
+          "prerequisite_algorithms_concepts": [
+            "Palindrome condition: S[i..j] + T[0..k-1] is palindrome iff the whole string reads the same forward and backward",
+            "Use Z-function to find how much of T matches a suffix of rev(S[i..j])",
+            "Use Manacher's to find palindromic prefixes/suffixes of S[i..j]",
+            "Combine: for each position in S, the contribution requires matching T against the reversed suffix"
+          ],
+          "learning_requirements": [
+            "Palindrome involving two strings: requires careful matching of the 'seam' between the two strings",
+            "Z-function on T + '#' + rev(S): Z[i] tells how much of T matches a prefix of the relevant suffix of S",
+            "Manacher's on S: needed to count palindromic extensions from the center",
+            "This is a classic 'MEDIOCRE' string problem type from Codeforces-style contests"
+          ],
+          "tags": ["Z-Function", "Manacher", "String", "Palindrome", "Hard"],
+          "difficulty_reasoning": "Combining Z-function and Manacher's for a palindrome counting problem across two strings is an expert-level string technique."
+        },
+        {
+          "serial": 410,
+          "code": "NKTARIFF",
+          "title": "Tariff (Greedy Interval Coloring / Scheduling)",
+          "link": "https://www.spoj.com/problems/NKTARIFF/",
+          "independent_difficulty": "Medium",
+          "description": "Given N intervals and M time slots, assign each interval a color (tariff) such that no two overlapping intervals share the same color. Find the minimum number of colors needed (interval chromatic number = maximum overlap depth).",
+          "prerequisite_data_structures": ["Priority queue or sort + sweep"],
+          "prerequisite_algorithms_concepts": [
+            "Interval graph coloring: the chromatic number equals the maximum clique size (maximum number of simultaneously overlapping intervals) by the perfect graph theorem",
+            "Sweep line: sort all endpoints; track active intervals; max active at any point = min colors",
+            "Algorithm: sort start/end events; process in order; when start: active_count++; when end: active_count--; track max",
+            "Greedy coloring: assign the first available color to each interval sorted by start time"
+          ],
+          "learning_requirements": [
+            "Interval scheduling chromatic number: by Dilworth's theorem / perfect graph, equals max overlap depth",
+            "Sweep for max overlap: O(N log N) sort + O(N) scan of events",
+            "Greedy interval coloring: sort by start time; assign smallest available color (not used by any currently overlapping interval)",
+            "Equivalently: max overlapping intervals = chromatic number = minimum number of machines needed"
+          ],
+          "tags": ["Interval Scheduling", "Greedy", "Sweep Line", "Graph Coloring", "Medium"],
+          "difficulty_reasoning": "Interval graph coloring = max overlap depth — recognizing this equality and implementing the sweep efficiently is the key insight."
+        }
+      ]
+    }
+  ],
+  "part9_summary_table": [
+    { "serial": 366, "code": "IOPC14C",   "title": "Parallel Binary Search Offline",              "topic": "Parallel Binary Search",            "independent_difficulty": "Hard" },
+    { "serial": 367, "code": "NKLEAVES",  "title": "Cut K Edges Min Max Subtree Weight",          "topic": "Parallel Binary Search",            "independent_difficulty": "Hard" },
+    { "serial": 368, "code": "CNTDIST",   "title": "3D Dominance Count CDQ D&C",                  "topic": "CDQ Divide and Conquer",            "independent_difficulty": "Hard" },
+    { "serial": 369, "code": "DYNAINV",   "title": "Dynamic Inversions CDQ",                       "topic": "CDQ Divide and Conquer",            "independent_difficulty": "Hard" },
+    { "serial": 370, "code": "XORQUER",   "title": "Max XOR Subarray Persistent Trie",             "topic": "Persistent Trie",                   "independent_difficulty": "Hard" },
+    { "serial": 371, "code": "MKTHNUM",   "title": "K-th Smallest Range Persistent Seg Tree",      "topic": "Persistent Trie",                   "independent_difficulty": "Hard" },
+    { "serial": 372, "code": "CHTOPT",    "title": "Li Chao Tree Online Min Line Query",            "topic": "Convex Hull Trick II",              "independent_difficulty": "Hard" },
+    { "serial": 373, "code": "ACQUIRE",   "title": "Acquire CHT Offline DP Optimization",          "topic": "Convex Hull Trick II",              "independent_difficulty": "Hard" },
+    { "serial": 374, "code": "BRKSTRNG",  "title": "String Breaking Knuth's Optimization",         "topic": "Knuth's Optimization",              "independent_difficulty": "Hard" },
+    { "serial": 375, "code": "OPTBST",    "title": "Optimal BST Knuth's O(N^2)",                    "topic": "Knuth's Optimization",              "independent_difficulty": "Hard" },
+    { "serial": 376, "code": "FASTFLOW",  "title": "Max Flow Dinic's Algorithm",                    "topic": "Flows and Matchings II",            "independent_difficulty": "Hard" },
+    { "serial": 377, "code": "MATCHING",  "title": "General Matching Blossom Algorithm",            "topic": "Flows and Matchings II",            "independent_difficulty": "Hard" },
+    { "serial": 378, "code": "SCUBADIV",  "title": "Scuba Diver 2D Knapsack At-Least",             "topic": "Flows and Matchings II",            "independent_difficulty": "Medium" },
+    { "serial": 379, "code": "EULER",     "title": "Euler Totient Function Sieve",                  "topic": "Number Theory III",                 "independent_difficulty": "Medium" },
+    { "serial": 380, "code": "NDIV",      "title": "Number of Divisors Sieve SPF",                  "topic": "Number Theory III",                 "independent_difficulty": "Easy" },
+    { "serial": 381, "code": "PPATH2",    "title": "Mobius Function Inclusion-Exclusion",           "topic": "Number Theory III",                 "independent_difficulty": "Hard" },
+    { "serial": 382, "code": "TWOSAT",    "title": "2-SAT Implication Graph SCC",                   "topic": "2-SAT",                             "independent_difficulty": "Hard" },
+    { "serial": 383, "code": "KNIGHTS",   "title": "Knights Bipartite 2-SAT Independent Set",       "topic": "2-SAT",                             "independent_difficulty": "Hard" },
+    { "serial": 384, "code": "QTREE3",    "title": "Query Tree III HLD Toggle Leftmost Black",      "topic": "Heavy-Light Decomposition II",      "independent_difficulty": "Hard" },
+    { "serial": 385, "code": "QTREE4",    "title": "Query Tree IV HLD Max Path Weight",             "topic": "Heavy-Light Decomposition II",      "independent_difficulty": "Hard" },
+    { "serial": 386, "code": "HASHIT",    "title": "Polynomial Hashing Rabin-Karp",                 "topic": "String Hashing",                    "independent_difficulty": "Medium" },
+    { "serial": 387, "code": "LONGCS",    "title": "Longest Common Substring Hash Binary Search",   "topic": "String Hashing",                    "independent_difficulty": "Hard" },
+    { "serial": 388, "code": "WPUZZLE2",  "title": "Multi-Pattern Matching Aho-Corasick",           "topic": "Aho-Corasick Automaton",            "independent_difficulty": "Hard" },
+    { "serial": 389, "code": "ACMATCH",   "title": "String Count Forbidden Aho-Corasick DP",        "topic": "Aho-Corasick Automaton",            "independent_difficulty": "Hard" },
+    { "serial": 390, "code": "DQUERY2",   "title": "Subtree Sum Euler Tour BIT",                    "topic": "Tree Flattening + Offline BIT",     "independent_difficulty": "Medium" },
+    { "serial": 391, "code": "COT2",      "title": "Count on Tree II Mo's on Trees",                "topic": "Tree Flattening + Offline BIT",     "independent_difficulty": "Hard" },
+    { "serial": 392, "code": "RMQSQ",     "title": "RMQ Sparse Table O(1) Query",                   "topic": "Sparse Table and RMQ Variants",     "independent_difficulty": "Easy" },
+    { "serial": 393, "code": "THRBL",     "title": "Max Edge on Path Binary Lifting",               "topic": "Sparse Table and RMQ Variants",     "independent_difficulty": "Medium" },
+    { "serial": 394, "code": "PLANNER",   "title": "D&C DP Optimization Monotone Split",            "topic": "Divide and Conquer DP",             "independent_difficulty": "Hard" },
+    { "serial": 395, "code": "CLUSTER",   "title": "K-Clustering D&C DP Variance",                 "topic": "Divide and Conquer DP",             "independent_difficulty": "Hard" },
+    { "serial": 396, "code": "ANARC05B",  "title": "Longest Balanced Parentheses Subsequence",     "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 397, "code": "PERMUT2",   "title": "Permutation Involution Cycle Check",            "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 398, "code": "HORRIBLE",  "title": "Horrible Queries Lazy Seg Tree Range Add",      "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 399, "code": "FOXLINGS",  "title": "DSU Component Count Foxlings",                  "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 400, "code": "INVCNT",    "title": "Inversion Count BIT Merge Sort",               "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 401, "code": "SAMER08D",  "title": "DNA Shortest Superstring KMP Overlap",         "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 402, "code": "NKSEQ",     "title": "No Adjacent Equal Sequence Count",             "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 403, "code": "DCEPC204",  "title": "Segment Tree Beats Range Chmin Sum",            "topic": "More Classic SPOJ IX",              "independent_difficulty": "Hard" },
+    { "serial": 404, "code": "SHPATH",    "title": "Shortest Path Dijkstra Priority Queue",         "topic": "More Classic SPOJ IX",              "independent_difficulty": "Easy" },
+    { "serial": 405, "code": "NKBOSS",    "title": "Job Scheduling Penalty Min Priority Queue",     "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 406, "code": "ROCK",      "title": "Grid Path Count DP with Blocks",               "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" },
+    { "serial": 407, "code": "ADABBALL",  "title": "Longest Distinct Subarray Sliding Window",     "topic": "More Classic SPOJ IX",              "independent_difficulty": "Easy" },
+    { "serial": 408, "code": "BYTESM2",   "title": "Max Sum Path Grid Triangle DP",                "topic": "More Classic SPOJ IX",              "independent_difficulty": "Easy" },
+    { "serial": 409, "code": "MEDIOCRE",  "title": "Palindrome Count Z-Function Manacher Hybrid",  "topic": "More Classic SPOJ IX",              "independent_difficulty": "Hard" },
+    { "serial": 410, "code": "NKTARIFF",  "title": "Interval Chromatic Number Sweep Max Overlap",  "topic": "More Classic SPOJ IX",              "independent_difficulty": "Medium" }
+  ],
+  "combined_grand_totals": {
+    "part1_to_part8_problems": 365,
+    "part9_problems": 45,
+    "total_combined": 410,
+    "total_topics_across_all_files": 140
+  },
+  "part9_difficulty_breakdown": {
+    "Easy":   ["NDIV", "RMQSQ", "SHPATH", "ADABBALL", "BYTESM2", "PRIME1"],
+    "Medium": ["SCUBADIV", "EULER", "HASHIT", "DQUERY2", "THRBL", "ANARC05B", "PERMUT2", "HORRIBLE", "FOXLINGS", "INVCNT", "SAMER08D", "NKSEQ", "NKBOSS", "ROCK", "NKTARIFF"],
+    "Hard":   ["IOPC14C", "NKLEAVES", "CNTDIST", "DYNAINV", "XORQUER", "MKTHNUM", "CHTOPT", "ACQUIRE", "BRKSTRNG", "OPTBST", "FASTFLOW", "MATCHING", "PPATH2", "TWOSAT", "KNIGHTS", "QTREE3", "QTREE4", "LONGCS", "WPUZZLE2", "ACMATCH", "COT2", "PLANNER", "CLUSTER", "DCEPC204", "MEDIOCRE"]
+  }
+}

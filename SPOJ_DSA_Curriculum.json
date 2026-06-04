@@ -1,0 +1,861 @@
+{
+  "title": "SPOJ DSA Curriculum — Data Structures & Algorithms Reference",
+  "generated": "May 2026",
+  "description": "A pure reference of all data structures and algorithms covered across the SPOJ DSA problem set (114 problems, 33 topics). No problems or links included.",
+  "data_structures": [
+    {
+      "id": 1,
+      "name": "Array",
+      "variants": [
+        "1D Array",
+        "2D Array / Matrix",
+        "Prefix Sum Array",
+        "Difference Array",
+        "Frequency / Count Array"
+      ],
+      "used_in_topics": ["Arrays", "Sorting", "Two Pointers", "Sliding Window", "DP"]
+    },
+    {
+      "id": 2,
+      "name": "String",
+      "variants": [
+        "Character Array / std::string",
+        "Hashed String (Rolling Hash / Polynomial Hash)",
+        "Z-Array",
+        "KMP Failure Function Array"
+      ],
+      "used_in_topics": ["Strings", "Pattern Matching", "Hashing"]
+    },
+    {
+      "id": 3,
+      "name": "Linked List",
+      "variants": [
+        "Singly Linked List",
+        "Doubly Linked List",
+        "Circular Linked List"
+      ],
+      "used_in_topics": ["Linked Lists"]
+    },
+    {
+      "id": 4,
+      "name": "Stack",
+      "variants": [
+        "Array-based Stack",
+        "Monotonic Stack (increasing / decreasing)"
+      ],
+      "used_in_topics": ["Stacks", "Graphs (DFS)", "Expression Evaluation"]
+    },
+    {
+      "id": 5,
+      "name": "Queue",
+      "variants": [
+        "Simple Queue (FIFO)",
+        "Deque (Double-Ended Queue)",
+        "Circular Queue",
+        "Priority Queue (Binary Heap / std::priority_queue)"
+      ],
+      "used_in_topics": ["Queues", "BFS", "Dijkstra", "0-1 BFS"]
+    },
+    {
+      "id": 6,
+      "name": "Hash Map / Hash Set",
+      "variants": [
+        "std::unordered_map",
+        "std::unordered_set",
+        "Custom Hash Table",
+        "Frequency Map"
+      ],
+      "used_in_topics": ["Graphs", "Strings", "Two Pointers", "DP"]
+    },
+    {
+      "id": 7,
+      "name": "Tree",
+      "subtypes": [
+        {
+          "name": "Binary Tree",
+          "variants": ["Array representation", "Pointer/node representation"]
+        },
+        {
+          "name": "Binary Search Tree (BST)",
+          "variants": ["std::set", "std::map", "Augmented BST"]
+        },
+        {
+          "name": "Segment Tree",
+          "variants": [
+            "Point update, range query",
+            "Range update, range query (Lazy Propagation)",
+            "Persistent Segment Tree",
+            "Merge Sort Tree"
+          ]
+        },
+        {
+          "name": "Binary Indexed Tree (BIT / Fenwick Tree)",
+          "variants": [
+            "1D BIT (prefix sums)",
+            "2D BIT (2D prefix sums)",
+            "BIT with range updates"
+          ]
+        },
+        {
+          "name": "Sparse Table",
+          "variants": ["Static RMQ (O(1) query, O(N log N) build)"]
+        },
+        {
+          "name": "Trie (Prefix Tree)",
+          "variants": [
+            "Standard character trie",
+            "Binary trie (for XOR queries)",
+            "Compressed trie (Patricia trie)"
+          ]
+        },
+        {
+          "name": "Suffix Array",
+          "variants": [
+            "O(N log^2 N) construction (double sorting)",
+            "O(N log N) construction (prefix doubling + radix sort)",
+            "LCP array (Kasai's algorithm)"
+          ]
+        },
+        {
+          "name": "Suffix Automaton (SAM)",
+          "variants": [
+            "Online O(N) construction",
+            "Generalized Suffix Automaton (multiple strings)"
+          ]
+        },
+        {
+          "name": "Aho-Corasick Automaton",
+          "variants": [
+            "Trie with failure (suffix) links",
+            "BFS-constructed failure links"
+          ]
+        }
+      ],
+      "used_in_topics": ["Trees", "Segment Trees / BIT", "Tries", "Advanced Strings"]
+    },
+    {
+      "id": 8,
+      "name": "Graph",
+      "representations": [
+        "Adjacency List (std::vector<vector<int>>)",
+        "Adjacency Matrix (for dense graphs / Floyd-Warshall)",
+        "Edge List (for Kruskal's MST)",
+        "Implicit Graph (grid / state space)"
+      ],
+      "used_in_topics": ["Graphs", "Trees", "MST", "SCC", "Network Flow", "2-SAT"]
+    },
+    {
+      "id": 9,
+      "name": "Disjoint Set Union (DSU / Union-Find)",
+      "variants": [
+        "Union by rank",
+        "Path compression",
+        "Both (near-O(α(N)) per operation)",
+        "Weighted DSU",
+        "Rollback DSU (for offline problems)"
+      ],
+      "used_in_topics": ["Union-Find", "MST", "Graphs"]
+    },
+    {
+      "id": 10,
+      "name": "Heap",
+      "variants": [
+        "Binary Min-Heap",
+        "Binary Max-Heap",
+        "std::priority_queue",
+        "Fibonacci Heap (theoretical)"
+      ],
+      "used_in_topics": ["Greedy", "Dijkstra", "MST (Prim's)"]
+    },
+    {
+      "id": 11,
+      "name": "Monotonic Deque / Sliding Window Maximum",
+      "variants": [
+        "Monotonic deque for O(N) sliding window min/max"
+      ],
+      "used_in_topics": ["Sliding Window", "DP optimization"]
+    },
+    {
+      "id": 12,
+      "name": "Sqrt Decomposition",
+      "variants": [
+        "Block decomposition of array into √N blocks",
+        "Mo's Algorithm (offline range query ordering)",
+        "Square root of time (√N-bucket hashing)"
+      ],
+      "used_in_topics": ["Sqrt Decomposition", "Mo's Algorithm"]
+    },
+    {
+      "id": 13,
+      "name": "Flow Network",
+      "variants": [
+        "Adjacency list with forward and reverse (residual) edges",
+        "Capacity and flow arrays"
+      ],
+      "used_in_topics": ["Network Flow"]
+    },
+    {
+      "id": 14,
+      "name": "Implication Graph",
+      "variants": [
+        "2N-node directed graph for 2-SAT (one node per variable, one per negation)"
+      ],
+      "used_in_topics": ["2-SAT"]
+    },
+    {
+      "id": 15,
+      "name": "Kruskal Reconstruction Tree",
+      "variants": [
+        "Virtual tree built during Kruskal's MST that encodes minimax/maximin paths"
+      ],
+      "used_in_topics": ["MST", "Tree DP"]
+    },
+    {
+      "id": 16,
+      "name": "Persistent Data Structures",
+      "variants": [
+        "Persistent Segment Tree (fat node / path copying)",
+        "Persistent Trie"
+      ],
+      "used_in_topics": ["Centroid Decomposition", "Advanced Queries"]
+    },
+    {
+      "id": 17,
+      "name": "Matrix",
+      "variants": [
+        "2D DP matrix",
+        "Transition matrix for matrix exponentiation",
+        "Adjacency matrix"
+      ],
+      "used_in_topics": ["DP", "Sequence DP", "Graph"]
+    }
+  ],
+  "algorithms": [
+    {
+      "id": 1,
+      "category": "Sorting",
+      "algorithms": [
+        {
+          "name": "Merge Sort",
+          "complexity": { "time": "O(N log N)", "space": "O(N)" },
+          "key_idea": "Divide array in half, recursively sort, merge sorted halves",
+          "applications": ["Inversion count", "External sort", "Divide and conquer base"]
+        },
+        {
+          "name": "Quick Sort",
+          "complexity": { "time": "O(N log N) avg, O(N^2) worst", "space": "O(log N)" },
+          "key_idea": "Partition around pivot, recursively sort partitions",
+          "applications": ["General sorting", "Quick select for K-th element"]
+        },
+        {
+          "name": "Counting / Radix Sort",
+          "complexity": { "time": "O(N + K)", "space": "O(K)" },
+          "key_idea": "Count occurrences of each value; prefix sums for stable sort",
+          "applications": ["Suffix array construction", "Integer keys with small range"]
+        },
+        {
+          "name": "Heap Sort",
+          "complexity": { "time": "O(N log N)", "space": "O(1)" },
+          "key_idea": "Build max-heap, repeatedly extract max",
+          "applications": ["In-place sorting", "Priority-based selection"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "category": "Searching",
+      "algorithms": [
+        {
+          "name": "Binary Search",
+          "complexity": { "time": "O(log N)", "space": "O(1)" },
+          "key_idea": "Maintain [lo, hi] invariant; narrow by checking midpoint",
+          "applications": ["Sorted array lookup", "Answer search on monotone function", "LIS O(N log N)", "MKTHNUM"]
+        },
+        {
+          "name": "Ternary Search",
+          "complexity": { "time": "O(log N)", "space": "O(1)" },
+          "key_idea": "For unimodal functions: eliminate 1/3 each step by comparing f(m1) and f(m2)",
+          "applications": ["Continuous optimization", "Maximum of convex/minimum of concave function"]
+        },
+        {
+          "name": "Exponential Search",
+          "complexity": { "time": "O(log N)", "space": "O(1)" },
+          "key_idea": "Find range [2^k, 2^(k+1)] then binary search within",
+          "applications": ["Unbounded sorted arrays"]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "category": "Graph Traversal",
+      "algorithms": [
+        {
+          "name": "BFS (Breadth-First Search)",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "Level-order traversal using a queue; shortest path in unweighted graph",
+          "applications": ["Shortest path (unweighted)", "Connected components", "Bipartite check", "Multi-source BFS"]
+        },
+        {
+          "name": "DFS (Depth-First Search)",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "Explore as deep as possible before backtracking",
+          "applications": ["Topological sort", "SCC", "Cycle detection", "Articulation points", "Bridges"]
+        },
+        {
+          "name": "0-1 BFS",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "Deque-based BFS: push front for 0-weight, push back for 1-weight edges",
+          "applications": ["Graphs with only 0 and 1 edge weights (faster than Dijkstra)"]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "category": "Shortest Path",
+      "algorithms": [
+        {
+          "name": "Dijkstra's Algorithm",
+          "complexity": { "time": "O((V + E) log V)", "space": "O(V)" },
+          "key_idea": "Greedy: always relax the unvisited node with minimum current distance",
+          "applications": ["Single-source shortest path (non-negative weights)", "SHPATH"]
+        },
+        {
+          "name": "Bellman-Ford Algorithm",
+          "complexity": { "time": "O(VE)", "space": "O(V)" },
+          "key_idea": "Relax all edges V-1 times; detect negative cycles with a V-th pass",
+          "applications": ["Negative edge weights", "Negative cycle detection", "ARBITRAG"]
+        },
+        {
+          "name": "Floyd-Warshall Algorithm",
+          "complexity": { "time": "O(V^3)", "space": "O(V^2)" },
+          "key_idea": "DP: dp[i][j][k] = shortest path from i to j through nodes {1..k}",
+          "applications": ["All-pairs shortest path", "Small graphs (V ≤ 200)", "STIFF"]
+        },
+        {
+          "name": "SPFA (Shortest Path Faster Algorithm)",
+          "complexity": { "time": "O(VE) worst case, faster in practice", "space": "O(V)" },
+          "key_idea": "Bellman-Ford with a queue; only re-process nodes whose distance improved",
+          "applications": ["Negative weight graphs (faster Bellman-Ford in practice)"]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "category": "Minimum Spanning Tree",
+      "algorithms": [
+        {
+          "name": "Kruskal's Algorithm",
+          "complexity": { "time": "O(E log E)", "space": "O(V)" },
+          "key_idea": "Sort edges by weight; add edge if it doesn't form a cycle (DSU check)",
+          "applications": ["MST on sparse graphs", "BLINNET", "MST", "CSTREET"]
+        },
+        {
+          "name": "Prim's Algorithm",
+          "complexity": { "time": "O(E log V) with binary heap", "space": "O(V)" },
+          "key_idea": "Grow MST greedily by always adding the cheapest edge crossing the cut",
+          "applications": ["MST on dense graphs", "Adjacency matrix representation"]
+        },
+        {
+          "name": "Borůvka's Algorithm",
+          "complexity": { "time": "O(E log V)", "space": "O(V)" },
+          "key_idea": "Each component finds its cheapest outgoing edge; merge; repeat O(log V) rounds",
+          "applications": ["Parallel MST computation", "Randomized MST"]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "category": "Dynamic Programming",
+      "algorithms": [
+        {
+          "name": "1D DP (Linear Recurrence)",
+          "complexity": { "time": "O(N) to O(N^2)", "space": "O(N)" },
+          "key_idea": "dp[i] depends on previous states dp[i-1], dp[i-2], ... dp[0]",
+          "applications": ["ACODE (decode ways)", "COINS (coin change)", "LIS"]
+        },
+        {
+          "name": "2D DP (Grid / String DP)",
+          "complexity": { "time": "O(N*M)", "space": "O(N*M) or O(N) with rolling array" },
+          "key_idea": "dp[i][j] depends on dp[i-1][j], dp[i][j-1], etc.",
+          "applications": ["EDIST (edit distance)", "BYTESM2 (grid DP)", "LCS, LCS2"]
+        },
+        {
+          "name": "Interval DP",
+          "complexity": { "time": "O(N^3)", "space": "O(N^2)" },
+          "key_idea": "dp[i][j] = optimal solution for subarray/substring [i..j], merging via a split point k",
+          "applications": ["MIXTURES (matrix chain)", "Palindrome partitioning", "IOIPALIN"]
+        },
+        {
+          "name": "Bitmask DP",
+          "complexity": { "time": "O(2^N * N)", "space": "O(2^N * N)" },
+          "key_idea": "State encodes a subset via a bitmask; transitions flip individual bits",
+          "applications": ["TSP", "ASSIGN (assignment problem)", "Bitmask enumeration"]
+        },
+        {
+          "name": "Knapsack DP (0/1 and Unbounded)",
+          "complexity": { "time": "O(N * W)", "space": "O(W)" },
+          "key_idea": "0/1: each item used at most once (iterate j in reverse); unbounded: unlimited (iterate forward)",
+          "applications": ["KNAPSACK", "COINS (unbounded)", "SCUBADIV"]
+        },
+        {
+          "name": "Digit DP",
+          "complexity": { "time": "O(digits * tight * state)", "space": "O(digits * state)" },
+          "key_idea": "Build number digit by digit; tight flag constrains to ≤ upper bound; memoize (pos, tight, state)",
+          "applications": ["NUMTSN", "LUCIFER", "BALNUM", "Counting integers in [L,R] with digit properties"]
+        },
+        {
+          "name": "Tree DP (Bottom-Up DP on Rooted Tree)",
+          "complexity": { "time": "O(N)", "space": "O(N)" },
+          "key_idea": "Process leaves first, combine children's DP values at each node",
+          "applications": ["TREEHAUS (max independent set)", "PT07Z (diameter)", "Tree centroid finding"]
+        },
+        {
+          "name": "DP on DAG (Topological Order DP)",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "Process nodes in topological order; dp[v] = f(dp[u]) for all predecessors u",
+          "applications": ["TOURIST", "Longest path in DAG", "Counting paths in DAG"]
+        },
+        {
+          "name": "Matrix Exponentiation",
+          "complexity": { "time": "O(K^3 log N)", "space": "O(K^2)" },
+          "key_idea": "Express linear recurrence as matrix multiply; use fast matrix power to compute dp[N]",
+          "applications": ["PIGCOUNT", "Fibonacci in O(log N)", "Linear recurrences with large N"]
+        },
+        {
+          "name": "Convex Hull Trick (CHT)",
+          "complexity": { "time": "O(N) amortized with monotone queries", "space": "O(N)" },
+          "key_idea": "Optimize dp[i] = min over j of (m[j]*i + b[j]) by maintaining lower convex hull of lines",
+          "applications": ["RENT", "Optimizing DP transitions of the form dp[i] = min(dp[j] + cost(j,i))"]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "category": "Greedy",
+      "algorithms": [
+        {
+          "name": "Exchange Argument",
+          "complexity": { "time": "Problem-dependent", "space": "O(1) extra" },
+          "key_idea": "Prove optimality by showing swapping any two adjacent elements in the proposed solution does not improve the objective",
+          "applications": ["GERGOVIA", "DEFKIN", "Job scheduling", "MMAXPER"]
+        },
+        {
+          "name": "Activity Selection / Interval Scheduling",
+          "complexity": { "time": "O(N log N)", "space": "O(1)" },
+          "key_idea": "Sort by finish time; greedily pick non-overlapping intervals",
+          "applications": ["BUSES", "Interval scheduling maximization"]
+        },
+        {
+          "name": "Binary Search + Greedy (Parametric Search)",
+          "complexity": { "time": "O(N log(range))", "space": "O(1)" },
+          "key_idea": "Binary search on the answer; use greedy to check feasibility for a given mid value",
+          "applications": ["AGGRCOW (aggressive cows)", "Minimize maximum, maximize minimum problems"]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "category": "String Algorithms",
+      "algorithms": [
+        {
+          "name": "KMP (Knuth-Morris-Pratt)",
+          "complexity": { "time": "O(N + M)", "space": "O(M)" },
+          "key_idea": "Build failure function (longest proper prefix = suffix); use it to skip redundant comparisons",
+          "applications": ["Pattern matching", "NHAY", "String periodicity (REPSTR)"]
+        },
+        {
+          "name": "Z-Function",
+          "complexity": { "time": "O(N)", "space": "O(N)" },
+          "key_idea": "Z[i] = longest common prefix of S and S[i:]; maintain Z-box [l,r]",
+          "applications": ["Pattern matching (concat pattern+'$'+text)", "ZQUERY", "String periodicity"]
+        },
+        {
+          "name": "Rabin-Karp (Rolling Hash)",
+          "complexity": { "time": "O(N + M) expected", "space": "O(N)" },
+          "key_idea": "Hash substrings using polynomial rolling hash; match via hash comparison",
+          "applications": ["Multi-pattern matching", "Longest common substring", "NUMOFPAL"]
+        },
+        {
+          "name": "Manacher's Algorithm",
+          "complexity": { "time": "O(N)", "space": "O(N)" },
+          "key_idea": "Extend palindromes from center using previously computed palindrome radii",
+          "applications": ["Longest palindromic substring", "PALIN", "EPALIN", "NUMOFPAL"]
+        },
+        {
+          "name": "Aho-Corasick",
+          "complexity": { "time": "O(total_pattern_len + text_len + matches)", "space": "O(total_pattern_len * alpha)" },
+          "key_idea": "Trie + BFS-constructed failure links (suffix links) enable multi-pattern matching in one pass",
+          "applications": ["WPUZZLE", "Multi-keyword text search"]
+        },
+        {
+          "name": "Suffix Array + LCP",
+          "complexity": { "time": "O(N log^2 N) or O(N log N) or O(N)", "space": "O(N)" },
+          "key_idea": "Sort all suffixes; LCP array encodes pairwise longest common prefixes",
+          "applications": ["Substring search", "Longest repeated substring", "LCS2"]
+        },
+        {
+          "name": "Suffix Automaton (SAM)",
+          "complexity": { "time": "O(N) build", "space": "O(N)" },
+          "key_idea": "Compact DAWG of all substrings; online construction by extending one character at a time",
+          "applications": ["Longest common substring (SPOJ_LCS)", "Counting distinct substrings", "Matching against all substrings"]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "category": "Number Theory",
+      "algorithms": [
+        {
+          "name": "Sieve of Eratosthenes",
+          "complexity": { "time": "O(N log log N)", "space": "O(N)" },
+          "key_idea": "Mark multiples of each prime as composite",
+          "applications": ["PRIME1", "PRIMEDST", "Prime checking in range"]
+        },
+        {
+          "name": "Segmented Sieve",
+          "complexity": { "time": "O(N log log N)", "space": "O(√N)" },
+          "key_idea": "Sieve in blocks of size √N to handle large ranges with limited memory",
+          "applications": ["PRIME1 (large range primes)"]
+        },
+        {
+          "name": "Euclidean Algorithm (GCD)",
+          "complexity": { "time": "O(log(min(a,b)))", "space": "O(1)" },
+          "key_idea": "gcd(a, b) = gcd(b, a mod b); terminates at gcd(a, 0) = a",
+          "applications": ["GCD2", "LCMSUM", "Fraction reduction"]
+        },
+        {
+          "name": "Extended Euclidean Algorithm",
+          "complexity": { "time": "O(log(min(a,b)))", "space": "O(1)" },
+          "key_idea": "Finds x, y such that ax + by = gcd(a, b); used for modular inverse when gcd ≠ 1",
+          "applications": ["Modular inverse (non-prime modulus)", "Linear Diophantine equations"]
+        },
+        {
+          "name": "Fermat's Little Theorem (Modular Inverse)",
+          "complexity": { "time": "O(log P)", "space": "O(1)" },
+          "key_idea": "a^(P-1) ≡ 1 (mod P) for prime P; so inverse of a = a^(P-2) mod P",
+          "applications": ["BINOMIAL (modular binomial coefficients)", "Combinatorics with prime modulus"]
+        },
+        {
+          "name": "Chinese Remainder Theorem (CRT)",
+          "complexity": { "time": "O(log N) per merge", "space": "O(1)" },
+          "key_idea": "Reconstruct x from x mod m_i for pairwise coprime moduli m_i",
+          "applications": ["LCMSUM", "Multi-modular systems"]
+        },
+        {
+          "name": "Fast Exponentiation (Binary Exponentiation)",
+          "complexity": { "time": "O(log N)", "space": "O(1)" },
+          "key_idea": "a^n = (a^(n/2))^2 if n even; a * a^(n-1) if n odd",
+          "applications": ["Modular exponentiation", "Fermat inverse", "Matrix exponentiation"]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "category": "Graph Advanced",
+      "algorithms": [
+        {
+          "name": "Topological Sort",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "DFS-based (reverse finish order) or Kahn's BFS-based (in-degree reduction)",
+          "applications": ["TOPOSORT", "DP on DAG", "2-SAT assignment construction"]
+        },
+        {
+          "name": "Strongly Connected Components (SCC) — Kosaraju's",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "1st DFS on G to get finish order; 2nd DFS on G^T in reverse finish order",
+          "applications": ["CAPCITY", "2-SAT (CVSUB, SATREV)"]
+        },
+        {
+          "name": "Strongly Connected Components (SCC) — Tarjan's",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "Single DFS; maintain stack and low-link values; pop SCC when low[u] == disc[u]",
+          "applications": ["CAPCITY", "SUBMERGE (APs)", "PROTECP (Bridges)"]
+        },
+        {
+          "name": "Articulation Points (Tarjan's)",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "u is AP if low[v] >= disc[u] for some child v (non-root) or root has 2+ DFS children",
+          "applications": ["SUBMERGE"]
+        },
+        {
+          "name": "Bridge Finding (Tarjan's)",
+          "complexity": { "time": "O(V + E)", "space": "O(V)" },
+          "key_idea": "Edge (u,v) is bridge if low[v] > disc[u]",
+          "applications": ["PROTECP"]
+        },
+        {
+          "name": "LCA (Lowest Common Ancestor) — Binary Lifting",
+          "complexity": { "time": "O(N log N) preprocess, O(log N) query", "space": "O(N log N)" },
+          "key_idea": "Precompute 2^k-th ancestors; answer LCA by jumping in log steps",
+          "applications": ["LCA (SPOJ)", "COT2", "BOROWIEC (second MST)"]
+        },
+        {
+          "name": "LCA — Euler Tour + Sparse Table",
+          "complexity": { "time": "O(N log N) preprocess, O(1) query", "space": "O(N log N)" },
+          "key_idea": "Reduce LCA to RMQ on Euler tour array; O(1) RMQ via sparse table",
+          "applications": ["LCA", "COT2"]
+        },
+        {
+          "name": "Heavy-Light Decomposition (HLD)",
+          "complexity": { "time": "O(N log N) preprocess, O(log^2 N) per path query", "space": "O(N)" },
+          "key_idea": "Decompose tree into heavy chains; map to linear array; use segment tree on each chain",
+          "applications": ["QTREE (path queries on tree)", "Range update/query on tree paths"]
+        },
+        {
+          "name": "Centroid Decomposition",
+          "complexity": { "time": "O(N log N) preprocess, O(log N) per query", "space": "O(N log N)" },
+          "key_idea": "Recursively find centroid (removal leaves subtrees ≤ N/2); solve path-through-centroid subproblems",
+          "applications": ["PRIMEDST", "DISTANCE", "Distance queries on trees"]
+        },
+        {
+          "name": "Euler Tour (DFS In/Out Times)",
+          "complexity": { "time": "O(N)", "space": "O(N)" },
+          "key_idea": "Record DFS entry (in[v]) and exit (out[v]) times; subtree of v = range [in[v], out[v]] in array",
+          "applications": ["Subtree sum queries", "COT2 (Mo's on tree)"]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "category": "Network Flow",
+      "algorithms": [
+        {
+          "name": "Ford-Fulkerson Method",
+          "complexity": { "time": "O(E * max_flow)", "space": "O(V + E)" },
+          "key_idea": "Augment along any augmenting path in residual graph until no path exists",
+          "applications": ["Max flow foundation"]
+        },
+        {
+          "name": "Edmonds-Karp Algorithm",
+          "complexity": { "time": "O(VE^2)", "space": "O(V + E)" },
+          "key_idea": "Ford-Fulkerson with BFS for shortest augmenting path",
+          "applications": ["MPROG", "Max flow for moderate graphs"]
+        },
+        {
+          "name": "Dinic's Algorithm",
+          "complexity": { "time": "O(V^2 * E)", "space": "O(V + E)" },
+          "key_idea": "Build level graph via BFS; saturate blocking flow via DFS; repeat",
+          "applications": ["MPROG", "Large flow networks", "Bipartite matching (O(E√V))"]
+        },
+        {
+          "name": "Hopcroft-Karp Algorithm",
+          "complexity": { "time": "O(E√V)", "space": "O(V + E)" },
+          "key_idea": "BFS finds maximal set of shortest augmenting paths; DFS augments all simultaneously",
+          "applications": ["MATCHING", "Maximum bipartite matching"]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "category": "Geometry",
+      "algorithms": [
+        {
+          "name": "Cross Product",
+          "complexity": { "time": "O(1)", "space": "O(1)" },
+          "key_idea": "cross(A,B,C) = (B-A) × (C-A); sign determines orientation (CW / CCW / collinear)",
+          "applications": ["Segment intersection", "Convex hull", "Point in polygon"]
+        },
+        {
+          "name": "Point in Polygon (Ray Casting)",
+          "complexity": { "time": "O(N) per query", "space": "O(1)" },
+          "key_idea": "Cast a horizontal ray from the point; count intersections with polygon edges (odd = inside)",
+          "applications": ["THREECOL", "Polygon containment queries"]
+        },
+        {
+          "name": "Convex Hull — Graham Scan",
+          "complexity": { "time": "O(N log N)", "space": "O(N)" },
+          "key_idea": "Sort by polar angle from lowest point; maintain a stack of CCW turns",
+          "applications": ["CODESEP", "Diameter of point set", "CHT geometry"]
+        },
+        {
+          "name": "Convex Hull — Andrew's Monotone Chain",
+          "complexity": { "time": "O(N log N)", "space": "O(N)" },
+          "key_idea": "Sort by x then y; build lower and upper hulls separately by maintaining CCW turns",
+          "applications": ["CODESEP", "Alternative to Graham scan"]
+        },
+        {
+          "name": "Sweep Line",
+          "complexity": { "time": "O(N log N)", "space": "O(N)" },
+          "key_idea": "Process geometric events (start, end, intersection) in x-sorted order using a balanced BST for status",
+          "applications": ["NICEDAY (segment intersections)", "Area of union of rectangles"]
+        },
+        {
+          "name": "Shoelace Formula (Polygon Area)",
+          "complexity": { "time": "O(N)", "space": "O(1)" },
+          "key_idea": "Area = |Σ(xi * yi+1 - xi+1 * yi)| / 2",
+          "applications": ["CODESEP", "Any polygon area computation"]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "category": "Game Theory",
+      "algorithms": [
+        {
+          "name": "Sprague-Grundy Theorem",
+          "complexity": { "time": "O(states * moves)", "space": "O(states)" },
+          "key_idea": "Every impartial game position has a Grundy number G = mex{G(next positions)}; compound game G = XOR of component Grundy numbers",
+          "applications": ["NIMGAME", "WGAME", "Any impartial game"]
+        },
+        {
+          "name": "Nim XOR Strategy",
+          "complexity": { "time": "O(N)", "space": "O(1)" },
+          "key_idea": "First player wins iff XOR of all pile sizes ≠ 0",
+          "applications": ["NIMGAME", "Multi-pile Nim variants"]
+        },
+        {
+          "name": "Minimax Algorithm",
+          "complexity": { "time": "O(b^d) where b=branching factor, d=depth", "space": "O(d)" },
+          "key_idea": "Maximizing player picks max child; minimizing player picks min child",
+          "applications": ["TWOGAME", "Two-player zero-sum games"]
+        },
+        {
+          "name": "Alpha-Beta Pruning",
+          "complexity": { "time": "O(b^(d/2)) best case", "space": "O(d)" },
+          "key_idea": "Prune minimax branches that cannot affect the final decision (alpha ≥ beta cutoff)",
+          "applications": ["TWOGAME", "Optimizing minimax on game trees"]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "category": "Offline Query Algorithms",
+      "algorithms": [
+        {
+          "name": "Mo's Algorithm",
+          "complexity": { "time": "O((N + Q) √N)", "space": "O(N)" },
+          "key_idea": "Sort offline queries by (block of l, r); move two pointers with amortized O(√N) per query",
+          "applications": ["DQUERY (distinct count in range)", "Range mode queries"]
+        },
+        {
+          "name": "Mo's Algorithm on Trees",
+          "complexity": { "time": "O((N + Q) √N)", "space": "O(N)" },
+          "key_idea": "Flatten tree paths via Euler tour; apply Mo's on the linearized representation",
+          "applications": ["COT2 (distinct values on tree path)"]
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "category": "2-SAT",
+      "algorithms": [
+        {
+          "name": "2-SAT via SCC",
+          "complexity": { "time": "O(V + E)", "space": "O(V + E)" },
+          "key_idea": "Model each clause (a OR b) as implications (¬a→b) and (¬b→a); unsatisfiable iff any xi and ¬xi are in same SCC",
+          "applications": ["CVSUB", "SATREV", "Constrained boolean assignment problems"]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "category": "Combinatorics Algorithms",
+      "algorithms": [
+        {
+          "name": "Inclusion-Exclusion Principle",
+          "complexity": { "time": "O(2^N * cost_of_evaluation)", "space": "O(1)" },
+          "key_idea": "|A ∪ B ∪ C| = |A| + |B| + |C| - |A∩B| - |A∩C| - |B∩C| + |A∩B∩C|",
+          "applications": ["STARS (bounded distributions)", "Counting with forbidden patterns"]
+        },
+        {
+          "name": "Lucas' Theorem",
+          "complexity": { "time": "O(p log_p N)", "space": "O(p)" },
+          "key_idea": "C(n, k) mod p = product of C(n_i, k_i) mod p where n_i, k_i are base-p digits",
+          "applications": ["BINOMIAL with large N and prime p"]
+        },
+        {
+          "name": "Meet in the Middle",
+          "complexity": { "time": "O(2^(N/2) * N/2)", "space": "O(2^(N/2))" },
+          "key_idea": "Split problem into two halves; enumerate all solutions for each half; combine",
+          "applications": ["SUBSUMS (subset sum with N~40)", "ABCDEF (search in 4D)"]
+        }
+      ]
+    }
+  ],
+  "topic_to_ds_algorithm_map": {
+    "Arrays": {
+      "data_structures": ["Array", "Prefix Sum Array", "Difference Array"],
+      "algorithms": ["Kadane's Algorithm", "Prefix Sums", "Merge Sort (Inversion Count)"]
+    },
+    "Strings": {
+      "data_structures": ["String", "Z-Array", "KMP Failure Function"],
+      "algorithms": ["KMP", "Z-Function", "Rabin-Karp", "Manacher's"]
+    },
+    "Stacks": {
+      "data_structures": ["Stack", "Monotonic Stack"],
+      "algorithms": ["Largest Rectangle in Histogram", "Expression Evaluation"]
+    },
+    "Trees": {
+      "data_structures": ["Binary Tree", "Segment Tree", "BIT", "Sparse Table"],
+      "algorithms": ["DFS", "BFS on tree", "LCA (Binary Lifting)", "HLD", "Euler Tour"]
+    },
+    "Graphs": {
+      "data_structures": ["Adjacency List", "Adjacency Matrix"],
+      "algorithms": ["BFS", "DFS", "Dijkstra", "Bellman-Ford", "Topological Sort", "Floyd-Warshall", "SCC", "Bridges", "APs"]
+    },
+    "Dynamic Programming": {
+      "data_structures": ["1D/2D DP array", "Bitmask DP", "Memoization hash"],
+      "algorithms": ["1D DP", "2D DP", "Interval DP", "Bitmask DP", "Knapsack", "Digit DP", "Tree DP", "Matrix Exponentiation", "CHT"]
+    },
+    "Greedy": {
+      "data_structures": ["Priority Queue", "Sorted Array"],
+      "algorithms": ["Exchange Argument", "Activity Selection", "Parametric Binary Search"]
+    },
+    "MST": {
+      "data_structures": ["DSU", "Edge List", "Priority Queue"],
+      "algorithms": ["Kruskal's", "Prim's", "Borůvka's"]
+    },
+    "SCC / Bridges / APs": {
+      "data_structures": ["Graph (disc/low arrays)", "Stack for Tarjan's"],
+      "algorithms": ["Kosaraju's SCC", "Tarjan's SCC", "Tarjan's AP", "Tarjan's Bridge"]
+    },
+    "Network Flow": {
+      "data_structures": ["Flow Network (residual graph)"],
+      "algorithms": ["Ford-Fulkerson", "Edmonds-Karp", "Dinic's", "Hopcroft-Karp"]
+    },
+    "Geometry": {
+      "data_structures": ["Point / Segment structures", "Convex hull stack"],
+      "algorithms": ["Cross Product", "Ray Casting", "Graham Scan", "Monotone Chain", "Sweep Line", "Shoelace Formula"]
+    },
+    "Game Theory": {
+      "data_structures": ["Memoization map", "Game state array"],
+      "algorithms": ["Sprague-Grundy", "Nim XOR", "Minimax", "Alpha-Beta Pruning"]
+    },
+    "Mo's Algorithm": {
+      "data_structures": ["Frequency Array", "Sqrt Block Array"],
+      "algorithms": ["Mo's Algorithm", "Mo's on Trees"]
+    },
+    "Digit DP": {
+      "data_structures": ["DP table (pos, tight, state)", "Bitmask for digit tracking"],
+      "algorithms": ["Digit DP"]
+    },
+    "Advanced Strings": {
+      "data_structures": ["Suffix Automaton", "Aho-Corasick Automaton", "Suffix Array + LCP"],
+      "algorithms": ["SAM construction", "Aho-Corasick (failure links)", "Z-Function", "KMP"]
+    },
+    "Combinatorics": {
+      "data_structures": ["Factorial / Inverse Factorial arrays"],
+      "algorithms": ["Fermat's Theorem (modular inverse)", "Lucas' Theorem", "Inclusion-Exclusion", "Meet in the Middle"]
+    },
+    "Two Pointers / Sliding Window": {
+      "data_structures": ["Sorted Array", "Prefix Sum Array", "Hash Map"],
+      "algorithms": ["Two Pointer Convergence", "Sliding Window", "Prefix Sum + Hash Map"]
+    },
+    "2-SAT": {
+      "data_structures": ["Implication Graph", "SCC structure"],
+      "algorithms": ["2-SAT via SCC (Kosaraju's / Tarjan's)"]
+    },
+    "LIS / Sequence DP": {
+      "data_structures": ["1D DP Array", "Patience Sorting (tails array)"],
+      "algorithms": ["O(N^2) DP", "O(N log N) Patience Sorting + Binary Search", "Matrix Exponentiation"]
+    },
+    "Sqrt Decomposition": {
+      "data_structures": ["Block Array (√N blocks)", "2D BIT"],
+      "algorithms": ["Sqrt Decomposition", "Mo's Algorithm"]
+    },
+    "Centroid Decomposition": {
+      "data_structures": ["Centroid tree", "Persistent Segment Tree"],
+      "algorithms": ["Centroid Finding", "Centroid Decomposition", "Merge on decomposition levels"]
+    }
+  }
+}

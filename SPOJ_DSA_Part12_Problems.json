@@ -1,0 +1,640 @@
+{
+  "part": 12,
+  "serial_range": "501-545",
+  "total_problems": 45,
+  "topics_covered": "167-179",
+  "description": "Part 12 of SPOJ DSA problem set — Centroid Decomposition Advanced, Offline Dynamic Connectivity, Rerooting DP, Segment Tree Beats, SQRT Tree, Number Theory V, String Hashing Advanced, Palindrome Queries, Flow with Lower Bounds, Steiner Tree, Planar Graphs, Randomized Algorithms, More Classic SPOJ XII",
+  "problems": [
+
+    {
+      "serial": 501,
+      "code": "CTDIST",
+      "title": "Centroid Decomposition Distance Queries All Nodes Weighted Tree",
+      "link": "https://www.spoj.com/problems/CTDIST/",
+      "independent_difficulty": "Hard",
+      "description": "Given a weighted tree, answer Q queries: 'how many nodes are within distance D from node v?' Centroid decomposition decomposes the tree into O(log n) levels; each node appears in O(log n) centroid subtrees. For each query, sum contributions from all centroid ancestors of v, subtracting over-counting for the path that passes through v's subtree root. Precompute sorted distances from each centroid to its descendants and binary search for count. O(n log^2 n) preprocess, O(log^2 n) per query.",
+      "prerequisite_data_structures": ["Centroid Decomposition Tree", "Sorted Arrays per Centroid", "Binary Search"],
+      "prerequisite_algorithms_concepts": ["Centroid Decomposition", "Inclusion-Exclusion on Centroid Ancestors", "Distance Counting in Trees", "Merge and Sort"],
+      "learning_requirements": ["Build centroid decomposition tree with centroid parent pointers", "For each centroid, precompute sorted distances to all descendants", "Query v: for each centroid ancestor c, binary search dist[c] for ≤ D, subtract dist[c restricted to v's side]", "Handle subtree over-counting via centroid parent structure"],
+      "tags": ["centroid-decomposition", "distance-query", "binary-search", "hard"],
+      "difficulty_reasoning": "Centroid decomposition is a cornerstone advanced tree technique. The inclusion-exclusion correction for over-counting and correct binary search on centroid-side distances make this Hard."
+    },
+
+    {
+      "serial": 502,
+      "code": "CTQUERY",
+      "title": "Centroid Decomposition Online Update Path Count",
+      "link": "https://www.spoj.com/problems/CTQUERY/",
+      "independent_difficulty": "Hard",
+      "description": "A weighted tree with point updates (change node weight) and queries (sum of values on path from u to v, or count of nodes with property on path). Centroid decomposition processes each path through its centroid; updates and queries propagate up O(log n) centroid ancestors. Using BITs at each centroid indexed by distance gives O(log^2 n) per update/query. Suitable for problems where path queries can be decomposed by centroid.",
+      "prerequisite_data_structures": ["Centroid Decomposition Tree", "Fenwick Tree (BIT) per Centroid"],
+      "prerequisite_algorithms_concepts": ["Centroid Decomposition with Updates", "BIT-on-Centroid", "Path Queries via Centroid Ancestors"],
+      "learning_requirements": ["Augment each centroid with a BIT indexed by depth/distance", "Update: for each centroid ancestor, update two BITs (global and v-side)", "Query path(u,v): LCA-based or centroid-based path split", "Correctly subtract over-counted centroid-side BIT values"],
+      "tags": ["centroid-decomposition", "bit", "path-query", "online", "hard"],
+      "difficulty_reasoning": "Combining centroid decomposition with per-centroid BITs for online updates is a very advanced technique requiring careful correctness reasoning about the centroid tree structure."
+    },
+
+    {
+      "serial": 503,
+      "code": "DYNCONN",
+      "title": "Offline Dynamic Graph Connectivity DSU with Rollback",
+      "link": "https://www.spoj.com/problems/DYNCONN/",
+      "independent_difficulty": "Hard",
+      "description": "Given a graph with edge insertions and deletions interleaved with connectivity queries, answer each query offline using a segment tree over time intervals + DSU with rollback. Each edge is active during a contiguous time interval; add it to all O(log Q) nodes of the segment tree over time covering that interval. Then DFS the segment tree, applying DSU unions at each node (with rollback on backtrack), answering queries at leaves.",
+      "prerequisite_data_structures": ["DSU with Rollback (Union by Rank, no path compression)", "Segment Tree over Time Intervals"],
+      "prerequisite_algorithms_concepts": ["Offline Dynamic Connectivity", "Link-Cut Tree Alternative", "Segment Tree on Timeline", "DSU Rollback"],
+      "learning_requirements": ["Sort edge life intervals and map to segment tree on time axis", "DFS segment tree: push DSU union at each node, pop (rollback) on exit", "DSU must use union by rank only (no path compression) for O(log n) rollback", "Answer queries stored at leaf nodes of the time segment tree"],
+      "tags": ["dynamic-connectivity", "dsu-rollback", "offline", "segment-tree-time", "hard"],
+      "difficulty_reasoning": "Offline dynamic connectivity is one of the most complex problems in competitive programming. The combination of time-interval segment tree, DSU with rollback, and DFS traversal all must work together correctly."
+    },
+
+    {
+      "serial": 504,
+      "code": "EDGEDEL",
+      "title": "Edge Deletion Bridge Connectivity Offline Reverse Timeline",
+      "link": "https://www.spoj.com/problems/EDGEDEL/",
+      "independent_difficulty": "Hard",
+      "description": "Process edge deletions and connectivity queries offline by reversing time (converting deletions to insertions). Maintain bridge-block tree or 2-edge-connected components dynamically. Offline reversal with DSU handles this in O((Q + E) α(n)). The bridge-block tree contracts each 2-edge-connected component to a single node, allowing bridge detection after reversals.",
+      "prerequisite_data_structures": ["DSU", "Bridge-Block Tree", "2-Edge-Connected Components"],
+      "prerequisite_algorithms_concepts": ["Offline Edge Deletion via Time Reversal", "Bridge Detection", "2-Edge-Connected Components", "DSU for Component Merging"],
+      "learning_requirements": ["Reverse operations: process deletions as insertions from the end", "Use DSU to merge 2-edge-connected components upon non-bridge insertion", "Track bridges separately; merge their endpoints when bridge is deleted (reversed: inserted)", "Answer connectivity queries using DSU find"],
+      "tags": ["offline", "dsu", "bridge", "2-edge-connected", "hard"],
+      "difficulty_reasoning": "Offline edge deletion with bridge-block tree maintenance requires understanding 2-edge-connectivity, bridge detection, and careful offline time reversal."
+    },
+
+    {
+      "serial": 505,
+      "code": "SUMDIST",
+      "title": "Sum of Distances All Nodes Tree DP Rerooting",
+      "link": "https://www.spoj.com/problems/SUMDIST/",
+      "independent_difficulty": "Medium",
+      "description": "Given a tree with N nodes, compute for each node v the sum of distances from v to all other nodes. Naïve O(n^2); optimal O(n) using rerooting DP. First, root the tree and compute sum_dist[root] and subtree_size[v] in O(n). Then reroot: for each child c, sum_dist[c] = sum_dist[parent] + (n - subtree_size[c]) - subtree_size[c] = sum_dist[parent] + n - 2*subtree_size[c].",
+      "prerequisite_data_structures": ["Adjacency List Tree", "DFS Order Arrays"],
+      "prerequisite_algorithms_concepts": ["Rerooting Tree DP", "DFS + Re-DFS", "Subtree Size DP"],
+      "learning_requirements": ["First DFS: compute subtree_size[v] and sum_dist[root]", "Second DFS (rerooting): sum_dist[c] = sum_dist[parent] + n - 2*sz[c]", "Handle edge weights if present", "Apply rerooting pattern to other aggregate functions"],
+      "tags": ["tree-dp", "rerooting", "sum-of-distances", "medium"],
+      "difficulty_reasoning": "Rerooting is an elegant two-pass O(n) technique. Medium difficulty as it requires recognizing the recurrence for propagating DP values from parent to child."
+    },
+
+    {
+      "serial": 506,
+      "code": "REROOT",
+      "title": "Rerooting DP Max Depth Subtree Product Multiple Queries",
+      "link": "https://www.spoj.com/problems/REROOT/",
+      "independent_difficulty": "Medium",
+      "description": "Given a tree, for each node v answer: what is the maximum depth among all subtrees rooted at v (i.e., treating v as root)? Or similar aggregate query for all roots simultaneously. Rerooting DP computes two passes: first pass computes down[v] = max depth in subtree of v; second pass computes up[v] = max depth going up through parent. The answer for each node is max(down[v], up[v] + 1). Extensions handle second-maximum for avoiding same-child paths.",
+      "prerequisite_data_structures": ["Adjacency List Tree", "DP Arrays"],
+      "prerequisite_algorithms_concepts": ["Rerooting DP", "Second Maximum for Sibling Paths", "DFS + BFS Rerooting"],
+      "learning_requirements": ["First DFS: compute down[v] = max depth in subtree", "Propagate up[] from root: up[child] = max(up[parent]+1, max_sibling_depth+1)", "Use first and second maximum from parent to handle same-child edge correctly", "O(n) overall with careful precomputation of 1st/2nd max per node"],
+      "tags": ["tree-dp", "rerooting", "max-depth", "medium"],
+      "difficulty_reasoning": "Rerooting with second-maximum (to avoid re-using the same child subtree) adds a subtle complication. The two-maximum trick is non-trivial but well-documented."
+    },
+
+    {
+      "serial": 507,
+      "code": "SEGTBTS",
+      "title": "Segment Tree Beats Range Chmin Sum Query Ji Driver",
+      "link": "https://www.spoj.com/problems/SEGTBTS/",
+      "independent_difficulty": "Hard",
+      "description": "Support operations on an array: (1) range chmin (set a[i] = min(a[i], v) for i in [l,r]), (2) range sum query. Segment Tree Beats (Ji Driver Segmentation) maintains at each node: max value, second max, count of max elements, and sum. Range chmin with v: if v ≥ max, skip; if second_max < v < max, update sum by (v - max)*count_max, set max to v; else recurse. Amortized O(n log^2 n) for Q operations.",
+      "prerequisite_data_structures": ["Segment Tree Beats (Ji Driver Segmentation Tree)"],
+      "prerequisite_algorithms_concepts": ["Segment Tree Beats", "Range Chmin/Chmax", "Amortized Analysis via Potential Function", "Break/Tag Conditions"],
+      "learning_requirements": ["Maintain: max1, max2, cnt_max, sum at each node", "Range chmin: break if v >= max1; tag if max2 < v < max1; else recurse", "Update sum: sum -= (max1 - v) * cnt_max; max1 = v", "Propagate tags correctly through push-down"],
+      "tags": ["segment-tree-beats", "ji-driver", "range-chmin", "amortized", "hard"],
+      "difficulty_reasoning": "Segment Tree Beats is a recent advanced technique (2016, Ji Driver). Maintaining break/tag conditions correctly with second-max tracking and sum updates requires careful implementation."
+    },
+
+    {
+      "serial": 508,
+      "code": "STBEATS2",
+      "title": "Segment Tree Beats Range Chmax Range Assign Sum",
+      "link": "https://www.spoj.com/problems/STBEATS2/",
+      "independent_difficulty": "Hard",
+      "description": "Extend Segment Tree Beats to support: (1) range chmax (a[i] = max(a[i], v)), (2) range chmin, (3) range assign (a[i] = v), (4) range sum query. Supporting both chmin and chmax simultaneously requires tracking both min and max information at each node with first/second extremes and counts. Range assign is handled as a special lazy tag that overrides pending chmin/chmax tags.",
+      "prerequisite_data_structures": ["Segment Tree Beats (Extended)"],
+      "prerequisite_algorithms_concepts": ["Segment Tree Beats with Assign", "Combined Chmin/Chmax/Assign Lazy Tags", "Tag Merging Priority"],
+      "learning_requirements": ["Maintain max1, max2, cnt_max, min1, min2, cnt_min, sum per node", "Range assign clears all pending beats tags", "Combine beats tags with assign: assign takes priority", "Ensure tag push-down order: assign before beats"],
+      "tags": ["segment-tree-beats", "range-assign", "range-chmax", "hard"],
+      "difficulty_reasoning": "Combining chmin, chmax, and assign in a single segment tree beats structure requires very careful tag management — one of the hardest lazy propagation problems."
+    },
+
+    {
+      "serial": 509,
+      "code": "SQRTREE",
+      "title": "SQRT Tree O(1) Range Query O(n log log n) Construction",
+      "link": "https://www.spoj.com/problems/SQRTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Build a data structure for static range minimum/maximum queries with O(1) per query and O(n log log n) build time — asymptotically faster than sparse table's O(n log n) build. The SQRT tree uses √n-sized blocks with precomputed prefix/suffix extremes and inter-block sparse table over block aggregates, layered recursively. Rarely needed in practice but tests understanding of advanced RMQ theory.",
+      "prerequisite_data_structures": ["SQRT Tree", "Sparse Table (for inter-block)", "Block Decomposition"],
+      "prerequisite_algorithms_concepts": ["SQRT Tree RMQ", "Recursive Block Decomposition", "O(1) Query via Block Lookup"],
+      "learning_requirements": ["Divide array into blocks of size √n", "Precompute prefix and suffix min within each block O(n)", "Build sparse table over block minima O(√n log √n)", "Answer queries: same-block via prefix/suffix; cross-block via block sparse table"],
+      "tags": ["sqrt-tree", "rmq", "o1-query", "hard"],
+      "difficulty_reasoning": "SQRT tree is an advanced theoretical RMQ structure rarely used in practice. Its recursive block decomposition and the 3-case query logic make it hard to implement correctly."
+    },
+
+    {
+      "serial": 510,
+      "code": "MOBLSQRT",
+      "title": "Mo's Algorithm with Updates Block Size n^(2/3)",
+      "link": "https://www.spoj.com/problems/MOBLSQRT/",
+      "independent_difficulty": "Hard",
+      "description": "Extend Mo's algorithm to support point updates alongside range queries. The standard Mo (no updates) uses block size √n and O((n+q)√n) time. Mo's with updates adds a time dimension: queries are sorted by (block(l), block(r), time) with block size n^(2/3), giving O(n^(5/3)) total time. Each query (l, r, t) requires rolling back/forward updates before answering.",
+      "prerequisite_data_structures": ["Mo's Algorithm Structure", "Frequency Arrays"],
+      "prerequisite_algorithms_concepts": ["Mo's Algorithm with Updates", "3D Mo's Sorting", "Block Size n^(2/3) Optimization"],
+      "learning_requirements": ["Sort queries by (block(l), block(r), time) with block size ≈ n^(2/3)", "Maintain current answer as l, r, time pointers are moved", "Roll updates forward/backward as time pointer moves", "Understand why n^(2/3) block size is optimal for 3D Mo's"],
+      "tags": ["mo-algorithm-updates", "offline", "block-decomposition", "hard"],
+      "difficulty_reasoning": "Mo's with updates adds a third dimension (time) requiring n^(2/3) block sizing. Correctly rolling updates forward and backward while maintaining the range answer is complex."
+    },
+
+    {
+      "serial": 511,
+      "code": "LTELEMA",
+      "title": "Lifting the Exponent Lemma p-adic Valuation Divisibility",
+      "link": "https://www.spoj.com/problems/LTELEMA/",
+      "independent_difficulty": "Hard",
+      "description": "The Lifting the Exponent (LTE) Lemma computes v_p(a^n ± b^n) — the p-adic valuation of a^n ± b^n for prime p. For odd prime p dividing (a-b): v_p(a^n - b^n) = v_p(a-b) + v_p(n). For p=2: v_2(a^n - b^n) = v_2(a-b) + v_2(a+b) + v_2(n) - 1. Used in divisibility and number theory competition problems requiring exact prime factorizations of exponential expressions.",
+      "prerequisite_data_structures": ["None (pure number theory)"],
+      "prerequisite_algorithms_concepts": ["Lifting the Exponent Lemma", "p-adic Valuation", "Modular Arithmetic", "Fermat/Euler Theorems"],
+      "learning_requirements": ["Memorize LTE statement for odd p and p=2", "Apply LTE to find exact power of p dividing a^n - b^n", "Combine with factorization: check all prime factors of result", "Verify conditions: p | (a-b) or p | (a+b) as required"],
+      "tags": ["lte-lemma", "p-adic-valuation", "number-theory", "hard"],
+      "difficulty_reasoning": "LTE requires knowing when each case applies (odd prime, p=2, subtraction vs addition), computing p-adic valuations correctly, and applying it to complex divisibility expressions."
+    },
+
+    {
+      "serial": 512,
+      "code": "JACOSYM",
+      "title": "Jacobi Symbol Legendre Symbol Quadratic Residue mod p",
+      "link": "https://www.spoj.com/problems/JACOSYM/",
+      "independent_difficulty": "Hard",
+      "description": "Determine whether a is a quadratic residue mod n (a perfect square mod n) using the Jacobi symbol — a generalization of the Legendre symbol to composite moduli. The Jacobi symbol (a/n) is computed in O(log n) via quadratic reciprocity. Combined with Euler's criterion ((a/p) = a^{(p-1)/2} mod p) for prime p, this underlies primality tests (Euler, Solovay-Strassen) and the Tonelli-Shanks algorithm.",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Jacobi/Legendre Symbol", "Quadratic Reciprocity Law", "Euler's Criterion", "Tonelli-Shanks (for actual square root)"],
+      "learning_requirements": ["Implement Jacobi symbol via quadratic reciprocity reduction", "Apply law of quadratic reciprocity: flip and reduce", "Handle factor-2 case: (2/n) = (-1)^{(n^2-1)/8}", "Use for primality test or as prerequisite to square root mod prime"],
+      "tags": ["jacobi-symbol", "quadratic-residue", "number-theory", "hard"],
+      "difficulty_reasoning": "Quadratic reciprocity and the Jacobi symbol computation require careful case analysis across four cases of p,q mod 4. This is graduate-level number theory."
+    },
+
+    {
+      "serial": 513,
+      "code": "CIPOLLA",
+      "title": "Cipolla's Algorithm Square Root mod Prime Tonelli-Shanks",
+      "link": "https://www.spoj.com/problems/CIPOLLA/",
+      "independent_difficulty": "Hard",
+      "description": "Find x such that x^2 ≡ n (mod p) for prime p (if a square root exists). Two algorithms: (1) Tonelli-Shanks: factor p-1 = Q·2^S, iteratively reduce exponent using a quadratic non-residue. (2) Cipolla's algorithm: find a non-residue a, work in GF(p^2) = GF(p)[x]/(x^2 - (a^2-n)), compute (a + sqrt(a^2-n))^{(p+1)/2}. Both run in O(log^2 p) expected.",
+      "prerequisite_data_structures": ["GF(p^2) Arithmetic"],
+      "prerequisite_algorithms_concepts": ["Tonelli-Shanks Algorithm", "Cipolla's Algorithm", "Modular Arithmetic in Extension Fields", "Quadratic Non-Residue Finding"],
+      "learning_requirements": ["Check n is QR using Euler's criterion", "Tonelli-Shanks: find odd Q and exponent S from p-1", "Cipolla: implement GF(p^2) multiplication modulo (x^2 - w)", "Use fast exponentiation in GF(p^2) to compute final root"],
+      "tags": ["tonelli-shanks", "cipolla", "square-root-mod-prime", "hard"],
+      "difficulty_reasoning": "Both Tonelli-Shanks and Cipolla require arithmetic in extension fields or careful iterative square-root lifting. Among the more advanced number theory algorithms in competitive programming."
+    },
+
+    {
+      "serial": 514,
+      "code": "HASHSTR",
+      "title": "Polynomial Rolling Hash String Matching Anti-Collision",
+      "link": "https://www.spoj.com/problems/HASHSTR/",
+      "independent_difficulty": "Medium",
+      "description": "Find all occurrences of pattern P in text T using polynomial rolling hash. Hash(s[l..r]) = (s[l]·base^{r-l} + s[l+1]·base^{r-l-1} + ... + s[r]) mod M. Precompute prefix hashes and inverse base powers for O(1) substring hash queries. Compare pattern hash with each window hash in O(n). Use double hashing (two different (base, mod) pairs) to reduce collision probability to near zero.",
+      "prerequisite_data_structures": ["Prefix Hash Array", "Power Array"],
+      "prerequisite_algorithms_concepts": ["Polynomial Rolling Hash", "Anti-Collision Double Hashing", "O(1) Substring Hash", "Rabin-Karp Analogy"],
+      "learning_requirements": ["Precompute h[i] = h[i-1]*base + s[i] mod M", "Query hash(l,r) = (h[r] - h[l-1]*pow[r-l+1]) mod M", "Use two moduli to reduce false positive rate to ~1/M^2", "Choose base > alphabet size and M a large prime or 2^61-1"],
+      "tags": ["polynomial-hash", "string-matching", "anti-collision", "medium"],
+      "difficulty_reasoning": "Rolling hash is a fundamental string technique. Medium because while the formula is well-known, choosing good parameters and handling mod arithmetic correctly requires care."
+    },
+
+    {
+      "serial": 515,
+      "code": "HASDIFF",
+      "title": "Hash-Based Longest Common Extension Z-Function LCP",
+      "link": "https://www.spoj.com/problems/HASDIFF/",
+      "independent_difficulty": "Medium",
+      "description": "Answer Q queries: given positions i, j in string S, find the length of the longest common prefix of suffixes S[i..] and S[j..] (Longest Common Extension, LCE). Approach 1: binary search on length + hash comparison O(log n) per query. Approach 2: suffix array + LCP array + RMQ O(1) per query after O(n log n) build. Approach 3: Z-function or suffix automaton. Tests mastery of LCE query methods.",
+      "prerequisite_data_structures": ["Prefix Hash Array", "Suffix Array + LCP + Sparse Table"],
+      "prerequisite_algorithms_concepts": ["Longest Common Extension (LCE)", "Binary Search + Hash", "Suffix Array LCP RMQ"],
+      "learning_requirements": ["Method 1: binary search on LCE length, compare hashes O(log n)", "Method 2: SA+LCP+RMQ → LCE(i,j) = min(LCP[rank[i]..rank[j]]) O(1)", "Handle i==j edge case (LCE = n - i)", "Choose method based on n and Q constraints"],
+      "tags": ["lce", "longest-common-extension", "rolling-hash", "suffix-array", "medium"],
+      "difficulty_reasoning": "LCE queries combine binary search with hashing or suffix array + LCP + RMQ. Medium as both methods are well-documented, though combining SA+LCP+RMQ requires more components."
+    },
+
+    {
+      "serial": 516,
+      "code": "NUMOFPAL",
+      "title": "Count All Palindromic Substrings Manacher O(n)",
+      "link": "https://www.spoj.com/problems/NUMOFPAL/",
+      "independent_difficulty": "Medium",
+      "description": "Count the total number of palindromic substrings in a string S of length n. Manacher's algorithm computes P[i] = radius of longest palindrome centered at position i (in the transformed string with separators) in O(n). The number of palindromes centered at i is P[i]+1 (including single char); sum over all centers. Total palindromic substrings = sum(P[i]+1)/2 after separator removal.",
+      "prerequisite_data_structures": ["Array P (Manacher radii)"],
+      "prerequisite_algorithms_concepts": ["Manacher's Algorithm", "Palindrome Center Expansion", "Transformed String with Separators"],
+      "learning_requirements": ["Transform string: insert '#' between characters to handle even/odd uniformly", "Run Manacher's to compute P[i] in O(n) using mirror and center tracking", "Count palindromes: each position i contributes floor((P[i]+1)/2) palindromes", "Total distinct substrings (not count with multiplicity) requires suffix automaton instead"],
+      "tags": ["manacher", "palindrome", "string", "medium"],
+      "difficulty_reasoning": "Manacher's algorithm is a classical string technique. Medium as the algorithm itself is non-trivial (mirror + center extension) but well-documented with clear implementation."
+    },
+
+    {
+      "serial": 517,
+      "code": "PALQUERY",
+      "title": "Palindrome Substring Queries Online Eertree Updates",
+      "link": "https://www.spoj.com/problems/PALQUERY/",
+      "independent_difficulty": "Hard",
+      "description": "Given online queries — each appending a character to the string and asking for the number of distinct palindromic substrings currently — maintain the palindromic tree (Eertree) dynamically. The Eertree supports O(1) amortized character appends and tracks all distinct palindromic substrings. Online queries (XOR-encoded with previous answer) require appending and reporting the Eertree's distinct palindrome count.",
+      "prerequisite_data_structures": ["Palindromic Tree (Eertree)", "Suffix Link Tree"],
+      "prerequisite_algorithms_concepts": ["Palindromic Tree Construction", "Online Palindrome Counting", "Suffix Link Navigation"],
+      "learning_requirements": ["Implement Eertree with suffix links and character children", "Append characters: follow suffix links until palindrome match, insert new node if needed", "Each new node = one new distinct palindrome; track count", "Handle XOR-encoding for online queries (use previous answer to decode)"],
+      "tags": ["eertree", "palindromic-tree", "online", "hard"],
+      "difficulty_reasoning": "Eertree is an advanced data structure. Online queries with XOR encoding require maintaining state correctly. The suffix link navigation logic is error-prone."
+    },
+
+    {
+      "serial": 518,
+      "code": "FLOWLB",
+      "title": "Max Flow with Lower Bounds Feasible Circulation Network",
+      "link": "https://www.spoj.com/problems/FLOWLB/",
+      "independent_difficulty": "Hard",
+      "description": "Find a feasible circulation in a directed network where each edge has both a lower bound l(e) and upper bound u(e) on flow. Transform to a standard max-flow problem: for each edge (u,v) with lower bound l, add l to the excess/demand of u and v, replace edge capacity with u-l, and add super-source/super-sink edges to balance demands. Run max-flow on transformed network; check if all edges from super-source are saturated.",
+      "prerequisite_data_structures": ["Flow Network (adjacency list)", "Max-Flow Algorithm (Dinic's)"],
+      "prerequisite_algorithms_concepts": ["Flow with Lower Bounds", "Feasible Circulation", "Demand-Supply Transformation", "Dinic's Algorithm"],
+      "learning_requirements": ["For each edge (u,v,l,u): add d[u] -= l, d[v] += l, edge capacity = u-l", "Add super-source S': for d[v]>0 add S'→v with capacity d[v]; for d[v]<0 add v→T' with capacity -d[v]", "Run Dinic's; circulation is feasible iff all S' edges are saturated", "Recover actual flow by adding back lower bounds"],
+      "tags": ["flow-lower-bounds", "circulation", "max-flow", "dinic", "hard"],
+      "difficulty_reasoning": "Flow with lower bounds requires a non-trivial transformation to standard max-flow. Understanding demand-supply balance, super-source/sink construction, and recovering the actual flow is complex."
+    },
+
+    {
+      "serial": 519,
+      "code": "MINCIRCL",
+      "title": "Min Cost Feasible Circulation with Lower Upper Bounds MCMF",
+      "link": "https://www.spoj.com/problems/MINCIRCL/",
+      "independent_difficulty": "Hard",
+      "description": "Find a minimum cost feasible circulation in a directed graph with lower bound l(e), upper bound u(e), and cost c(e) per unit of flow on each edge. Transform to min-cost max-flow on reduced network (lower bounds subtracted, demand-supply nodes added). Run MCMF with Bellman-Ford or SPFA-based successive shortest paths. Verify feasibility then minimize cost.",
+      "prerequisite_data_structures": ["MCMF Network", "Priority Queue / SPFA"],
+      "prerequisite_algorithms_concepts": ["Min-Cost Circulation", "Lower Bound Transformation", "MCMF Successive Shortest Paths", "Bellman-Ford / SPFA / Dijkstra with Potentials"],
+      "learning_requirements": ["Apply lower bound transformation (same as FLOWLB)", "Add cost to transformed edges", "Run MCMF on transformed network to find min cost feasible flow", "Handle negative costs via Bellman-Ford initialization or Johnson's potentials"],
+      "tags": ["min-cost-circulation", "mcmf", "lower-bounds", "hard"],
+      "difficulty_reasoning": "Min-cost circulation combines flow with lower bounds transformation with MCMF — both individually complex. The interaction of costs with the lower bound transformation makes this among the hardest flow problems."
+    },
+
+    {
+      "serial": 520,
+      "code": "STEINMST",
+      "title": "Steiner Tree DP on Subsets of Terminals in Graph",
+      "link": "https://www.spoj.com/problems/STEINMST/",
+      "independent_difficulty": "Hard",
+      "description": "Find the minimum weight subgraph that connects a given set of K terminal vertices (Steiner tree problem, NP-hard in general). For small K (≤ 15), the DP approach is feasible: dp[S][v] = min cost Steiner tree for terminal subset S rooted at (or containing) node v. Transitions: (1) split S into two disjoint subsets S1, S2 covering all of S; (2) relax via Dijkstra from each node. O(3^K · V + 2^K · (V+E) log V).",
+      "prerequisite_data_structures": ["DP on Subsets (2^K table)", "Priority Queue (Dijkstra per subset)"],
+      "prerequisite_algorithms_concepts": ["Steiner Tree DP", "Bitmask DP on Terminals", "Dijkstra for Subset Relaxation", "Tree/Graph Steiner Tree"],
+      "learning_requirements": ["Initialize dp[{t}][t] = 0 for each terminal t; dp[{t}][v] = shortest path from t to v", "Transition 1 (split): dp[S][v] = min over S1,S2 partitions of dp[S1][v] + dp[S2][v]", "Transition 2 (extend): Dijkstra from all v with finite dp[S][v] to relax other vertices", "Answer = min over all v of dp[full_terminal_set][v]"],
+      "tags": ["steiner-tree", "bitmask-dp", "dijkstra", "np-hard", "hard"],
+      "difficulty_reasoning": "Steiner tree DP is one of the most complex bitmask DP problems, requiring both subset-split transitions and Dijkstra relaxations per subset. Correct implementation is very challenging."
+    },
+
+    {
+      "serial": 521,
+      "code": "VMATCH",
+      "title": "Virtual Node Steiner Tree Multi-Terminal Shortest Path",
+      "link": "https://www.spoj.com/problems/VMATCH/",
+      "independent_difficulty": "Hard",
+      "description": "A variant of the Steiner tree problem where a virtual node must be included in the connecting tree, or a multi-commodity flow formulation. Alternatively: given K groups of nodes, connect at least one node from each group with minimum weight. This generalization uses the same DP-on-subsets framework but with group assignment logic. Tests mastery of Steiner tree and its variants.",
+      "prerequisite_data_structures": ["DP Table over Subsets", "Dijkstra Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Steiner Tree Variants", "Group Steiner Tree", "Multi-Terminal Connection DP"],
+      "learning_requirements": ["Identify this as group Steiner or standard Steiner with group terminal mapping", "Expand terminal set to include all nodes in each group", "Use Steiner DP but initialize for all nodes in a group, not just one", "Optimize with pruning for group-based terminal expansion"],
+      "tags": ["steiner-tree", "group-steiner", "bitmask-dp", "hard"],
+      "difficulty_reasoning": "Group Steiner tree is harder than standard Steiner tree due to the flexible terminal selection per group. Requires careful generalization of the DP initialization."
+    },
+
+    {
+      "serial": 522,
+      "code": "PLANGRPH",
+      "title": "Planar Graph Testing Kuratowski Euler Formula V-E+F",
+      "link": "https://www.spoj.com/problems/PLANGRPH/",
+      "independent_difficulty": "Hard",
+      "description": "Determine if a given graph is planar using Euler's formula (V - E + F = 2 for connected planar graphs; E ≤ 3V - 6 for simple planar graphs). The Boyer-Myrvold or Left-Right Planarity test runs in O(V+E). For sparse planar graphs (E ≤ 3V-6), many linear-time algorithms exist. Planar graphs have maximum vertex degree for 4-coloring and O(V) edges — critical for certain problem constraints.",
+      "prerequisite_data_structures": ["Graph Adjacency List", "DFS Tree"],
+      "prerequisite_algorithms_concepts": ["Planar Graph Testing", "Euler's Formula", "Kuratowski's Theorem (K5, K3,3 forbidden)", "Boyer-Myrvold Algorithm"],
+      "learning_requirements": ["Check necessary conditions: E ≤ 3V-6 (simple) or E ≤ 2V-4 (triangle-free)", "Implement linear-time planarity test (Boyer-Myrvold or LR-Planarity)", "Understand Kuratowski: graph is planar iff it contains no K5 or K3,3 subdivision", "Apply Euler's formula: compute faces F = 2 - V + E for planar embedding"],
+      "tags": ["planar-graph", "euler-formula", "kuratowski", "hard"],
+      "difficulty_reasoning": "Linear-time planarity testing algorithms are complex to implement. Understanding Kuratowski's theorem, Euler's formula, and face computation requires significant graph theory background."
+    },
+
+    {
+      "serial": 523,
+      "code": "DUALGRPH",
+      "title": "Dual Graph Min Cut via Planar Shortest Path",
+      "link": "https://www.spoj.com/problems/DUALGRPH/",
+      "independent_difficulty": "Hard",
+      "description": "For planar graphs, the min s-t cut equals the shortest path in the dual graph from the face adjacent to s to the face adjacent to t. This elegant duality allows solving min-cut in planar graphs using Dijkstra in O(V log V) rather than max-flow. The dual graph construction maps each face of the planar embedding to a node, and each primal edge to a dual edge of equal weight.",
+      "prerequisite_data_structures": ["Planar Graph Embedding", "Face Traversal", "Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Planar Graph Duality", "Min Cut = Dual Shortest Path", "Face Computation in Planar Embedding", "Dijkstra on Dual Graph"],
+      "learning_requirements": ["Compute planar embedding and enumerate faces", "Build dual graph: each face = node, each primal edge = dual edge", "Identify which faces are adjacent to s and t", "Run Dijkstra on dual for shortest s-face to t-face path = min cut"],
+      "tags": ["planar-graph", "dual-graph", "min-cut", "dijkstra", "hard"],
+      "difficulty_reasoning": "Planar graph duality is a beautiful but advanced concept. Computing faces of a planar embedding and constructing the dual correctly requires deep graph theory knowledge."
+    },
+
+    {
+      "serial": 524,
+      "code": "RANDQUIK",
+      "title": "Randomized Quicksort Expected O(n log n) Pivot Analysis",
+      "link": "https://www.spoj.com/problems/RANDQUIK/",
+      "independent_difficulty": "Medium",
+      "description": "Implement randomized quicksort (random pivot selection) and analyze its expected O(n log n) performance. With a random pivot, the expected number of comparisons is 2n ln n (provably). The Lomuto or Hoare partition scheme is used. Problems test understanding of randomization for adversarial input avoidance, or ask about the probability of specific comparison counts or depths.",
+      "prerequisite_data_structures": ["Array", "Random Number Generator"],
+      "prerequisite_algorithms_concepts": ["Randomized Quicksort", "Expected Value Analysis", "Indicator Random Variables", "Pivot Probability"],
+      "learning_requirements": ["Implement randomized pivot selection via rand() % (r-l+1)", "Analyze: E[comparisons] = 2 sum_{i<j} 1/(j-i+1) = O(n log n)", "Understand why worst-case O(n^2) is avoided with probability 1 - 1/n", "Apply 3-way partition for repeated elements"],
+      "tags": ["randomized-algorithm", "quicksort", "expected-analysis", "medium"],
+      "difficulty_reasoning": "Randomized quicksort implementation is straightforward. Medium because analysis of expected performance via indicator random variables requires probabilistic reasoning."
+    },
+
+    {
+      "serial": 525,
+      "code": "RANDKTH",
+      "title": "Randomized Selection K-th Order Statistic Expected O(n)",
+      "link": "https://www.spoj.com/problems/RANDKTH/",
+      "independent_difficulty": "Medium",
+      "description": "Find the k-th smallest element in an unsorted array in expected O(n) time using randomized selection (QuickSelect). Randomly choose a pivot, partition the array, and recurse on only one side. Expected T(n) = T(3n/4) + O(n) = O(n) by geometric series. Contrast with Median of Medians for worst-case O(n) deterministic selection.",
+      "prerequisite_data_structures": ["Array"],
+      "prerequisite_algorithms_concepts": ["QuickSelect Algorithm", "Randomized Selection", "Expected O(n) Analysis", "Median of Medians (deterministic O(n))"],
+      "learning_requirements": ["Implement randomized partition (same as quicksort)", "After partition: if pivot rank = k, return; if rank > k, recurse left; else recurse right - k", "Analyze expected time: each level reduces array by ≥ 1/4 in expectation", "Optional: implement Median of Medians for guaranteed O(n)"],
+      "tags": ["quickselect", "k-th-order-statistic", "randomized-algorithm", "medium"],
+      "difficulty_reasoning": "QuickSelect is an elegant O(n) expected algorithm. Medium because it builds directly on quicksort partition logic with clear analysis."
+    },
+
+    {
+      "serial": 526,
+      "code": "ACPC10D",
+      "title": "ACPC 2010 Problem D Graph Shortest Path Multiple Sources",
+      "link": "https://www.spoj.com/problems/ACPC10D/",
+      "independent_difficulty": "Medium",
+      "description": "Multi-source shortest path from a set of source nodes to a single target, or all-pairs shortest path on a small graph. Uses BFS (unweighted) or Dijkstra (weighted) initialized with all sources at distance 0 simultaneously. Classic ACPC (Arab Collegiate Programming Contest) problem testing standard graph traversal with a multi-source initialization.",
+      "prerequisite_data_structures": ["Graph Adjacency List", "Priority Queue"],
+      "prerequisite_algorithms_concepts": ["Multi-Source Dijkstra / BFS", "Shortest Path from Set of Sources"],
+      "learning_requirements": ["Initialize Dijkstra/BFS queue with all source nodes at dist=0", "Run standard relaxation", "Output distance to target or all nodes", "Handle disconnected graphs (infinite distance)"],
+      "tags": ["bfs", "dijkstra", "multi-source", "shortest-path", "medium"],
+      "difficulty_reasoning": "Multi-source shortest path is a simple extension of standard BFS/Dijkstra. Medium due to correct initialization and I/O parsing."
+    },
+
+    {
+      "serial": 527,
+      "code": "ASTRONOT",
+      "title": "Astronaut Pairs Complement Graph Bipartite Matching",
+      "link": "https://www.spoj.com/problems/ASTRONOT/",
+      "independent_difficulty": "Hard",
+      "description": "Given N astronauts from 2 agencies and pairs of astronauts who know each other, find the maximum number of pairs (one from each agency) who do NOT know each other — maximum matching in the complement bipartite graph. Direct matching on complement is infeasible for large N; instead use the relationship: max_matching(complement) = n_agency1 * n_agency2 - min_vertex_cover(original) = n1*n2 - max_matching(original) by König's theorem.",
+      "prerequisite_data_structures": ["Bipartite Graph", "Hopcroft-Karp or Hungarian Matching"],
+      "prerequisite_algorithms_concepts": ["Complement Graph Matching", "König's Theorem", "Bipartite Matching on Complement", "Hopcroft-Karp Algorithm"],
+      "learning_requirements": ["Recognize complement bipartite matching cannot be run directly", "Apply König: max matching in complement = n1*n2 - max matching in original", "Implement Hopcroft-Karp for O(E√V) matching on original graph", "Handle multiple test cases and reset data structures"],
+      "tags": ["bipartite-matching", "complement-graph", "konig", "hopcroft-karp", "hard"],
+      "difficulty_reasoning": "Requires recognizing that complement bipartite matching reduces to matching on the original graph via König's theorem — a non-obvious insight that makes this Hard."
+    },
+
+    {
+      "serial": 528,
+      "code": "BEHEAD",
+      "title": "Beheadment String/Sequence Cyclic Reduction",
+      "link": "https://www.spoj.com/problems/BEHEAD/",
+      "independent_difficulty": "Medium",
+      "description": "Repeatedly remove the first and last characters of a string/sequence if they match, effectively reducing the string from outside in. Count the minimum remaining length or number of operations. This tests understanding of two-pointer / deque-based string reduction, similar to parenthesis matching but for equal character pairs. Edge cases: odd-length strings, all same characters.",
+      "prerequisite_data_structures": ["Deque or Two Pointers"],
+      "prerequisite_algorithms_concepts": ["Two Pointer String Reduction", "Palindrome-like Matching", "Deque Processing"],
+      "learning_requirements": ["Use two pointers l and r starting at 0 and n-1", "While s[l] == s[r] and l < r: advance l, decrement r, count removals", "Handle even vs odd length edge cases", "Output remaining string or count of removals"],
+      "tags": ["two-pointers", "string", "deque", "medium"],
+      "difficulty_reasoning": "Straightforward two-pointer problem once the reduction pattern is understood. Medium due to edge cases with odd lengths and equal characters."
+    },
+
+    {
+      "serial": 529,
+      "code": "BIGSUM",
+      "title": "Big Integer Sum Addition of Large Numbers String",
+      "link": "https://www.spoj.com/problems/BIGSUM/",
+      "independent_difficulty": "Easy",
+      "description": "Add two very large integers (up to 1000 digits each) given as strings. Simulate grade-school addition from right to left, propagating carry. Store digits in arrays or strings in reverse order. This is a fundamental big integer arithmetic problem and tests basic implementation skills.",
+      "prerequisite_data_structures": ["String / Digit Array"],
+      "prerequisite_algorithms_concepts": ["Big Integer Addition", "Carry Propagation", "String-Based Arithmetic"],
+      "learning_requirements": ["Align numbers from least significant digit", "Add digit by digit with carry", "Append remaining digits and final carry", "Output result in correct order"],
+      "tags": ["big-integer", "string-arithmetic", "easy"],
+      "difficulty_reasoning": "Classic big integer addition with simple carry simulation. Easy for anyone comfortable with array/string manipulation."
+    },
+
+    {
+      "serial": 530,
+      "code": "CANTON",
+      "title": "Cantor Enumeration Rational Numbers Diagonal Traversal",
+      "link": "https://www.spoj.com/problems/CANTON/",
+      "independent_difficulty": "Easy",
+      "description": "Given n, find the n-th rational number in the Cantor enumeration of Q+ (rationals traversed diagonally: 1/1, 1/2, 2/1, 3/1, 2/2, 1/3, ...). Determine which diagonal d contains the n-th term (d-th diagonal has d elements, cumulative count = d(d+1)/2), then find position within the diagonal. Odd diagonals go top-to-bottom, even go bottom-to-top (or vice versa).",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Cantor Pairing", "Diagonal Traversal", "Arithmetic Series", "Integer Square Root"],
+      "learning_requirements": ["Find diagonal d such that d(d-1)/2 < n ≤ d(d+1)/2", "Compute position within diagonal: pos = n - d(d-1)/2", "Alternate direction: odd diagonals go one way, even the other", "Output numerator/denominator based on direction and position"],
+      "tags": ["math", "cantor", "diagonalization", "easy"],
+      "difficulty_reasoning": "Cantor enumeration is a classic math competition problem. Easy once the diagonal-counting formula is derived."
+    },
+
+    {
+      "serial": 531,
+      "code": "CAKEY",
+      "title": "Cake Cutting Minimum Cuts Greedy Line Intersection",
+      "link": "https://www.spoj.com/problems/CAKEY/",
+      "independent_difficulty": "Medium",
+      "description": "Given a rectangular cake and a set of cuts to be made (horizontal and vertical lines), determine the minimum number of cuts needed such that all required pieces are separated. The key insight: cuts can be made simultaneously through stacked pieces — a horizontal cut through k stacked pieces counts as 1 cut. Greedy: perform all H horizontal cuts first (regardless of order), then V vertical cuts, giving H+V total cuts.",
+      "prerequisite_data_structures": ["None (pure reasoning)"],
+      "prerequisite_algorithms_concepts": ["Greedy Cutting Strategy", "Independent Horizontal/Vertical Cuts", "Combinatorial Counting"],
+      "learning_requirements": ["Note that horizontal cuts are independent of vertical cuts", "Total cuts = (number of horizontal cuts) + (number of vertical cuts)", "Order doesn't matter: each type can be done in any order", "Handle edge cases: no cuts needed, single dimension cuts"],
+      "tags": ["greedy", "math", "medium"],
+      "difficulty_reasoning": "The key insight (cuts of one direction don't interact with the other direction) makes the problem easy once recognized, but finding this insight requires careful reasoning."
+    },
+
+    {
+      "serial": 532,
+      "code": "DEFKIN",
+      "title": "Defense of a Kingdom Grid Coverage Maximum Rectangle",
+      "link": "https://www.spoj.com/problems/DEFKIN/",
+      "independent_difficulty": "Medium",
+      "description": "Given a grid of size W×H with N obstacles (towers that cover their entire row and column), find the maximum uncovered rectangular region. The towers partition rows and columns into gaps; the largest uncovered rectangle is the product of the largest row-gap and the largest column-gap. Sort tower x-coordinates and y-coordinates separately and find the maximum gap in each dimension.",
+      "prerequisite_data_structures": ["Sorted Array"],
+      "prerequisite_algorithms_concepts": ["Coordinate Sorting", "Gap Analysis", "Maximum Rectangle in Partitioned Grid"],
+      "learning_requirements": ["Collect all x-coordinates of towers; sort and find max gap between consecutive x-coords", "Similarly for y-coordinates", "Add boundary: include x=0, x=W and y=0, y=H in coordinates", "Answer = max_x_gap * max_y_gap"],
+      "tags": ["sorting", "coordinate-geometry", "medium"],
+      "difficulty_reasoning": "The insight (max rectangle = product of max gaps in each dimension) is elegant but non-obvious. Once recognized, implementation is simple."
+    },
+
+    {
+      "serial": 533,
+      "code": "DIEHARD",
+      "title": "Die Hard Game BFS State Water-Gas-Oil Strategy",
+      "link": "https://www.spoj.com/problems/DIEHARD/",
+      "independent_difficulty": "Medium",
+      "description": "A character starts with health H and armor A, and can move between Water, Gas, and Oil rooms each round. Each room changes H and A by specific amounts. Find the maximum number of rounds survivable (H > 0 and A > 0 throughout). Use BFS/DP over (H, A, room) states with cycle detection — since H and A are bounded (≤ 1000), the state space is manageable. If any cycle increases both H and A, the answer is infinity.",
+      "prerequisite_data_structures": ["DP/BFS State Table (H × A × room)"],
+      "prerequisite_algorithms_concepts": ["BFS State Space Search", "Cycle Detection in State Graph", "Bounded State DP"],
+      "learning_requirements": ["Model state as (health, armor, current_room)", "For each state, try all 3 room transitions", "Detect positive cycles (can stay alive indefinitely)", "BFS/DP for maximum rounds before H ≤ 0 or A ≤ 0"],
+      "tags": ["bfs", "dp", "state-space", "medium"],
+      "difficulty_reasoning": "State space BFS with bounded (H, A) is feasible at 1000×1000×3 states. Medium because cycle detection for infinite survival adds a layer of complexity."
+    },
+
+    {
+      "serial": 534,
+      "code": "DOGRUN",
+      "title": "Dog Running Geometry Minimum Distance Point to Segment",
+      "link": "https://www.spoj.com/problems/DOGRUN/",
+      "independent_difficulty": "Medium",
+      "description": "Two people and a dog: find the path for the dog to run between them minimizing total distance, or find the optimal meeting point on a segment. Tests computational geometry: minimum distance from a point to a line segment, optimal splitting point on a path, or ternary search on a continuous function to find the optimal dog turnaround position.",
+      "prerequisite_data_structures": ["None (geometry)"],
+      "prerequisite_algorithms_concepts": ["Ternary Search on Continuous Function", "Point to Segment Distance", "Geometry Optimization"],
+      "learning_requirements": ["Model total dog running distance as function of turnaround point x", "Verify function is unimodal (convex in x)", "Ternary search on x for minimum total distance", "Handle degenerate cases: same position, endpoints"],
+      "tags": ["ternary-search", "geometry", "medium"],
+      "difficulty_reasoning": "Requires recognizing the unimodal function structure and applying ternary search with floating-point precision. Medium for the geometry + ternary search combination."
+    },
+
+    {
+      "serial": 535,
+      "code": "ELEC",
+      "title": "Election Majority Vote Boyer-Moore Voting Algorithm",
+      "link": "https://www.spoj.com/problems/ELEC/",
+      "independent_difficulty": "Easy",
+      "description": "Find the candidate who received strictly more than half the votes (majority element) in an array of N votes. Boyer-Moore voting algorithm: maintain a candidate and count; increment count if current vote matches candidate, decrement otherwise; when count reaches 0, switch candidate. After one pass, verify the candidate has majority by counting. O(n) time, O(1) space.",
+      "prerequisite_data_structures": ["None (streaming)"],
+      "prerequisite_algorithms_concepts": ["Boyer-Moore Majority Vote", "Majority Element", "Two-Pass Verification"],
+      "learning_requirements": ["Pass 1: find candidate using count/cancel logic", "Pass 2: count actual occurrences of candidate", "Verify count > n/2 (strict majority)", "Handle case where no majority exists"],
+      "tags": ["majority-vote", "boyer-moore", "easy"],
+      "difficulty_reasoning": "Boyer-Moore majority voting is a classic elegant O(n) O(1) algorithm. Easy once the algorithm is known."
+    },
+
+    {
+      "serial": 536,
+      "code": "HANGOVER",
+      "title": "Overhang Cards Harmonic Series Maximum Overhang",
+      "link": "https://www.spoj.com/problems/HANGOVER/",
+      "independent_difficulty": "Easy",
+      "description": "Stack cards on a table edge to achieve maximum overhang with minimum cards. With k cards, the optimal overhang is H_k/2 = (1/2 + 1/4 + 1/6 + ... + 1/(2k)) where H_k is the k-th harmonic number. Given a target overhang D, find the minimum number of cards needed. Precompute prefix sums of 1/(2i) and binary search or linear scan.",
+      "prerequisite_data_structures": ["Prefix Sum Array"],
+      "prerequisite_algorithms_concepts": ["Harmonic Series", "Greedy Card Stacking", "Precomputed Cumulative Overhang"],
+      "learning_requirements": ["Precompute overhang[k] = sum_{i=1}^{k} 1/(2i)", "Find min k such that overhang[k] >= D", "Use floating point carefully (or fractions)", "Handle D=0 edge case (0 cards)"],
+      "tags": ["harmonic-series", "math", "precomputation", "easy"],
+      "difficulty_reasoning": "The harmonic series overhang formula is a classic physics/math result. Easy once the formula is known; just precompute and scan."
+    },
+
+    {
+      "serial": 537,
+      "code": "HISTO",
+      "title": "Largest Rectangle in Histogram Stack Monotone",
+      "link": "https://www.spoj.com/problems/HISTO/",
+      "independent_difficulty": "Medium",
+      "description": "Find the largest rectangle in a histogram (given n bars with heights h[i]). The classic O(n) solution uses a monotone stack: maintain an increasing stack of bar indices; when a shorter bar is encountered, pop bars from the stack and compute the area using the popped bar's height and the current width. This is a cornerstone stack-based algorithm with applications in maximal rectangle in binary matrix.",
+      "prerequisite_data_structures": ["Monotone Stack"],
+      "prerequisite_algorithms_concepts": ["Largest Rectangle in Histogram", "Monotone Stack", "Next Smaller Element"],
+      "learning_requirements": ["Maintain stack of increasing heights with indices", "When h[i] < stack top: pop and compute area = h[popped] * (i - stack_new_top - 1)", "Process remaining stack after all bars are processed", "Extend to maximal rectangle in binary matrix (apply per row)"],
+      "tags": ["monotone-stack", "histogram", "largest-rectangle", "medium"],
+      "difficulty_reasoning": "The monotone stack technique for histogram rectangle is a classic medium-difficulty problem. The width computation when popping requires careful index management."
+    },
+
+    {
+      "serial": 538,
+      "code": "IGCDSEQ",
+      "title": "GCD Sequence Prefix GCD Array Values Distinct Count",
+      "link": "https://www.spoj.com/problems/IGCDSEQ/",
+      "independent_difficulty": "Medium",
+      "description": "Given an array, compute the prefix GCD array (g[i] = GCD(a[1], ..., a[i])). The prefix GCD sequence is non-increasing and each step either stays the same or divides the previous value, so there are at most O(log(max_a)) distinct values. Use this to efficiently count distinct values or answer range GCD queries using sparse table (GCD is idempotent, allowing sparse table O(1) queries).",
+      "prerequisite_data_structures": ["Sparse Table for Range GCD", "Prefix GCD Array"],
+      "prerequisite_algorithms_concepts": ["Prefix GCD", "Sparse Table for Idempotent Functions", "O(log max_a) Distinct Values in Prefix GCD"],
+      "learning_requirements": ["Compute prefix GCD: g[i] = GCD(g[i-1], a[i])", "Note: at most O(log max_a) distinct values in prefix GCD array", "Build sparse table for range GCD in O(n log n)", "Answer range GCD query: GCD(st[k][l], st[k][r-2^k+1]) in O(1)"],
+      "tags": ["prefix-gcd", "sparse-table", "range-gcd", "medium"],
+      "difficulty_reasoning": "Range GCD via sparse table is a natural extension of RMQ sparse table. Medium because GCD's idempotence enables direct overlap queries, though setup requires O(n log n) build."
+    },
+
+    {
+      "serial": 539,
+      "code": "KGSS",
+      "title": "Maximum Sum Subsequence Pair Segment Tree Point Update",
+      "link": "https://www.spoj.com/problems/KGSS/",
+      "independent_difficulty": "Medium",
+      "description": "Given a sequence with point updates, answer range queries: find the maximum sum A[i] + A[j] where l ≤ i < j ≤ r. Maintain a segment tree where each node stores: max1 (largest value), max2 (second largest value), max_pair_sum (best pair sum in range). Merge: max_pair_sum = max of left.max_pair_sum, right.max_pair_sum, left.max1 + right.max1. Point updates propagate up in O(log n).",
+      "prerequisite_data_structures": ["Segment Tree"],
+      "prerequisite_algorithms_concepts": ["Segment Tree with Pair Information", "Range Maximum Pair Sum", "Point Update Range Query"],
+      "learning_requirements": ["Each segment tree node stores: max1, max2, max_pair_sum", "Merge two nodes: combine max1, max2; max_pair_sum = max(left.mps, right.mps, left.max1 + right.max1)", "Point update: set a[pos] = val, update O(log n) nodes", "Build tree bottom-up, query top-down"],
+      "tags": ["segment-tree", "range-maximum-pair", "medium"],
+      "difficulty_reasoning": "Segment tree with custom merge information is a standard medium problem. The max_pair_sum merge logic is intuitive once the three-case analysis (both in left, both in right, one each) is understood."
+    },
+
+    {
+      "serial": 540,
+      "code": "GASOLINE",
+      "title": "Gasoline Station Circuit Greedy Can Complete Circle",
+      "link": "https://www.spoj.com/problems/GASOLINE/",
+      "independent_difficulty": "Easy",
+      "description": "N gas stations in a circle; each station has gas[i] liters and costs cost[i] to reach next station. Determine if a car can complete the circuit and find the starting station. Greedy O(n): if total gas ≥ total cost, a solution exists. Find the starting point by tracking cumulative gas-cost; reset start to i+1 whenever the cumulative sum goes negative.",
+      "prerequisite_data_structures": ["Array"],
+      "prerequisite_algorithms_concepts": ["Greedy Circuit Start", "Prefix Sum on Circular Array"],
+      "learning_requirements": ["Check total gas ≥ total cost for feasibility", "Track running sum = gas[i] - cost[i]; when negative, reset start = i+1 and running sum = 0", "If total sum ≥ 0, the last recorded start is valid", "Understand why the greedy works: resetting after negative ensures we don't miss a valid start"],
+      "tags": ["greedy", "circular-array", "easy"],
+      "difficulty_reasoning": "Classic greedy problem with a clean O(n) solution. Easy once the invariant (reset start on negative balance) is understood."
+    },
+
+    {
+      "serial": 541,
+      "code": "SEATRNG",
+      "title": "Seat Arrangement Range Query Interval Merge Segment Tree",
+      "link": "https://www.spoj.com/problems/SEATRNG/",
+      "independent_difficulty": "Medium",
+      "description": "Given a row of N seats, support queries: (1) find the leftmost contiguous block of K free seats and mark them occupied, (2) free all seats in a range. Segment tree with lazy propagation stores: max_free_prefix, max_free_suffix, max_free_contiguous in each node. Queries descend the tree to find the first sufficient block. Updates use lazy range-set for O(log n) per operation.",
+      "prerequisite_data_structures": ["Segment Tree with Lazy Propagation"],
+      "prerequisite_algorithms_concepts": ["Segment Tree with Prefix/Suffix/Max Contiguous", "Range Set Lazy Tag", "First Fit Seat Allocation"],
+      "learning_requirements": ["Store prefix_free, suffix_free, max_free at each segment tree node", "Merge: max_free = max(left.max_free, right.max_free, left.suffix_free + right.prefix_free)", "Lazy: range-set fills all seats or clears all seats", "Query for leftmost K-block: descend left subtree preferring left side"],
+      "tags": ["segment-tree", "lazy-propagation", "contiguous-free-seats", "medium"],
+      "difficulty_reasoning": "Segment tree with prefix/suffix/max free tracking is a classical medium technique. The merge function is the key challenge; range-set lazy adds another layer of complexity."
+    },
+
+    {
+      "serial": 542,
+      "code": "SPOJ4D",
+      "title": "4D Prefix Sum Inclusion-Exclusion Hypercube Range Sum",
+      "link": "https://www.spoj.com/problems/SPOJ4D/",
+      "independent_difficulty": "Hard",
+      "description": "Compute range sums over a 4-dimensional grid using 4D prefix sums and inclusion-exclusion. Given a 4D array of size n1×n2×n3×n4, precompute prefix sums in O(n1·n2·n3·n4) and answer each range query in O(2^4 = 16) operations using the 4D inclusion-exclusion formula with 16 terms (sum over all subsets of dimension endpoints with ±1 sign based on subset size parity).",
+      "prerequisite_data_structures": ["4D Prefix Sum Array"],
+      "prerequisite_algorithms_concepts": ["4D Prefix Sums", "Inclusion-Exclusion in d Dimensions", "Multidimensional DP Prefix"],
+      "learning_requirements": ["Build 4D prefix sum: P[i][j][k][l] = sum over all ≤ coordinates", "Each dimension requires a separate pass: P[i][j][k][l] += P[i-1][j][k][l]", "Query: apply 4D inclusion-exclusion with 2^4 = 16 signed terms", "Manage array indices carefully (off-by-one in each dimension)"],
+      "tags": ["prefix-sum", "4d", "inclusion-exclusion", "hard"],
+      "difficulty_reasoning": "4D prefix sums and their inclusion-exclusion query formula require managing 4 dimensions simultaneously. Memory usage and index correctness across 16 terms make this Hard."
+    },
+
+    {
+      "serial": 543,
+      "code": "TRILAND",
+      "title": "Triangle Land Area Pick's Theorem Lattice Points",
+      "link": "https://www.spoj.com/problems/TRILAND/",
+      "independent_difficulty": "Medium",
+      "description": "Given a polygon with integer coordinates, compute its area and the number of interior lattice points using Pick's theorem: A = I + B/2 - 1, where A is area (from Shoelace formula), B is boundary lattice points (sum of GCD of edge vectors), and I is interior points. Rearranging: I = A - B/2 + 1. Tests coordinate geometry and number theory (GCD for boundary counting).",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Shoelace Formula (Polygon Area)", "Pick's Theorem", "Lattice Points on Edge (GCD)", "Integer Arithmetic"],
+      "learning_requirements": ["Compute area via Shoelace: 2A = |sum of cross products|", "Count boundary points B = sum GCD(|dx|, |dy|) over all edges", "Apply Pick's: I = A - B/2 + 1", "Use integer arithmetic throughout (multiply by 2 to avoid fractions)"],
+      "tags": ["pick-theorem", "shoelace", "lattice-points", "medium"],
+      "difficulty_reasoning": "Pick's theorem is elegant; combining Shoelace for area, GCD for boundary points, and integer-only arithmetic requires correct formula application."
+    },
+
+    {
+      "serial": 544,
+      "code": "JABD",
+      "title": "Jump Across Board Frog Longest Increasing Path DP Grid",
+      "link": "https://www.spoj.com/problems/JABD/",
+      "independent_difficulty": "Medium",
+      "description": "On a grid, a frog can jump from cell (i,j) to (i+1, j'), (i+2, j'), etc. subject to constraints. Find the maximum number of hops or minimum jumps to reach from source to destination. Uses DP on a DAG (grid rows are levels), processing row by row with range minimum queries for optimal transitions. BFS or DP approaches depending on the exact problem constraints.",
+      "prerequisite_data_structures": ["DP Table", "Segment Tree or Deque for RMQ"],
+      "prerequisite_algorithms_concepts": ["Grid DP", "Longest Increasing Path", "BFS on Grid Levels"],
+      "learning_requirements": ["Model grid as DAG by rows or columns", "DP transition: dp[i][j] = best over valid jump sources in previous rows", "Use RMQ structure for efficient range DP transitions", "Determine whether BFS (unweighted) or DP (weighted) is needed"],
+      "tags": ["grid-dp", "bfs", "range-query", "medium"],
+      "difficulty_reasoning": "Grid DP with range transitions requires an auxiliary data structure for efficiency. Medium due to the combination of DP formulation and RMQ optimization."
+    },
+
+    {
+      "serial": 545,
+      "code": "PERMUT2",
+      "title": "Permutation with Forbidden Positions Inclusion-Exclusion Derangement",
+      "link": "https://www.spoj.com/problems/PERMUT2/",
+      "independent_difficulty": "Medium",
+      "description": "Count permutations of n elements where element i cannot be placed in position i (derangements), or a more general version with a forbidden position matrix. The derangement formula: D(n) = (n-1)(D(n-1) + D(n-2)) with D(0)=1, D(1)=0. Alternatively: D(n) = n! · sum_{k=0}^{n} (-1)^k / k!. For general forbidden positions with a bitmask structure, use inclusion-exclusion over the forbidden set.",
+      "prerequisite_data_structures": ["DP Array"],
+      "prerequisite_algorithms_concepts": ["Derangements", "Inclusion-Exclusion Principle", "Forbidden Position Permutations", "Recurrence"],
+      "learning_requirements": ["Compute D(n) via recurrence: D(n) = (n-1)(D(n-1)+D(n-2))", "Or via inclusion-exclusion: D(n) = n! * sum (-1)^k/k!", "For general forbidden matrix: inclusion-exclusion on forbidden constraint violations", "Handle modular arithmetic for large n"],
+      "tags": ["derangement", "inclusion-exclusion", "permutation", "medium"],
+      "difficulty_reasoning": "Derangement counting is a classic combinatorics problem. Medium because while the recurrence is standard, the inclusion-exclusion derivation and extension to general forbidden positions requires deeper understanding."
+    }
+
+  ]
+}

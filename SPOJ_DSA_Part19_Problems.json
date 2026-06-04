@@ -1,0 +1,640 @@
+{
+  "part": 19,
+  "serial_range": "816-860",
+  "total_problems": 45,
+  "topics_covered": "263-285",
+  "description": "Part 19 — Suffix Array (DC3/SA-IS/Kasai/LCP Apps), BWT/FM-Index, String DP on SAM, Combinatorial Game Theory Advanced, Catalan/Bell/Stirling/Partition Numbers, Generating Functions (OGF/EGF), Pollard Rho, Miller-Rabin, Lucas Theorem, CRT Advanced, Tonelli-Shanks, Discrete Logarithm, Linear Algebra GF(2), Pisano Period, Dirichlet Series, Classic SPOJ XIX",
+  "problems": [
+
+    {
+      "serial": 816,
+      "code": "SADC3",
+      "title": "Suffix Array DC3 Skew Algorithm O(n) Construction",
+      "link": "https://www.spoj.com/problems/SADC3/",
+      "independent_difficulty": "Hard",
+      "description": "DC3 (Skew) algorithm builds suffix array in O(n). Divide suffixes into positions mod 3 = 0,1,2. Recursively sort positions mod 3 ≠ 0 (2/3 of suffixes); sort remaining mod-0 positions using radix sort + partial results; merge. Runs in O(n) with O(n) space. Alternative: SA-IS (induced sorting) also O(n) and easier to implement. DC3 reduces to a subproblem of size 2n/3 → recurrence T(n) = T(2n/3) + O(n) = O(n).",
+      "prerequisite_data_structures": ["Suffix Array sa[n]", "Rank Array rank[n]"],
+      "prerequisite_algorithms_concepts": ["DC3/Skew Suffix Array", "Radix Sort", "Merge of Two Suffix Classes", "O(n) Suffix Array Build"],
+      "learning_requirements": ["Classify positions: type B (mod3≠0), type A (mod0); recursively sort B", "Radix sort on triples/sextuples to assign ranks; form reduced string for recursion", "After recursion: reconstruct ranks for all B positions; sort A by first char + rank of B neighbor", "Merge sorted A and B using O(1) comparison via precomputed ranks"],
+      "tags": ["suffix-array", "dc3-skew", "o(n)-build", "hard"],
+      "difficulty_reasoning": "DC3 is one of the most complex string algorithms. The three-way partition, recursion on 2/3 of positions, and the merge step require deep understanding of suffix ordering properties."
+    },
+
+    {
+      "serial": 817,
+      "code": "SAIS",
+      "title": "SA-IS Suffix Array Induced Sorting O(n) Construction",
+      "link": "https://www.spoj.com/problems/SAIS/",
+      "independent_difficulty": "Hard",
+      "description": "SA-IS builds suffix array in O(n) using induced sorting. Classify each position as S-type (suffix[i] < suffix[i+1]) or L-type. LMS (Leftmost S-type) suffixes are S-type preceded by L-type. Algorithm: (1) sort LMS suffixes approximately; (2) induce order of L and S suffixes from LMS order; (3) compact LMS names into reduced string; (4) recurse on reduced string; (5) induce final SA from exact LMS order. Simpler code than DC3, same O(n) complexity.",
+      "prerequisite_data_structures": ["SA Array", "Type Array (S/L)", "Bucket Arrays"],
+      "prerequisite_algorithms_concepts": ["SA-IS Induced Sorting", "S/L Type Classification", "LMS Suffix Identification", "Bucket Sort Induced"],
+      "learning_requirements": ["S-type: s[i] < s[i+1] or (s[i]=s[i+1] and type[i+1]=S); L-type otherwise", "LMS: position i where type[i]=S and type[i-1]=L", "Induce L-suffixes: scan left-to-right; for each SA[i], if type[SA[i]-1]=L, place SA[i]-1 at front of its bucket", "Induce S-suffixes: scan right-to-left; similarly place S-type into back of buckets"],
+      "tags": ["suffix-array", "sa-is", "induced-sorting", "hard"],
+      "difficulty_reasoning": "SA-IS requires classifying each character, identifying LMS suffixes, and doing two induction passes. The bucket management and recursive reduced string construction make this complex but cleaner than DC3."
+    },
+
+    {
+      "serial": 818,
+      "code": "KASAILCP",
+      "title": "LCP Array Kasai O(n) Construction Height Array",
+      "link": "https://www.spoj.com/problems/KASAILCP/",
+      "independent_difficulty": "Medium",
+      "description": "Kasai's algorithm builds the LCP (Longest Common Prefix) array in O(n) given the suffix array. Key property: if lcp[rank[i]] = h, then lcp[rank[i+1]] >= h-1. Process suffixes in original order, not SA order. Maintain a counter h; for suffix at position i, compare s[i+h..] with s[SA[rank[i]-1]+h..] character by character. Decrement h by at most 1 when moving to next suffix. Total comparisons = O(n). LCP array has many applications for string matching, distinct substrings, and longest repeated substring.",
+      "prerequisite_data_structures": ["SA Array", "Rank Array (inverse SA)", "LCP Array lcp[n]"],
+      "prerequisite_algorithms_concepts": ["Kasai's LCP Algorithm", "LCP Height Property", "O(n) Construction"],
+      "learning_requirements": ["Compute rank[sa[i]] = i for all i (inverse SA)", "For i=0..n-1: let j=SA[rank[i]-1] (prev suffix in SA order); extend lcp using h", "If h>0, decrement h at start of each iteration (key lemma)", "LCP of SA[i] and SA[j] = min(lcp[i+1..j]) = range minimum query on LCP array"],
+      "tags": ["lcp-array", "kasai", "o(n)", "medium"],
+      "difficulty_reasoning": "Kasai's algorithm is elegant but the h-decrement property requires understanding why it's correct. Medium because once understood, implementation is clean."
+    },
+
+    {
+      "serial": 819,
+      "code": "SALCPAPP",
+      "title": "Suffix Array LCP Applications Longest Repeated Substring",
+      "link": "https://www.spoj.com/problems/SALCPAPP/",
+      "independent_difficulty": "Hard",
+      "description": "Applications of Suffix Array + LCP: (1) longest repeated substring = max value in LCP array; (2) number of distinct substrings = n*(n+1)/2 - Σlcp[i]; (3) longest common substring of two strings: concatenate with separator, build SA, find max LCP between adjacent suffixes from different strings; (4) k-th lexicographic substring using LCP and binary search; (5) counting occurrences of a pattern: binary search on SA using string comparison.",
+      "prerequisite_data_structures": ["SA + LCP + RMQ on LCP"],
+      "prerequisite_algorithms_concepts": ["SA LCP Applications", "Longest Repeated Substring", "Distinct Substrings Count", "LCS Two Strings via SA"],
+      "learning_requirements": ["Distinct substrings: total = Σ(n - SA[i]) - Σlcp[i] = n*(n+1)/2 - Σlcp", "LCS two strings: SA of s1$s2; max LCP between adjacent SA entries from different strings", "k-th substring: binary search on SA; skip lcp[i] duplicates from previous suffix", "Pattern count: lower_bound and upper_bound on SA using string comparison; O(m log n)"],
+      "tags": ["suffix-array", "lcp-applications", "hard"],
+      "difficulty_reasoning": "SA+LCP applications require mastery of suffix array construction and LCP computation, plus understanding how each formula maps to the suffix array structure."
+    },
+
+    {
+      "serial": 820,
+      "code": "LCPRMQ",
+      "title": "LCP Query in O(1) RMQ on LCP Array Suffix Array",
+      "link": "https://www.spoj.com/problems/LCPRMQ/",
+      "independent_difficulty": "Hard",
+      "description": "Answer LCP queries for arbitrary suffix pairs in O(1) after O(n log n) preprocessing. LCP(suffix i, suffix j) = min(lcp[rank[i]+1 .. rank[j]]) assuming rank[i] < rank[j]. Use sparse table RMQ on the LCP array for O(1) range minimum. Combined with SA construction: answers LCP(i,j) in O(1). Applications: string similarity, longest palindrome via SA (concatenate s + rev(s)), approximate string matching.",
+      "prerequisite_data_structures": ["Sparse Table on LCP Array"],
+      "prerequisite_algorithms_concepts": ["LCP Query O(1) via RMQ", "Sparse Table on LCP", "LCP for Palindromes via SA"],
+      "learning_requirements": ["Build SA, compute LCP via Kasai, build sparse table on LCP", "lcp(i,j) = min of lcp array values between rank[i] and rank[j]", "Palindrome: s$ + reverse(s); lcp(i, n+1+n-1-i) = palindrome radius at i", "Distinct substrings count: use lcp array sum formula"],
+      "tags": ["lcp-rmq", "sparse-table", "o(1)-lcp-query", "hard"],
+      "difficulty_reasoning": "Combining SA + Kasai + sparse table for O(1) LCP queries requires implementing three algorithms correctly and composing them. The palindrome application via reversed string concatenation is non-obvious."
+    },
+
+    {
+      "serial": 821,
+      "code": "BWTFM",
+      "title": "Burrows-Wheeler Transform FM-Index Pattern Search O(m)",
+      "link": "https://www.spoj.com/problems/BWTFM/",
+      "independent_difficulty": "Hard",
+      "description": "Burrows-Wheeler Transform (BWT): sort all rotations of string s+'$'; BWT = last column of sorted rotations. BWT = s[SA[i]-1] for each SA entry. FM-Index supports pattern search in O(m) after O(n) preprocessing: rank[c][i] = number of c's in BWT[0..i-1]; LF-mapping. Backward search: for pattern P, maintain [lo,hi) range in SA that matches current suffix of P. Each step: lo = C[c] + rank[c][lo]; hi = C[c] + rank[c][hi].",
+      "prerequisite_data_structures": ["BWT String", "C Array (cumulative char counts)", "Rank Array rank[c][n]"],
+      "prerequisite_algorithms_concepts": ["Burrows-Wheeler Transform", "FM-Index", "Backward Search O(m)", "LF-Mapping"],
+      "learning_requirements": ["BWT[i] = s[(SA[i]-1+n) % n]; BWT = last column of sorted cyclic rotations", "C[c] = number of characters < c in BWT", "Rank[c][i] = count of c in BWT[0..i-1]; precompute with prefix sums", "Backward search: start with full range; for each char of P from right to left, narrow range via C and rank"],
+      "tags": ["bwt", "fm-index", "backward-search", "hard"],
+      "difficulty_reasoning": "BWT and FM-index require understanding the relationship between cyclic rotations, the suffix array, and rank/select operations. The LF-mapping and backward search are non-obvious without studying the underlying theory."
+    },
+
+    {
+      "serial": 822,
+      "code": "SAMATCH",
+      "title": "Suffix Array Multi-Pattern Matching Aho-Corasick vs SA",
+      "link": "https://www.spoj.com/problems/SAMATCH/",
+      "independent_difficulty": "Hard",
+      "description": "Compare approaches for multi-pattern matching: (1) Aho-Corasick: O(n + Σ|P_i| + matches); (2) Suffix array: sort patterns + SA; merge-scan for occurrences O((n + Σ|P_i|) log n); (3) Suffix array with LCP-based grouping: each pattern = contiguous range in SA; find range via binary search O(|P| log n). SA approach good for static texts with many different queries; AC better for fixed patterns on streaming text. Also: generalized SA for multiple texts.",
+      "prerequisite_data_structures": ["Suffix Array of Text", "Sorted Patterns Array"],
+      "prerequisite_algorithms_concepts": ["SA-Based Multi-Pattern Matching", "Binary Search on SA", "Comparison with Aho-Corasick"],
+      "learning_requirements": ["Binary search on SA: pattern P occurs starting at SA[i] iff s[SA[i]..] has P as prefix", "Lower bound: first SA position where suffix >= P; upper bound: first where suffix > P+'z'*∞", "O(m log n) per pattern; precompute LCP with previous comparison to reduce to O(m + log n)", "Generalized SA: concatenate all texts with separators; sort gives all suffix pairs"],
+      "tags": ["suffix-array-matching", "multi-pattern", "hard"],
+      "difficulty_reasoning": "SA-based multi-pattern matching requires efficient binary search on the SA with string comparison. Optimizing using LCP information to avoid re-comparing matched characters adds complexity."
+    },
+
+    {
+      "serial": 823,
+      "code": "SAMDPCOUNT",
+      "title": "SAM DP Counting Paths Substrings Occurrences Topological",
+      "link": "https://www.spoj.com/problems/SAMDPCOUNT/",
+      "independent_difficulty": "Hard",
+      "description": "Use SAM's DAG structure (transition edges) for DP. Number of distinct substrings = number of distinct paths from initial state. Count occurrences of each state's string: endpos size = number of times the state's strings occur. Build: cnt[state] += 1 for states created by extension (not clones); propagate cnt up the suffix link tree. DP on SAM DAG in topological order: count paths, sum of occurrences, k-th lexicographic substring.",
+      "prerequisite_data_structures": ["SAM State Array", "Suffix Link Tree", "Topological Order of DAG"],
+      "prerequisite_algorithms_concepts": ["SAM DP on DAG", "Occurrence Count via Suffix Links", "K-th Lexicographic Substring", "Topological Sort on SAM"],
+      "learning_requirements": ["cnt[state] = 1 if it's a non-clone extension state; else 0", "Propagate: sort states by len descending; for each state, cnt[link] += cnt[state]", "K-th substring: DP paths[state] = Σ paths[child] over transitions; navigate by path count", "Distinct substrings: Σ (state.len - state.link.len) = Σ new substrings per state"],
+      "tags": ["sam-dp", "occurrence-count", "kth-substring", "hard"],
+      "difficulty_reasoning": "SAM DP requires topological ordering of the SAM DAG (by len), correct occurrence count propagation via suffix links, and k-th substring navigation. These applications build on deep SAM understanding."
+    },
+
+    {
+      "serial": 824,
+      "code": "NIMSGO",
+      "title": "Nim Advanced Sprague-Grundy Multiple Games Mex Calculation",
+      "link": "https://www.spoj.com/problems/NIMSGO/",
+      "independent_difficulty": "Hard",
+      "description": "Sprague-Grundy theory: every impartial game position has a Grundy value G(p) = mex{G(q): q is a move from p}. Sum of independent games: G(game1 + game2) = G(game1) XOR G(game2). Applications: (1) Nim: G(pile of n) = n; (2) Staircase Nim: only odd-indexed piles matter; (3) Nim with specific move sets (subtraction game); (4) Turning Turtles; (5) Wythoff's game; (6) Grundy on tree (vertex coloring game).",
+      "prerequisite_data_structures": ["Grundy Value Table", "Mex Computation Set"],
+      "prerequisite_algorithms_concepts": ["Sprague-Grundy Theory", "Mex Function", "Game Sum = XOR", "Specific Game Grundy Values"],
+      "learning_requirements": ["mex(S) = minimum excludant = smallest non-negative integer not in S", "Compute G(n) for small n; find pattern (often periodic)", "Sum of independent games: XOR of Grundy values; 0 = P-position (second player wins)", "Staircase Nim: G = XOR of piles at odd positions; move = reduce any pile's odd-position count"],
+      "tags": ["sprague-grundy", "nim", "mex", "game-theory", "hard"],
+      "difficulty_reasoning": "Advanced Sprague-Grundy requires computing Grundy values for non-standard games, finding periodicity patterns, and correctly decomposing composite games. Each game variant has different Grundy patterns."
+    },
+
+    {
+      "serial": 825,
+      "code": "GREENH",
+      "title": "Green Hackenbush Nim Equivalence Graph Edges Bamboo",
+      "link": "https://www.spoj.com/problems/GREENH/",
+      "independent_difficulty": "Hard",
+      "description": "Green Hackenbush: a game where players remove edges from a graph attached to a ground; components above are removed. Bamboo stalk (path from ground): Grundy value = length. Tree: Grundy = XOR of all edge path lengths from root to leaves. General graph with cycles: each cycle contributes 1 to Grundy value (odd cycle); reduce cycles via Colon Principle: branch at a vertex can be replaced by XOR of its Grundy values. Applications: analysis of combinatorial graphs, topology-based games.",
+      "prerequisite_data_structures": ["Graph Adjacency", "DFS Spanning Tree"],
+      "prerequisite_algorithms_concepts": ["Green Hackenbush", "Colon Principle", "Cycle Grundy = 1", "Nim Equivalence"],
+      "learning_requirements": ["Bamboo: G(stalk of length n) = n (same as Nim pile)", "Tree: G = XOR of edge values where leaf edges = 1, internal edges propagate XOR", "General: find spanning tree; each non-tree edge (cycle) adds 1 to the XOR", "Colon principle: replace a branch rooted at v with a single edge of G(v)"],
+      "tags": ["green-hackenbush", "colon-principle", "game-theory", "hard"],
+      "difficulty_reasoning": "Green Hackenbush requires understanding how cycles contribute Grundy value 1 and how the Colon Principle simplifies trees. The reduction to Nim equivalence for general graphs requires topological reasoning."
+    },
+
+    {
+      "serial": 826,
+      "code": "BLUEREHACK",
+      "title": "Blue-Red Hackenbush Surreal Numbers Partisan Game",
+      "link": "https://www.spoj.com/problems/BLUEREHACK/",
+      "independent_difficulty": "Hard",
+      "description": "Blue-Red Hackenbush is a partisan game (different moves for Left and Right players). Blue edges = Left can remove; Red edges = Right can remove. Each Blue-Red Hackenbush position has a surreal number value. Stalks of alternating colors: value = dyadic rational. Trees: sum of edge values computed bottom-up. Berlekamp-Conway-Guy theory: CGT value of position determines optimal play. Applications: theoretical analysis, combinatorial game value computation.",
+      "prerequisite_data_structures": ["Game Tree", "CGT Value per Node"],
+      "prerequisite_algorithms_concepts": ["Combinatorial Game Theory (CGT)", "Surreal Numbers", "Partisan Game Analysis", "Blue-Red Hackenbush Values"],
+      "learning_requirements": ["Blue edge from ground: value +1; Red edge: value -1; alternating stalk of length n: ±1/2^k", "Tree: compute value bottom-up; edge value = ±(1 * simplest number in range)", "Positive value: Left wins; Negative: Right wins; Zero: second player wins; Fuzzy: first player wins", "Surreal arithmetic: compare and add position values"],
+      "tags": ["blue-red-hackenbush", "surreal-numbers", "partisan-game", "hard"],
+      "difficulty_reasoning": "Blue-Red Hackenbush requires combinatorial game theory beyond Sprague-Grundy — specifically surreal numbers and partisan game analysis. This is graduate-level combinatorics."
+    },
+
+    {
+      "serial": 827,
+      "code": "NIMSCC",
+      "title": "Nim on DAG Game Positions SCC Grundy Condensation",
+      "link": "https://www.spoj.com/problems/NIMSCC/",
+      "independent_difficulty": "Hard",
+      "description": "Token game on a directed graph: player moves a token along directed edges; player unable to move loses. Grundy value of each vertex = mex of Grundy values of successors. If graph has cycles, compute SCCs first; within each SCC, Grundy computation depends on the SCC structure (if SCC is a simple cycle of length k: Grundy = k mod 2 for some formulations). Condensation to DAG; DP on DAG for Grundy. Applications: chess-style game positions, combinatorial puzzles.",
+      "prerequisite_data_structures": ["SCC (Kosaraju/Tarjan)", "DAG DP for Grundy"],
+      "prerequisite_algorithms_concepts": ["Nim on DAG", "Grundy on Graph with Cycles", "SCC Condensation", "Mex on DAG"],
+      "learning_requirements": ["For DAG: G(v) = mex{G(u): edge v→u}; compute in reverse topological order", "Graph with cycles: SCCs with self-loops or cycles of length > 1 may have G = ∞ (fuzzy)", "Practical: if SCC is single vertex with self-loop, G = 0; else analyze SCC structure", "P-positions (G=0) in condensed DAG: depends on SCC Grundy and outgoing edges"],
+      "tags": ["nim-on-graph", "scc-condensation", "game-theory", "hard"],
+      "difficulty_reasoning": "Nim on general directed graphs requires SCC analysis and handling cyclic structures in Grundy computation. The interaction between SCC structure and Grundy values is theoretically non-trivial."
+    },
+
+    {
+      "serial": 828,
+      "code": "CATALAN",
+      "title": "Catalan Number Applications Ballot Problem Triangulation",
+      "link": "https://www.spoj.com/problems/CATALAN/",
+      "independent_difficulty": "Medium",
+      "description": "Catalan number C(n) = C(2n,n)/(n+1) counts: (1) valid parenthesizations of n+1 factors; (2) number of BSTs with n nodes; (3) triangulations of (n+2)-gon; (4) paths from (0,0) to (n,n) not crossing diagonal; (5) mountain ranges with n up-steps and n down-steps; (6) non-crossing partitions. Generating function: C(x) = (1 - sqrt(1-4x)) / (2x). Modular: C(n) mod p via Lucas or Wilson's theorem.",
+      "prerequisite_data_structures": ["Pascal's Triangle mod p"],
+      "prerequisite_algorithms_concepts": ["Catalan Numbers", "Combinatorial Interpretations", "Catalan via Lucas for Large n", "Generating Function"],
+      "learning_requirements": ["C(n) = C(2n,n)/(n+1) = C(2n,n) - C(2n,n-1)", "Recurrence: C(n) = Σ C(i)*C(n-1-i) for i=0..n-1", "Large n mod prime p: C(n) = C(2n,n) / (n+1); use Lucas for binomial mod p", "Generating function: C(x) = (1-sqrt(1-4x))/(2x); satisfies C(x) = 1 + x*C(x)^2"],
+      "tags": ["catalan-numbers", "combinatorics", "medium"],
+      "difficulty_reasoning": "Catalan numbers are medium — the formula and recurrence are standard. The combinatorial interpretations and large n computation via Lucas add depth."
+    },
+
+    {
+      "serial": 829,
+      "code": "BELLSTIR",
+      "title": "Bell Numbers Stirling Numbers Partition Counting Set Theory",
+      "link": "https://www.spoj.com/problems/BELLSTIR/",
+      "independent_difficulty": "Hard",
+      "description": "Bell number B(n) = number of partitions of an n-element set. Stirling numbers: S(n,k) = number of partitions into exactly k non-empty subsets; s(n,k) = signed Stirling numbers of first kind (permutations with k cycles). Bell triangle for computing B(n). EGF of Bell numbers: e^(e^x - 1). Modular Bell numbers via Touchard congruence: B(p+n) ≡ B(n) + B(n+1) (mod p). Stirling recurrences: S(n,k) = k*S(n-1,k) + S(n-1,k-1).",
+      "prerequisite_data_structures": ["Bell Triangle", "Stirling Number Table S[n][k]"],
+      "prerequisite_algorithms_concepts": ["Bell Numbers", "Stirling Numbers of Second Kind", "Touchard Congruence", "EGF of Bell Numbers"],
+      "learning_requirements": ["Bell triangle: row 0 = {1}; each row: first element = last element of previous row; rest = sum of previous and current", "Stirling: S(n,k) = k*S(n-1,k) + S(n-1,k-1); base: S(0,0)=1, S(n,0)=S(0,n>0)=0", "B(n) = Σ S(n,k) for k=0..n", "Touchard: B(p+n) ≡ B(n)+B(n+1) (mod p) for prime p; allows computing B(n mod ...) efficiently"],
+      "tags": ["bell-numbers", "stirling-numbers", "hard"],
+      "difficulty_reasoning": "Stirling numbers have non-trivial recurrences and interpretations. Touchard congruence for efficient modular Bell numbers, and EGF connections require advanced combinatorial mathematics."
+    },
+
+    {
+      "serial": 830,
+      "code": "PARTFUNC",
+      "title": "Integer Partitions Partition Function Euler Product Pentagonal",
+      "link": "https://www.spoj.com/problems/PARTFUNC/",
+      "independent_difficulty": "Hard",
+      "description": "Compute partition function p(n) = number of ways to write n as ordered sum of positive integers (unordered). Euler's pentagonal theorem: p(n) = Σ (-1)^{k+1} * (p(n - k(3k-1)/2) + p(n - k(3k+1)/2)) for k=1,2,... O(n^{1.5}) per term. Generating function: Π_{k=1}^∞ 1/(1-x^k). DP: p[n][k] = partitions of n using parts ≤ k. Applications: partition counting mod prime, restricted partitions.",
+      "prerequisite_data_structures": ["Partition DP Table p[n][k]"],
+      "prerequisite_algorithms_concepts": ["Partition Function", "Euler Pentagonal Theorem", "Partition DP", "Restricted Partitions"],
+      "learning_requirements": ["DP: p[n] = partitions of n; p[n][max_part] = p[n-max_part][max_part] + p[n][max_part-1]", "Euler pentagonal: p(n) = Σ_{k≠0} (-1)^{k+1} p(n - ω(k)) where ω(k) = k(3k-1)/2", "Pentagonal numbers: 1,2,5,7,12,15,22,26,...; O(√n) terms per p(n)", "Partitions into distinct parts: coefficient of x^n in Π (1+x^k)"],
+      "tags": ["partition-function", "euler-pentagonal", "hard"],
+      "difficulty_reasoning": "The partition function using Euler's pentagonal theorem requires understanding the theorem's proof and implementing the recurrence efficiently. The generating function approach and restricted partitions add depth."
+    },
+
+    {
+      "serial": 831,
+      "code": "OGFSERIES",
+      "title": "Ordinary Generating Functions OGF Convolution Sequence Operations",
+      "link": "https://www.spoj.com/problems/OGFSERIES/",
+      "independent_difficulty": "Hard",
+      "description": "Ordinary Generating Functions (OGF): A(x) = Σ a_n x^n. Operations: (1) addition: (A+B)(x) = A(x)+B(x); (2) convolution (product): (A*B)_n = Σ a_k * b_{n-k} computable via FFT; (3) OGF of binomial convolution: A(x)/(1-x) = prefix sums; (4) inverse: B(x) = 1/A(x) via poly Newton iteration; (5) composition A(B(x)); (6) Hadamard product (coefficient-wise). Rational OGF: linear recurrences; transfer matrix method.",
+      "prerequisite_data_structures": ["Polynomial Coefficient Array"],
+      "prerequisite_algorithms_concepts": ["OGF Operations", "Rational OGF and Linear Recurrence", "Poly Inverse and Composition", "Coefficient Extraction"],
+      "learning_requirements": ["[x^n] A(x)/(1-x) = prefix sum a_0+...+a_n", "[x^n] A(x)/(1-x)^2 = Σ (i+1)*a_i for i≤n (cumulative sum of prefix sums)", "Rational OGF P(x)/Q(x): coeff satisfies linear recurrence with char poly Q", "Composition A(B(x)): compute mod x^n using Newton iteration if needed"],
+      "tags": ["ogf", "generating-functions", "polynomial", "hard"],
+      "difficulty_reasoning": "OGF operations require understanding polynomial algebra over formal power series. Rational OGF connections to linear recurrences and composition require advanced generating function theory."
+    },
+
+    {
+      "serial": 832,
+      "code": "EGFLABELED",
+      "title": "EGF Exponential Generating Functions Labeled Structures Combinatorics",
+      "link": "https://www.spoj.com/problems/EGFLABELED/",
+      "independent_difficulty": "Hard",
+      "description": "Exponential Generating Functions (EGF): A(x) = Σ a_n x^n / n!. EGF product corresponds to labeled set construction (choose labeled subset for first structure, rest for second). Examples: e^x = EGF of all sets; e^x - 1 = non-empty sets; EGF of permutations = 1/(1-x); connected graphs via log of all graphs EGF. Operations: set partition = exp(A(x)-1) if A = connected; involution EGF = e^{x+x^2/2}. Used for: labeled tree counting, permutation class counting.",
+      "prerequisite_data_structures": ["EGF Coefficient Array (divided by n!)"],
+      "prerequisite_algorithms_concepts": ["EGF Labeled Construction", "EGF of Permutations/Trees/Graphs", "Exp/Log of EGF", "Symbolic Method"],
+      "learning_requirements": ["Product: (A*B)_n = Σ C(n,k) a_k b_{n-k} (binomial convolution)", "exp(A(x)): if A(0)=0, gives EGF of set-of-A-structures", "Cayley's formula: labeled trees on n vertices = n^{n-2}; EGF = T where T = x*e^T (Lambert W)", "Labeled graphs connected/disconnected: C(x) = log(G(x)) where G(x) counts all labeled graphs"],
+      "tags": ["egf", "exponential-generating-functions", "labeled-combinatorics", "hard"],
+      "difficulty_reasoning": "EGF requires understanding the symbolic method and labeled set constructions. The exp/log operations on EGFs and their combinatorial interpretations require graduate-level combinatorics knowledge."
+    },
+
+    {
+      "serial": 833,
+      "code": "POLLARDRHO",
+      "title": "Pollard Rho Factorization O(n^{1/4}) Large Integer",
+      "link": "https://www.spoj.com/problems/POLLARDRHO/",
+      "independent_difficulty": "Hard",
+      "description": "Pollard's rho algorithm factors n in O(n^{1/4}) expected time using Floyd's cycle detection on the pseudorandom sequence x_{i+1} = x_i^2 + c mod n. GCD(|x_i - x_j|, n) finds a non-trivial factor. Brent's improvement: cycle detection with product accumulation for fewer GCD computations. Combined with Miller-Rabin primality test for complete factorization of 64-bit integers. O(n^{1/4}) per prime factor. Used in SPOJ problems requiring large number factorization.",
+      "prerequisite_data_structures": ["128-bit Integer for Intermediate Products"],
+      "prerequisite_algorithms_concepts": ["Pollard's Rho", "Floyd's Cycle Detection", "Brent's Improvement", "Complete Factorization"],
+      "learning_requirements": ["Rho cycle: x = x^2+c mod n; detect cycle via Floyd or Brent", "GCD of |x_slow - x_fast| with n: if > 1 and < n, found a factor", "Accumulate products mod n (Brent): compute GCD every 128 steps for efficiency", "Combine: Miller-Rabin test each factor; recurse on composite factors"],
+      "tags": ["pollard-rho", "factorization", "miller-rabin", "hard"],
+      "difficulty_reasoning": "Pollard's rho requires 128-bit intermediate arithmetic (for n up to 64-bit), cycle detection, and careful GCD accumulation. Combining with Miller-Rabin for full factorization adds complexity."
+    },
+
+    {
+      "serial": 834,
+      "code": "MILLERRAB",
+      "title": "Miller-Rabin Deterministic Primality Test 64-bit Witnesses",
+      "link": "https://www.spoj.com/problems/MILLERRAB/",
+      "independent_difficulty": "Medium",
+      "description": "Miller-Rabin primality test: for n, write n-1 = 2^r * d; for witness a, check a^d ≡ 1 (mod n) or a^{2^j*d} ≡ -1 (mod n) for some j. Probabilistic: k rounds gives error < 4^{-k}. Deterministic for n < 3.3×10^24: witnesses {2,3,5,7,11,13,17,19,23,29,31,37}. For n < 3.2×10^18: witnesses {2,3,5,7,11,13,17,19,23}. O(k log^2 n) with fast modular exponentiation. Use __int128 for intermediate products.",
+      "prerequisite_data_structures": ["None beyond basic arrays"],
+      "prerequisite_algorithms_concepts": ["Miller-Rabin", "Strong Pseudoprime", "Deterministic Witnesses", "Modular Exponentiation"],
+      "learning_requirements": ["Factor out 2s: n-1 = 2^r * d; compute a^d mod n; check conditions", "Composite witness: a^d ≢ 1 and a^{2^j*d} ≢ -1 for all j < r", "Deterministic witnesses for n < 3.2×10^18: {2,3,5,7,11,13,17,19,23}", "Use __int128 or binary multiplication to avoid overflow in a*b mod n"],
+      "tags": ["miller-rabin", "primality-test", "deterministic", "medium"],
+      "difficulty_reasoning": "Miller-Rabin is medium — the algorithm is well-defined. The main challenge is implementing modular multiplication without overflow using __int128 and knowing the correct witness sets for deterministic results."
+    },
+
+    {
+      "serial": 835,
+      "code": "LUCASTHM",
+      "title": "Lucas Theorem Binomial Mod Prime Granville Extension",
+      "link": "https://www.spoj.com/problems/LUCASTHM/",
+      "independent_difficulty": "Hard",
+      "description": "Lucas' theorem: C(m,n) mod p = Π C(m_i, n_i) mod p, where m_i and n_i are the base-p digits of m and n. Allows computing C(m,n) mod p in O(log_p m) for prime p. Granville/Andrew's extension (Lucas for prime powers): C(n,k) mod p^a requires more careful treatment — the p-adic valuation and carry analysis. Applications: counting lattice paths mod prime, Kummer's theorem for p-adic valuation of C(m+n,m).",
+      "prerequisite_data_structures": ["Pascal's Triangle mod p for small values"],
+      "prerequisite_algorithms_concepts": ["Lucas' Theorem", "Binomial Coefficient Mod Prime", "Kummer's Theorem", "p-adic Valuation"],
+      "learning_requirements": ["Lucas: C(n,k) mod p = 0 if any k_i > n_i in base p (Kummer's carry condition)", "Compute: recursively C(n mod p, k mod p) * C(n/p, k/p) mod p", "Kummer's theorem: v_p(C(m+n,m)) = number of carries in base-p addition of m and n", "For p^a: use Andrew Granville's generalization — requires factorial computation with p extracted"],
+      "tags": ["lucas-theorem", "binomial-mod-prime", "kummer", "hard"],
+      "difficulty_reasoning": "Lucas' theorem is elegant but Granville's extension for prime powers requires understanding p-adic valuation and factorial manipulation. Kummer's theorem adds theoretical depth."
+    },
+
+    {
+      "serial": 836,
+      "code": "CRTADVANCED",
+      "title": "CRT Advanced Garner Multiple Moduli Non-Coprime Extended",
+      "link": "https://www.spoj.com/problems/CRTADVANCED/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced CRT: (1) Garner's algorithm for representing large numbers in mixed-radix form; (2) CRT for non-coprime moduli (solution exists iff x ≡ a (mod gcd(m1,m2)) is consistent); (3) CRT-based number reconstruction from modular images; (4) CRT for polynomial interpolation; (5) CRT over Gaussian integers; (6) computing x mod M where M = Π p_i and x is only known mod each p_i — reconstruct full integer. Applications: NTT with multi-mod.",
+      "prerequisite_data_structures": ["Mixed-Radix Representation"],
+      "prerequisite_algorithms_concepts": ["Garner's Algorithm", "Non-Coprime CRT", "CRT for Polynomial Interpolation", "Gaussian Integer CRT"],
+      "learning_requirements": ["Garner: represent x = a_1 + a_2*m_1 + a_3*m_1*m_2 + ...; compute a_i = (x_i - current) * Π m_j^{-1} mod m_i", "Non-coprime: merge x≡a1(m1) and x≡a2(m2); solution exists iff a1≡a2 (mod gcd(m1,m2)); new mod = lcm(m1,m2)", "CRT interpolation: f(x) = Σ f(x_i) * Π_{j≠i} (x-x_j)/(x_i-x_j) mod p", "Reconstruct big integer: apply Garner to get mixed-radix form; multiply out for actual value"],
+      "tags": ["crt-advanced", "garner", "non-coprime-crt", "hard"],
+      "difficulty_reasoning": "Advanced CRT requires Garner's mixed-radix representation and handling non-coprime moduli. CRT polynomial interpolation and Gaussian integer extension add significant algebraic complexity."
+    },
+
+    {
+      "serial": 837,
+      "code": "TONELLISQ",
+      "title": "Tonelli-Shanks Square Root Modulo Prime Quadratic Residue",
+      "link": "https://www.spoj.com/problems/TONELLISQ/",
+      "independent_difficulty": "Hard",
+      "description": "Find square root of n modulo prime p: solve x^2 ≡ n (mod p). First check: n^{(p-1)/2} ≡ 1 (mod p) (Euler's criterion — n is a quadratic residue). Tonelli-Shanks: factor p-1 = Q * 2^S where Q odd; find a non-residue z; iteratively reduce using modular arithmetic. O(log^2 p) expected. For p ≡ 3 (mod 4): simpler formula x = n^{(p+1)/4}. Applications: elliptic curve point decompression, quadratic congruence solving.",
+      "prerequisite_data_structures": ["None beyond fast modular exponentiation"],
+      "prerequisite_algorithms_concepts": ["Tonelli-Shanks Algorithm", "Euler's Criterion", "Quadratic Residue", "Cipolla's Algorithm Alternative"],
+      "learning_requirements": ["Euler criterion: n is QR mod p iff n^{(p-1)/2} ≡ 1 (mod p)", "p ≡ 3 (mod 4): x = n^{(p+1)/4} mod p", "Tonelli-Shanks: p-1 = Q*2^S; find non-residue z; M=S, c=z^Q, t=n^Q, R=n^{(Q+1)/2}", "Iterate: find lowest i with t^{2^i}=1; adjust c,t,R,M"],
+      "tags": ["tonelli-shanks", "square-root-mod-prime", "quadratic-residue", "hard"],
+      "difficulty_reasoning": "Tonelli-Shanks requires understanding Euler's criterion, quadratic residues, and the iterative refinement using the 2-Sylow subgroup. The algorithm's correctness proof requires group theory."
+    },
+
+    {
+      "serial": 838,
+      "code": "DISCLOG",
+      "title": "Discrete Logarithm Baby-Step Giant-Step Pohlig-Hellman",
+      "link": "https://www.spoj.com/problems/DISCLOG/",
+      "independent_difficulty": "Hard",
+      "description": "Find x such that g^x ≡ h (mod p). Baby-step giant-step (BSGS): precompute baby steps g^j for j=0..√p; compute giant steps h*(g^{-√p})^i for i=0..√p; find collision. O(√p) time and space. Pohlig-Hellman: if p-1 = Π q_i^e_i, solve discrete log mod each q_i^e_i via BSGS; combine via CRT. O(Σ e_i*(log q_i + √q_i)) — efficient when p-1 is smooth. Applications: cryptanalysis, finite field arithmetic.",
+      "prerequisite_data_structures": ["Hash Map for Baby Steps"],
+      "prerequisite_algorithms_concepts": ["Baby-Step Giant-Step", "Pohlig-Hellman", "Discrete Logarithm", "CRT Combination"],
+      "learning_requirements": ["BSGS: x = i*m - j where m=ceil(√p); compute all g^j, find i s.t. h*(g^{-m})^i = g^j", "Pohlig-Hellman: for each prime power q^e in p-1 factorization, compute x mod q^e", "Combine: x mod (p-1) via CRT from solutions mod each q_i^e_i", "Generalized BSGS: solve g^x = h in arbitrary groups, O(√|G|)"],
+      "tags": ["discrete-log", "bsgs", "pohlig-hellman", "hard"],
+      "difficulty_reasoning": "BSGS is a classic algorithm but Pohlig-Hellman requires factoring the group order and combining subgroup discrete logs via CRT. The combined algorithm's correctness requires group theory understanding."
+    },
+
+    {
+      "serial": 839,
+      "code": "GFGAUSS",
+      "title": "Gaussian Elimination GF(2) Linear System XOR Basis Rank",
+      "link": "https://www.spoj.com/problems/GFGAUSS/",
+      "independent_difficulty": "Hard",
+      "description": "Gaussian elimination over GF(2) (binary field) for XOR linear systems. Find rank of a set of binary vectors, solve XOR equations, find a basis for a linear space over GF(2). Applications: (1) maximum XOR subset (linear basis); (2) counting solutions to XOR linear system; (3) XOR spanning tree; (4) linear algebra over GF(2) for graph problems; (5) coding theory (parity check). O(n^2 / 64) with bitset optimization.",
+      "prerequisite_data_structures": ["Bitset Matrix", "XOR Basis Array (pivot bits)"],
+      "prerequisite_algorithms_concepts": ["Gaussian Elimination over GF(2)", "XOR Linear Basis", "Rank over GF(2)", "Bitset Optimization"],
+      "learning_requirements": ["Basis: maintain pivot[bit] = vector that has 'bit' as leading bit; insert v: for each pivot bit in v, XOR out; if v≠0, add to basis", "Rank = number of basis vectors; max XOR = greedily pick basis vectors from MSB", "Solve Ax=b: augmented matrix Gaussian elimination mod 2; check consistency", "Count solutions: 2^(n - rank) if consistent; 0 if inconsistent"],
+      "tags": ["gaussian-elimination-gf2", "xor-basis", "linear-algebra-gf2", "hard"],
+      "difficulty_reasoning": "GF(2) Gaussian elimination requires understanding binary linear algebra. XOR basis for maximum XOR subset is a key application. Bitset optimization for O(n^2/64) requires careful bit manipulation."
+    },
+
+    {
+      "serial": 840,
+      "code": "XORBASIS",
+      "title": "XOR Basis Maximum XOR Linear Independence Query",
+      "link": "https://www.spoj.com/problems/XORBASIS/",
+      "independent_difficulty": "Medium",
+      "description": "XOR basis (linear basis over GF(2)): maintain a set of vectors such that any subset XOR is representable. Operations: (1) insert: reduce by existing basis vectors; O(log V); (2) query maximum XOR: greedily use basis from MSB; O(log V); (3) k-th XOR value in sorted order; (4) check if value in span; (5) merge two bases in O(log^2 V). Used in: maximum XOR path in tree, maximum XOR subset, XOR spanning tree.",
+      "prerequisite_data_structures": ["Basis Array basis[60] (one per bit position)"],
+      "prerequisite_algorithms_concepts": ["XOR Linear Basis", "Maximum XOR Subset", "K-th XOR Value", "Basis Merge"],
+      "learning_requirements": ["Insert v: for i from MSB down, if basis[i]=0: basis[i]=v; break; else v ^= basis[i]", "Max XOR with value q: for i from MSB down, if q^basis[i] > q: q ^= basis[i]", "K-th value: reduce basis to row echelon form; interpret k in binary as which basis vectors to include", "Merge: insert all vectors of smaller basis into larger basis; O(log^2 V)"],
+      "tags": ["xor-basis", "linear-basis", "medium"],
+      "difficulty_reasoning": "XOR basis is medium — insert and max-query are standard. K-th XOR value requires row echelon form reduction, and basis merge for dynamic scenarios adds complexity."
+    },
+
+    {
+      "serial": 841,
+      "code": "CAYHAMILTON",
+      "title": "Cayley-Hamilton Theorem Minimal Polynomial Matrix Characteristic Poly",
+      "link": "https://www.spoj.com/problems/CAYHAMILTON/",
+      "independent_difficulty": "Hard",
+      "description": "Cayley-Hamilton: every matrix A satisfies its own characteristic polynomial p(A) = 0. Application: compute A^n for large n in O(k^3 log n + k^2 n) where k×k = matrix size, using the characteristic polynomial of degree k to reduce A^n to linear combination of A^0..A^{k-1}. Berlekamp-Massey finds minimal polynomial from traces. Minimal polynomial divides characteristic polynomial. Used for: fast matrix power with small minimal poly degree.",
+      "prerequisite_data_structures": ["k×k Matrix", "Characteristic Polynomial Coefficients"],
+      "prerequisite_algorithms_concepts": ["Cayley-Hamilton Theorem", "Characteristic Polynomial", "Matrix Power via Char Poly", "Berlekamp-Massey for Min Poly"],
+      "learning_requirements": ["Char poly: det(xI - A) = x^k - c_{k-1}x^{k-1} - ... - c_0", "Cayley-Hamilton: A^k = c_{k-1}A^{k-1} + ... + c_0*I", "Compute char poly mod prime: use Hessenberg form or random projection tricks", "A^n mod char poly: compute x^n mod char_poly(x) as polynomial; evaluate on A"],
+      "tags": ["cayley-hamilton", "characteristic-polynomial", "matrix-power", "hard"],
+      "difficulty_reasoning": "Cayley-Hamilton application requires computing the characteristic polynomial, reducing A^n modulo it, and evaluating the resulting polynomial on A. Computing char poly for large matrices requires Hessenberg form."
+    },
+
+    {
+      "serial": 842,
+      "code": "PISANOP",
+      "title": "Pisano Period Fibonacci Sequence Modulo m Cycle Detection",
+      "link": "https://www.spoj.com/problems/PISANOP/",
+      "independent_difficulty": "Medium",
+      "description": "Pisano period π(m): the period of Fibonacci numbers modulo m. π(m) divides π(m1)*π(m2) if m=m1*m2 with gcd(m1,m2)=1. Known values: π(2)=3, π(5)=20, π(10)=60. For prime p: π(p) divides either p-1 or 2(p+1). Algorithm: compute Fibonacci sequence mod m until seeing (0,1) again; O(m). For large m: use CRT over prime power factors. Applications: F(n) mod m = F(n mod π(m)) mod m.",
+      "prerequisite_data_structures": ["None beyond iteration"],
+      "prerequisite_algorithms_concepts": ["Pisano Period", "Fibonacci mod m", "CRT for Pisano Period of Composite m"],
+      "learning_requirements": ["π(m): iterate F(n) mod m; find first n>0 with F(n)=0, F(n+1)=1", "F(n) mod m = F(n mod π(m)) mod m (for n ≥ 1)", "π(p^k) = p^{k-1} * π(p) for prime p (usually)", "For m = Π p_i^e_i: π(m) = lcm(π(p_i^e_i))"],
+      "tags": ["pisano-period", "fibonacci-mod", "medium"],
+      "difficulty_reasoning": "Pisano period computation by direct iteration is straightforward. Medium because computing π(m) for large composite m via CRT over prime power factors and knowing the divisibility properties add depth."
+    },
+
+    {
+      "serial": 843,
+      "code": "JACOBI",
+      "title": "Jacobi Symbol Legendre Symbol Euler Criterion Quadratic",
+      "link": "https://www.spoj.com/problems/JACOBI/",
+      "independent_difficulty": "Medium",
+      "description": "Legendre symbol (a/p): 0 if p|a; 1 if a is QR mod p; -1 if NR. Compute via Euler criterion: (a/p) = a^{(p-1)/2} mod p. Jacobi symbol (a/n) generalizes to odd composite n: product of Legendre symbols of prime factors. Computed via quadratic reciprocity without factoring n: O(log n). Note: Jacobi=1 does NOT imply QR (Euler pseudoprime issue). Applications: primality testing, Solovay-Strassen test, Cipolla's algorithm.",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Legendre Symbol", "Jacobi Symbol", "Quadratic Reciprocity Law", "Solovay-Strassen Test"],
+      "learning_requirements": ["Jacobi(a,n): if a=0 return 0; if a=1 return 1; extract powers of 2 from a; apply reciprocity", "Quadratic reciprocity: (p/q)*(q/p) = (-1)^{(p-1)/2 * (q-1)/2}", "Jacobi of 2: (2/n) = (-1)^{(n^2-1)/8}", "Solovay-Strassen: n composite if ∃a s.t. (a/n) ≢ a^{(n-1)/2} mod n"],
+      "tags": ["jacobi-symbol", "legendre-symbol", "quadratic-reciprocity", "medium"],
+      "difficulty_reasoning": "Jacobi symbol computation uses quadratic reciprocity without factoring. Medium because the reciprocity law application requires tracking sign changes through the computation carefully."
+    },
+
+    {
+      "serial": 844,
+      "code": "QUADRESID",
+      "title": "Quadratic Residues Counting Solving ax^2+bx+c=0 Mod Prime",
+      "link": "https://www.spoj.com/problems/QUADRESID/",
+      "independent_difficulty": "Hard",
+      "description": "Solve quadratic congruence ax^2 + bx + c ≡ 0 (mod p). Complete the square: reduce to y^2 ≡ D (mod p) where D = b^2 - 4ac. Check if D is QR using Euler criterion; if yes, find sqrt(D) via Tonelli-Shanks; compute x = (-b ± sqrt(D)) * (2a)^{-1}. Count QRs in [1, p-1]: exactly (p-1)/2. Sum of QRs mod p formula. Extensions: quadratic congruence mod p^k using Hensel's lemma, mod composite via CRT.",
+      "prerequisite_data_structures": ["None"],
+      "prerequisite_algorithms_concepts": ["Quadratic Congruence", "Tonelli-Shanks for sqrt", "Hensel's Lemma", "Quadratic Residue Counting"],
+      "learning_requirements": ["Discriminant D = b^2 - 4ac mod p; check Euler criterion", "If D=0: one solution x = -b*(2a)^{-1}; if D QR: two solutions; else no solution", "Hensel: lift solution mod p to mod p^k: x_{k+1} = x_k - f(x_k)*f'(x_k)^{-1} mod p^{k+1}", "Number of QRs in [1,p-1]: (p-1)/2; sum of QRs: p*(p-1)/4 (for p>2)"],
+      "tags": ["quadratic-congruence", "quadratic-residue", "hensel", "hard"],
+      "difficulty_reasoning": "Solving quadratic congruences requires Tonelli-Shanks for square roots, modular inverse, and Hensel lifting for prime power moduli. Each component adds to the complexity."
+    },
+
+    {
+      "serial": 845,
+      "code": "MEISSELLEHMR",
+      "title": "Meissel-Lehmer Algorithm Count Primes Pi(n) O(n^{2/3})",
+      "link": "https://www.spoj.com/problems/MEISSELLEHMR/",
+      "independent_difficulty": "Hard",
+      "description": "Count primes up to n (π(n)) in O(n^{2/3} / log n) using Meissel-Lehmer algorithm. Based on inclusion-exclusion: π(n) = φ(n, a) + a - 1 - Σ P_2(n, a) - ..., where φ(x, a) = count integers up to x coprime to first a primes, and P_k are correction terms. Lucy's segmented sieve or Min-25 sieve also achieve O(n^{2/3}). Applications: π(10^11) computations, competitive problems requiring prime count.",
+      "prerequisite_data_structures": ["Sieve of Eratosthenes for small primes", "Recursive Memoization for phi"],
+      "prerequisite_algorithms_concepts": ["Meissel-Lehmer Algorithm", "phi(x,a) Recursive Formula", "Lucy's Sieve", "Min-25 Sieve"],
+      "learning_requirements": ["phi(x, a) = phi(x, a-1) - phi(x/p_a, a-1) (recursive; memoize)", "P_2(x, a) = count of composites with exactly 2 prime factors > p_a and ≤ x", "π(n) = φ(n,a) + a - 1 - Σ_{a<i≤π(n^{1/3})} (π(n/p_i) - i + 1)", "Lucy sieve: alternative O(n^{2/3}) with two DP arrays for π(v) and Σ p ≤ v"],
+      "tags": ["meissel-lehmer", "prime-counting", "hard"],
+      "difficulty_reasoning": "Meissel-Lehmer is one of the most complex number theory algorithms. The recursive phi computation, correction terms, and memoization strategy require deep understanding of prime distribution theory."
+    },
+
+    {
+      "serial": 846,
+      "code": "DIRICHLETCONV",
+      "title": "Dirichlet Convolution Multiplicative Functions Mobius Inversion",
+      "link": "https://www.spoj.com/problems/DIRICHLETCONV/",
+      "independent_difficulty": "Hard",
+      "description": "Dirichlet convolution: (f*g)(n) = Σ_{d|n} f(d)*g(n/d). Multiplicative: if f and g are multiplicative, so is f*g. Important pairs: μ*1 = ε (identity); φ*1 = id; σ_k = id_k * 1. Dirichlet series: Σ f(n)/n^s. Fast Dirichlet convolution using prime factorizations: O(n log log n) via sieve-like computation. Möbius inversion: if f = g*1, then g = f*μ. Applications: sum of divisors, Euler's totient sum, squarefree counting.",
+      "prerequisite_data_structures": ["Multiplicative Function Arrays"],
+      "prerequisite_algorithms_concepts": ["Dirichlet Convolution", "Multiplicative Function Sieve", "Möbius Inversion", "Euler Product"],
+      "learning_requirements": ["Fast convolution: for each prime p, process multiples; O(n log log n)", "Möbius inversion: g(n) = Σ_{d|n} f(d) ↔ f(n) = Σ_{d|n} μ(d)*g(n/d)", "Common: Σ φ(d) for d|n = n; μ*1 = ε; φ = μ*id", "Black algorithm: compute Σ_{n≤x} f(n) for multiplicative f in O(x^{2/3}) using Lucy sieve ideas"],
+      "tags": ["dirichlet-convolution", "multiplicative-functions", "mobius-inversion", "hard"],
+      "difficulty_reasoning": "Dirichlet convolution requires understanding multiplicative function theory and the sieve-like computation. Möbius inversion and its applications to counting problems require number-theoretic maturity."
+    },
+
+    {
+      "serial": 847,
+      "code": "EULERTOTIENT",
+      "title": "Euler Totient Carmichael Function Lambda Order Finding",
+      "link": "https://www.spoj.com/problems/EULERTOTIENT/",
+      "independent_difficulty": "Medium",
+      "description": "Euler's totient φ(n): count of k ∈ [1,n] with gcd(k,n)=1. Formula: φ(n) = n * Π (1-1/p) over distinct prime factors. Carmichael function λ(n) = LCM of λ(p^k) for each prime power in factorization; smallest λ s.t. a^λ ≡ 1 for all gcd(a,n)=1. Multiplicative order of a mod n: smallest k with a^k ≡ 1; divides λ(n). Applications: RSA (key size = φ(n)), Euler's theorem, primitive root finding.",
+      "prerequisite_data_structures": ["Sieve for Euler Totient"],
+      "prerequisite_algorithms_concepts": ["Euler Totient", "Carmichael Function", "Multiplicative Order", "Euler's Theorem Generalization"],
+      "learning_requirements": ["Sieve totient: φ[1]=1; for each prime p: for multiples k of p: φ[k] *= (1-1/p)", "Carmichael: λ(2)=1, λ(4)=2, λ(2^k)=2^{k-2} for k≥3; λ(p^k)=φ(p^k) for odd prime p", "Multiplicative order: find smallest k | λ(n) with a^k ≡ 1 (mod n)", "Primitive root: g is primitive root mod n if order(g) = λ(n); exists iff n=1,2,4,p^k,2p^k for odd prime p"],
+      "tags": ["euler-totient", "carmichael-function", "multiplicative-order", "medium"],
+      "difficulty_reasoning": "Euler totient sieve is standard. Medium because Carmichael function, multiplicative order computation, and primitive root existence conditions require understanding of group theory modulo n."
+    },
+
+    {
+      "serial": 848,
+      "code": "PRIMROOT",
+      "title": "Primitive Root Finding Discrete Log Index Calculus",
+      "link": "https://www.spoj.com/problems/PRIMROOT/",
+      "independent_difficulty": "Hard",
+      "description": "Find primitive root g modulo prime p: g is a primitive root iff g^{(p-1)/q} ≢ 1 (mod p) for all prime factors q of p-1. Algorithm: try small g values (first primitive root ≤ p-1 is small, typically ≤ 2 log^2 p). Applications: (1) discrete log computation; (2) NTT using g as generator; (3) Gauss sums; (4) index calculus for cryptanalysis. Counting: φ(p-1) primitive roots mod prime p.",
+      "prerequisite_data_structures": ["Prime Factorization of p-1"],
+      "prerequisite_algorithms_concepts": ["Primitive Root Finding", "Order Test via Prime Factors", "Index Calculus", "Discrete Log via Primitive Root"],
+      "learning_requirements": ["Factorize p-1; for each prime factor q, check g^{(p-1)/q} mod p ≠ 1", "All primitive roots: g^k for k coprime to p-1; count = φ(p-1)", "Index calculus: discrete log for smooth numbers; precompute log_g(p_i) for small primes; factor h in factor base", "First primitive root is usually very small; brute force from g=2"],
+      "tags": ["primitive-root", "discrete-log", "index-calculus", "hard"],
+      "difficulty_reasoning": "Finding primitive roots requires factoring p-1 and testing the order condition. Index calculus adds cryptographic complexity. Counting and enumeration of all primitive roots requires Euler totient understanding."
+    },
+
+    {
+      "serial": 849,
+      "code": "NUMTHEOBATCH",
+      "title": "Number Theory Batch Computations Floor Sum Lucy Min-25",
+      "link": "https://www.spoj.com/problems/NUMTHEOBATCH/",
+      "independent_difficulty": "Hard",
+      "description": "Batch floor-sum: Σ_{i=1}^{n} floor(n/i) computed in O(√n) using floor division grouping. Lucy's sieve (extended): compute Σ_{p≤v, p prime} f(p) and Σ_{p≤v} 1 for all O(√n) distinct values of floor(n/i) simultaneously. Min-25 sieve: extend to multiplicative functions by handling prime powers separately. O(n^{2/3} / log n) for full multiplicative function prefix sums. Applications: computing Σ σ(i), Σ φ(i), Σ μ(i) for large n.",
+      "prerequisite_data_structures": ["Value Arrays for floor(n/i) groups", "Lucy Sieve DP Arrays"],
+      "prerequisite_algorithms_concepts": ["Floor Sum O(√n)", "Lucy's Sieve", "Min-25 Sieve", "Multiplicative Function Prefix Sum"],
+      "learning_requirements": ["Floor groups: floor(n/i) takes O(√n) distinct values; iterate: i=1; next i = n/(n/i)+1", "Lucy: F_small[v] = value for small v; F_large[v] = value for large v (= n/k for some k)", "Transition: F[v] -= F[v/p] - F[p-1] when sieving prime p", "Min-25 full sum: F_prime(x) + Σ_{p^e≤x} (f(p^e)*F_prime(x/p^e) + f(p^{e+1}))"],
+      "tags": ["floor-sum", "lucy-sieve", "min-25-sieve", "hard"],
+      "difficulty_reasoning": "Lucy's sieve and Min-25 sieve are among the most advanced number theory algorithms. Managing the two DP arrays for small and large values and correctly handling prime power contributions makes this very hard."
+    },
+
+    {
+      "serial": 850,
+      "code": "CLSPOJ19A",
+      "title": "Classic SPOJ XIX Part A String Algorithms Advanced",
+      "link": "https://www.spoj.com/problems/CLSPOJ19A/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ string classics: (1) longest common extension (LCE) queries using SA+LCP in O(1); (2) counting distinct palindromes in all prefixes using Eertree; (3) minimum rotation of a string (Booth's algorithm O(n)); (4) Lyndon factorization (Duval algorithm O(n)); (5) string with minimum lexicographic rotation; (6) count palindromic suffixes (Eertree with link traversal); (7) all occurrences of all palindromes in O(n).",
+      "prerequisite_data_structures": ["SA+LCP+RMQ", "Eertree", "Lyndon Array"],
+      "prerequisite_algorithms_concepts": ["LCE Queries O(1)", "Booth's Algorithm", "Duval Algorithm", "Palindromic Suffixes via Eertree"],
+      "learning_requirements": ["LCE(i,j): longest common extension = LCP query on suffix array", "Booth's: find minimum rotation in O(n) using KMP-like failure function on doubled string", "Duval: Lyndon factorization in O(n); Lyndon word = lexicographically smallest rotation", "Palindromic suffix count: Eertree diff array; O(n) total palindromic suffix occurrences"],
+      "tags": ["lce-queries", "booth-algorithm", "duval-lyndon", "palindromic-suffix", "hard"],
+      "difficulty_reasoning": "These SPOJ string classics require mastery of multiple advanced string algorithms. LCE with O(1) queries, Booth's and Duval's O(n) algorithms each require deep string algorithm knowledge."
+    },
+
+    {
+      "serial": 851,
+      "code": "CLSPOJ19B",
+      "title": "Classic SPOJ XIX Part B Segment Tree Tricks",
+      "link": "https://www.spoj.com/problems/CLSPOJ19B/",
+      "independent_difficulty": "Hard",
+      "description": "Segment tree SPOJ classics: (1) offline range operations on segment tree with sqrt decomp; (2) seg tree with intervals and lazy stack; (3) persistent segment tree for offline k-th in matrix; (4) segment tree on tree with HLD + centroid; (5) merge sort tree for 2D dominance counting; (6) kinetic heaps via segment tree; (7) offline LCT queries via segment tree and DFS. Each requires specialized segment tree design.",
+      "prerequisite_data_structures": ["Persistent Seg Tree", "Merge Sort Tree", "Kinetic Heaps"],
+      "prerequisite_algorithms_concepts": ["Kinetic Heaps via Seg Tree", "Offline LCT via Seg Tree DFS", "2D Dominance Merge Sort Tree"],
+      "learning_requirements": ["Kinetic heap: segment tree on x-axis; each node stores winning line at its midpoint (Li Chao style)", "Offline LCT: process edge appearances on time seg tree; DFS with DSU rollback", "2D dominance count: sweep line on x; BIT on y; offline sort by x", "Merge sort tree: each seg tree node stores sorted array of its range; O(n log n) build"],
+      "tags": ["segment-tree-tricks", "kinetic-heaps", "hard"],
+      "difficulty_reasoning": "These problems push segment tree design to its limits. Kinetic heaps, offline LCT via time seg tree, and 2D dominance each combine seg trees with other techniques in non-obvious ways."
+    },
+
+    {
+      "serial": 852,
+      "code": "CLSPOJ19C",
+      "title": "Classic SPOJ XIX Part C Greedy Exchange Arguments",
+      "link": "https://www.spoj.com/problems/CLSPOJ19C/",
+      "independent_difficulty": "Hard",
+      "description": "Greedy algorithms via exchange arguments: (1) job scheduling with deadlines and profits (greedy by profit, DSU for free slots); (2) activity selection with weights (DP or greedy); (3) optimal merge pattern (Huffman-like, min cost merging); (4) fractional knapsack vs 0/1 knapsack LP relaxation; (5) scheduling to minimize weighted completion time (Smith's rule); (6) matroid greedy (greedy on matroid gives optimal independent set); (7) submodular maximization greedy.",
+      "prerequisite_data_structures": ["DSU for Deadline Scheduling", "Priority Queue for Huffman"],
+      "prerequisite_algorithms_concepts": ["Exchange Argument Proof", "Job Scheduling by Deadline", "Smith's Rule", "Matroid Greedy", "Submodular Maximization"],
+      "learning_requirements": ["Job scheduling: sort by profit desc; assign to latest free slot ≤ deadline via DSU", "Smith's rule: minimize Σ w_i*C_i by sorting jobs by p_i/w_i ascending", "Matroid greedy: any greedy algorithm on a matroid gives optimal solution", "Submodular greedy: (1-1/e) approximation for monotone submodular maximization under cardinality constraint"],
+      "tags": ["greedy", "exchange-argument", "job-scheduling", "matroid", "hard"],
+      "difficulty_reasoning": "Exchange argument proofs require carefully constructing the exchange and showing improvement. Matroid greedy and submodular maximization add theoretical depth beyond standard greedy algorithms."
+    },
+
+    {
+      "serial": 853,
+      "code": "CLSPOJ19D",
+      "title": "Classic SPOJ XIX Part D Heavy Algorithms Mixed Bag",
+      "link": "https://www.spoj.com/problems/CLSPOJ19D/",
+      "independent_difficulty": "Hard",
+      "description": "Mixed heavy SPOJ problems: (1) convex hull trick with monotone stack (offline CHT); (2) Li Chao tree with lazy tags for parallel line insert; (3) SMAWK for totally monotone DP; (4) alien trick composition with CHT; (5) divide and conquer + FFT for DP transitions; (6) online CHT with balanced BST (BST on convex hull); (7) deque-based CHT for monotone queries. Each combines multiple DP optimization techniques.",
+      "prerequisite_data_structures": ["Convex Hull Trick Stack/Deque", "Li Chao Tree"],
+      "prerequisite_algorithms_concepts": ["CHT Variants", "Online CHT BST", "D&C FFT DP", "Alien + CHT Composition"],
+      "learning_requirements": ["Offline monotone CHT: maintain lower convex hull as deque; pop front when query passed, pop back when new line below intersection", "Online CHT: BST (Li Chao or treap) for arbitrary insert/query order", "D&C FFT DP: dp[i] = min_{j<i} dp[j] + cost(i,j) where cost(i,j) involves sums computable via FFT", "Alien + CHT: aliens trick gives unconstrained DP; solve with CHT for transitions"],
+      "tags": ["cht-variants", "online-cht", "d-and-c-fft-dp", "hard"],
+      "difficulty_reasoning": "Combining multiple DP optimization techniques requires knowing when each applies and how to compose them. D&C FFT DP and Alien + CHT compositions are among the most advanced competitive programming techniques."
+    },
+
+    {
+      "serial": 854,
+      "code": "CLSPOJ19E",
+      "title": "Classic SPOJ XIX Part E Tree + Flow + Matching",
+      "link": "https://www.spoj.com/problems/CLSPOJ19E/",
+      "independent_difficulty": "Hard",
+      "description": "Problems combining trees, flows, and matchings: (1) maximum matching on tree (simple greedy leaf-to-root); (2) minimum edge cover on tree (size n - max matching); (3) maximum independent set on tree = n - max matching; (4) flow on tree (tree cut capacities); (5) minimum cost matching on tree (sum of distances for assigned pairs); (6) tree k-matching (matching with exactly k edges); (7) online tree matching via LCT.",
+      "prerequisite_data_structures": ["Tree DP for Matching", "Flow Graph on Tree", "LCT for Dynamic Matching"],
+      "prerequisite_algorithms_concepts": ["Maximum Matching on Tree", "Tree Edge Cover", "Flow on Tree via LCA", "Online Tree Matching LCT"],
+      "learning_requirements": ["Max matching on tree: DP dp[v][0/1]; dp[v][1]=matched with one child", "Gallai: independent set + vertex cover = n; max matching = min vertex cover (König on bipartite)", "Tree flow: source at root; capacity = edge weight; min cut = max flow via tree cut structure", "Min cost tree matching: sort vertices by DFS order; greedily match adjacent vertices in DFS"],
+      "tags": ["tree-matching", "tree-flow", "edge-cover", "hard"],
+      "difficulty_reasoning": "Combining tree DP, flow theory, and matching on trees requires knowing multiple theorems (Gallai, König) and their tree-specific simplifications. Online tree matching via LCT adds dynamic complexity."
+    },
+
+    {
+      "serial": 855,
+      "code": "PERSISTENT_TRIE",
+      "title": "Persistent Trie Version History XOR Queries Path",
+      "link": "https://www.spoj.com/problems/PERSISTENT_TRIE/",
+      "independent_difficulty": "Hard",
+      "description": "Persistent binary trie supports XOR queries with versioning. Build trie incrementally: each insert creates a new root sharing O(log V) new nodes. Query maximum XOR of value v with any element inserted in version range [l,r]: use roots[r] - roots[l-1] (node count difference tells how many elements in each subtree). Applications: (1) maximum XOR of any two elements in a subarray; (2) XOR k-th smallest; (3) online XOR path queries on tree.",
+      "prerequisite_data_structures": ["Persistent Trie (node pool)", "Version Root Array"],
+      "prerequisite_algorithms_concepts": ["Persistent Binary Trie", "XOR Maximization in Range", "Version Subtraction for Count", "Online XOR Path Tree"],
+      "learning_requirements": ["Each trie node: left[0], right[1] children + count of elements", "Insert: create new root; copy path from old root; create new nodes along path", "Query max XOR with [l,r]: at each bit, prefer direction giving XOR 1; check count difference roots[r]-roots[l-1]", "XOR path on tree: use persistent trie built on DFS order for XOR from root to v"],
+      "tags": ["persistent-trie", "xor-max", "versioning", "hard"],
+      "difficulty_reasoning": "Persistent trie requires node pool management and correct version subtraction for count queries. XOR maximization in a range using two persistent trie roots is non-obvious."
+    },
+
+    {
+      "serial": 856,
+      "code": "PERS_DEQUE",
+      "title": "Persistent Deque Stack Queue Functional Data Structures",
+      "link": "https://www.spoj.com/problems/PERS_DEQUE/",
+      "independent_difficulty": "Hard",
+      "description": "Functional (persistent) deque supports push/pop at both ends with O(log n) per operation and O(1) previous version access. Approaches: (1) finger tree: O(1) amortized for all deque operations with O(1) persistence; (2) two persistent stacks simulating a queue (banker's queue); (3) real-time persistent queue via lazy evaluation and memoization. Used in functional programming, persistent undo/redo, competitive programming with version rollback.",
+      "prerequisite_data_structures": ["Finger Tree (2-3 tree variant)", "Persistent Linked List"],
+      "prerequisite_algorithms_concepts": ["Persistent Deque via Finger Tree", "Banker's Queue Persistence", "Real-Time Persistent Queue"],
+      "learning_requirements": ["Finger tree: nodes are 1-2-3 grouped; operations: cons/snoc (add front/back), head/tail (remove front/back)", "Banker's queue: two stacks f and r; when f empty, reverse r into f (amortized); persist via lazy evaluation", "Persistence: each operation creates at most O(log n) new nodes; share rest", "Real-time: use lazy streams with memoization for O(1) worst-case persistent queue"],
+      "tags": ["persistent-deque", "finger-tree", "functional-data-structure", "hard"],
+      "difficulty_reasoning": "Persistent deque via finger trees is one of the most complex functional data structures. The 2-3 tree node management, spill/fill operations, and persistence require deep understanding."
+    },
+
+    {
+      "serial": 857,
+      "code": "HASHMAP_ADV",
+      "title": "Competitive Hash Map Open Addressing Robin Hood Hashing",
+      "link": "https://www.spoj.com/problems/HASHMAP_ADV/",
+      "independent_difficulty": "Medium",
+      "description": "High-performance hash map for competitive programming: (1) open addressing with quadratic/linear probing; (2) Robin Hood hashing: displace elements with shorter probe distances; (3) custom hash function (splitmix64) to avoid anti-hash attacks; (4) flat hash map for cache efficiency; (5) hash map with erased-slot tombstones; (6) perfect hashing for static keys in O(n) space. Competitive alternatives to std::unordered_map with 5-10× speedup.",
+      "prerequisite_data_structures": ["Open Addressing Hash Table"],
+      "prerequisite_algorithms_concepts": ["Robin Hood Hashing", "Splitmix64 Hash", "Perfect Hashing", "Tombstone Deletion"],
+      "learning_requirements": ["Splitmix64: uint64 hash(uint64 x) { x += 0x9e3779b97f4a7c15; x = (x^(x>>30))*0xbf58476d1ce4e5b9; ... }", "Robin Hood: probe sequence tracks distance; evict longer-probe element for shorter one", "Load factor ≤ 0.5 for performance; resize when exceeded", "Perfect hash: two-level hashing; first hash n keys to √n bins; per-bin perfect hash"],
+      "tags": ["hash-map", "robin-hood", "splitmix64", "medium"],
+      "difficulty_reasoning": "Custom hash maps require understanding probe sequences, collision resolution, and hash function quality. Robin Hood eviction and splitmix64 implementation are medium-level competitive programming knowledge."
+    },
+
+    {
+      "serial": 858,
+      "code": "CHTREAP",
+      "title": "Treap Implicit Key BST Rope Split Merge O(log n)",
+      "link": "https://www.spoj.com/problems/CHTREAP/",
+      "independent_difficulty": "Hard",
+      "description": "Treap with implicit keys (Rope) supports: split(k) = split by position k, merge(A,B), and all segment tree operations with lazy propagation. O(log n) per operation. Persistent version: each split/merge creates O(log n) new nodes. Applications: string operations (split, concatenate, reverse), balanced BST with custom comparator, offline dynamic sequence operations. Superior to segment tree when split/merge by value is needed.",
+      "prerequisite_data_structures": ["Treap Node (priority, size, lazy, aggregate)", "Node Pool"],
+      "prerequisite_algorithms_concepts": ["Implicit Key Treap", "Split and Merge", "Lazy Treap", "Persistent Treap"],
+      "learning_requirements": ["Node: priority (random), size, value, lazy flip/add, aggregate (sum/min/max)", "Split(t, k): split treap into first k elements and rest; O(log n)", "Merge(A, B): merge two treaps preserving heap property by priority", "Lazy push-down before accessing children; pull-up after modification"],
+      "tags": ["treap", "implicit-key", "rope", "hard"],
+      "difficulty_reasoning": "Implicit key treap with lazy propagation requires managing size-based splitting, lazy push-down, and pull-up through rotations. The persistent variant adds node pool management."
+    },
+
+    {
+      "serial": 859,
+      "code": "SKIPLIST",
+      "title": "Skip List Probabilistic Balanced BST O(log n) Expected",
+      "link": "https://www.spoj.com/problems/SKIPLIST/",
+      "independent_difficulty": "Medium",
+      "description": "Skip list: probabilistic data structure supporting search, insert, delete in O(log n) expected. Layered linked lists: bottom = full list; each upper layer contains ~half the nodes of the layer below. Search: start at top-left; move right or drop down. Insert: random height generation; update pointers at each level. Used as simple alternative to balanced BST. Level-by-level structure enables range queries. Applications: sorted sets, concurrent data structures.",
+      "prerequisite_data_structures": ["Multi-Level Linked List", "Node Height Array"],
+      "prerequisite_algorithms_concepts": ["Skip List Search/Insert/Delete", "Probabilistic Balancing", "O(log n) Expected Operations"],
+      "learning_requirements": ["Max levels ≈ log_{1/p}(n) where p=0.5; each node promoted to next level with prob p", "Search: iterate forward until next > target or at bottom level; drop down", "Insert: find insertion position at each level; create node up to random height; link in", "Delete: find node at each level; unlink; update predecessor pointers"],
+      "tags": ["skip-list", "probabilistic-bst", "medium"],
+      "difficulty_reasoning": "Skip list is a clean probabilistic data structure. Medium because pointer management across levels and random height generation require careful implementation."
+    },
+
+    {
+      "serial": 860,
+      "code": "CLSPOJ19F",
+      "title": "Classic SPOJ XIX Part F Competitive Must-Solve Problems",
+      "link": "https://www.spoj.com/problems/CLSPOJ19F/",
+      "independent_difficulty": "Hard",
+      "description": "Must-solve SPOJ problems for competitive programmers: (1) ACODE — counting decodings (simple DP); (2) NHAY — pattern matching (KMP); (3) PALIN — next palindrome (string manipulation); (4) STPAR — stack-sortable permutation; (5) PERM1 — permutation ranking; (6) CHAIN — LIS with patience sorting; (7) GNY07H — dynamic programming on sequences; (8) ROCK — Fibonacci-like game theory; (9) MINPATH — grid DP; (10) STARS — BIT inversion counting.",
+      "prerequisite_data_structures": ["DP Arrays", "BIT", "Stack", "KMP"],
+      "prerequisite_algorithms_concepts": ["Classic DP", "KMP", "BIT Inversion Count", "Stack Sorting", "Patience Sorting for LIS"],
+      "learning_requirements": ["ACODE: dp[i] = ways to decode s[0..i]; check 1-digit and 2-digit decode at each step", "STPAR: simulate stack; next to output = 1; push/pop greedily", "LIS patience sorting: binary search + greedy pile stacking O(n log n)", "Permutation rank: for each position, count smaller unused elements; multiply by (n-i-1)!"],
+      "tags": ["classic-spoj", "must-solve", "hard"],
+      "difficulty_reasoning": "These are classic SPOJ must-solve problems spanning all difficulty levels. Collectively they test breadth of algorithmic knowledge including DP, string algorithms, combinatorics, and data structures."
+    }
+
+  ]
+}

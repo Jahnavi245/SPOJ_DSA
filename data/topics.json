@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Advanced Data Structures",
+    "question_count": 68
+  },
+  {
+    "name": "Arrays",
+    "question_count": 4478
+  },
+  {
+    "name": "Backtracking",
+    "question_count": 78
+  },
+  {
+    "name": "Binary Search",
+    "question_count": 273
+  },
+  {
+    "name": "Bit Manipulation",
+    "question_count": 2417
+  },
+  {
+    "name": "BST",
+    "question_count": 91
+  },
+  {
+    "name": "Dynamic Programming",
+    "question_count": 2178
+  },
+  {
+    "name": "Geometry",
+    "question_count": 775
+  },
+  {
+    "name": "Graphs",
+    "question_count": 4403
+  },
+  {
+    "name": "Greedy",
+    "question_count": 390
+  },
+  {
+    "name": "Hashing",
+    "question_count": 515
+  },
+  {
+    "name": "Heaps",
+    "question_count": 202
+  },
+  {
+    "name": "Linked Lists",
+    "question_count": 18
+  },
+  {
+    "name": "Mathematics",
+    "question_count": 164
+  },
+  {
+    "name": "Number Theory",
+    "question_count": 744
+  },
+  {
+    "name": "Queues",
+    "question_count": 339
+  },
+  {
+    "name": "Recursion",
+    "question_count": 15
+  },
+  {
+    "name": "Segment Trees",
+    "question_count": 929
+  },
+  {
+    "name": "Stacks",
+    "question_count": 121
+  },
+  {
+    "name": "Strings",
+    "question_count": 411
+  },
+  {
+    "name": "Trees",
+    "question_count": 1023
+  },
+  {
+    "name": "Tries",
+    "question_count": 357
+  }
+]

@@ -1,0 +1,640 @@
+{
+  "part": 17,
+  "serial_range": "726-770",
+  "total_problems": 45,
+  "topics_covered": "231-244",
+  "description": "Part 17 of SPOJ DSA problem set — Wavelet Tree Advanced, Persistent Seg Tree Rollback, Sqrt Decomp Advanced, HLD Subtree, Offline Tree Queries, Kruskal Reconstruction Tree, Steiner on Tree, Dominator Tree, 2-SAT Advanced, Max Clique, Randomized Hashing, FFT Variants, NTT Multi-mod, Polynomial Sqrt/Exp Newton, Classic SPOJ XVII",
+  "problems": [
+
+    {
+      "serial": 726,
+      "code": "WAVKTH",
+      "title": "Wavelet Tree K-th Smallest Range Quantile O(log V)",
+      "link": "https://www.spoj.com/problems/WAVKTH/",
+      "independent_difficulty": "Hard",
+      "description": "Wavelet tree supports k-th smallest in a range [l,r] in O(log V) time where V = value range. Build recursively: split values at median M; at each level, for each position record whether value goes left (<M) or right (≥M). Prefix counts allow computing how many values in [l,r] go left at each level. Also supports: count of values ≤ x in [l,r], range frequency, and range add (persistent variant). O(n log V) build, O(n log V) space.",
+      "prerequisite_data_structures": ["Wavelet Tree (recursive)", "Prefix Count Arrays per Level"],
+      "prerequisite_algorithms_concepts": ["Wavelet Tree", "Range K-th Smallest in O(log V)", "Range Frequency Query", "Merge Sort Tree Alternative"],
+      "learning_requirements": ["Build: at each level split array into left (≤ mid) and right (> mid) preserving relative order", "prefix_left[i] = number of elements in [0..i-1] that go left at current level", "k-th in [l,r]: cnt_left = prefix_left[r+1] - prefix_left[l]; if k <= cnt_left recurse left, else recurse right with k -= cnt_left", "Count ≤ x in [l,r]: at each level go left/right based on x vs mid; accumulate left counts"],
+      "tags": ["wavelet-tree", "range-kth", "range-frequency", "hard"],
+      "difficulty_reasoning": "Wavelet tree is a complex data structure with recursive level structure. Tracking prefix counts across levels and correctly navigating the tree for k-th and frequency queries requires deep understanding."
+    },
+
+    {
+      "serial": 727,
+      "code": "WAVUPD",
+      "title": "Persistent Wavelet Tree Range Updates Point Version",
+      "link": "https://www.spoj.com/problems/WAVUPD/",
+      "independent_difficulty": "Hard",
+      "description": "Persistent wavelet tree supports range k-th queries with point updates. Each update creates a new version of the wavelet tree sharing unchanged nodes with previous versions. Alternatively, combine wavelet tree with BIT for dynamic range k-th in O(log^2 n): for each BIT position, store a sorted list; binary search across BIT positions. Or use a merge sort tree with fractional cascading for O(log n) per query.",
+      "prerequisite_data_structures": ["Persistent Wavelet Tree (versioned nodes)", "BIT + Sorted Lists"],
+      "prerequisite_algorithms_concepts": ["Persistent Wavelet Tree", "Dynamic Range K-th", "Offline with Merge Sort Tree"],
+      "learning_requirements": ["Persistent wavelet: each update touches O(log V) nodes; create new versions along the path", "BIT approach: BIT[i] stores sorted list of values at positions where BIT[i] has authority", "Query k-th in [l,r]: binary search via BIT prefix sums", "Space: O(n log^2 n) for BIT + sorted lists; O(n log V) for persistent wavelet"],
+      "tags": ["persistent-wavelet-tree", "dynamic-kth", "hard"],
+      "difficulty_reasoning": "Persistent wavelet tree adds versioning on top of an already complex structure. Managing node sharing and correct version queries requires precise implementation."
+    },
+
+    {
+      "serial": 728,
+      "code": "PERSISTROLLBACK",
+      "title": "Persistent Segment Tree Rollback Time Travel Queries",
+      "link": "https://www.spoj.com/problems/PERSISTROLLBACK/",
+      "independent_difficulty": "Hard",
+      "description": "Use a persistent segment tree to answer historical queries: given a sequence of updates, for any query at time t, answer using the version of the segment tree at time t. Each update creates a new root sharing O(log n) new nodes with the previous version. Query at time t: use root[t]. Space: O((n + q) log n). Applications: range sum at historical version, offline range k-th (using persistence over values), offline LCA with persistence.",
+      "prerequisite_data_structures": ["Persistent Segment Tree (roots array)", "Node Pool"],
+      "prerequisite_algorithms_concepts": ["Persistent Segment Tree", "Historical Range Queries", "Version-Based Query"],
+      "learning_requirements": ["Node pool: pre-allocate ~(n + q) * 40 nodes", "Update: create new root, new path from root to leaf (O(log n) new nodes), share rest", "Query at time t: use roots[t] as root; standard range query", "Range k-th: build persistence over value axis; binary search using two roots (roots[r] - roots[l-1])"],
+      "tags": ["persistent-segment-tree", "historical-queries", "range-kth", "hard"],
+      "difficulty_reasoning": "Persistent segment tree requires node pool management and correct path copying on updates. Historical queries and especially range k-th using two roots with binary search add significant complexity."
+    },
+
+    {
+      "serial": 729,
+      "code": "SQRTLAZY",
+      "title": "Sqrt Decomposition Lazy Blocks Range Update Range Query",
+      "link": "https://www.spoj.com/problems/SQRTLAZY/",
+      "independent_difficulty": "Medium",
+      "description": "Sqrt decomposition with lazy blocks handles range updates and range queries efficiently. For range add [l,r] + v: update individual elements for partial blocks; for complete blocks, add to lazy[block]. For range sum query [l,r]: sum individual elements for partial blocks + block_sum[b] + lazy[b] * block_size for complete blocks. O(√n) per operation. Generalizes to: range set, range min/max, range XOR with appropriate lazy and aggregate.",
+      "prerequisite_data_structures": ["Block Array", "Block Sum Array", "Block Lazy Array"],
+      "prerequisite_algorithms_concepts": ["Sqrt Decomp with Lazy", "Range Update Range Query O(√n)", "Block Lazy Propagation"],
+      "learning_requirements": ["Block size B = √n; n/B blocks", "Range update [l,r] +v: partial left/right blocks: update individually + fix block_sum; full blocks: lazy[b] += v", "Range query [l,r]: partial blocks: sum elements + lazy; full blocks: block_sum + lazy*size", "Rebuild block_sum when partial block is touched if needed"],
+      "tags": ["sqrt-decomp", "lazy-blocks", "range-update", "medium"],
+      "difficulty_reasoning": "Sqrt decomp with lazy blocks is a practical technique. Medium because partial vs full block handling and maintaining consistent lazy + block_sum requires careful bookkeeping."
+    },
+
+    {
+      "serial": 730,
+      "code": "SQRTMERGE",
+      "title": "Sqrt Decomposition Block Rebuild Sorted Blocks Order Statistics",
+      "link": "https://www.spoj.com/problems/SQRTMERGE/",
+      "independent_difficulty": "Hard",
+      "description": "Sqrt decomposition where each block maintains a sorted copy for O(log B) binary searches. Supports: insert/delete (O(√n) rebuild of one block), range k-th smallest (O(√n * log B) via counting across blocks), range count ≤ x (O(√n * log B)). Block rebuild: when a block gets too large or too small (after many insertions/deletions), rebuild all blocks O(n) amortized. Used when BIT or seg tree is insufficient.",
+      "prerequisite_data_structures": ["Block Unsorted Array + Block Sorted Copy"],
+      "prerequisite_algorithms_concepts": ["Sorted Block Decomposition", "Block Rebuild Strategy", "Order Statistics via Sqrt"],
+      "learning_requirements": ["Each block: unsorted original + sorted copy", "Insert: add to block, re-sort O(B log B); if block too large, split", "Range count ≤ x: binary search in sorted copy of each block; O(√n * log B)", "Range k-th: binary search on answer x; count_leq(x) via blocks; O(√n * log B * log V)"],
+      "tags": ["sqrt-sorted-blocks", "order-statistics", "hard"],
+      "difficulty_reasoning": "Maintaining sorted block copies with rebuilding and using them for order statistics requires careful block size management and multi-level binary search. This is a hard sqrt variant."
+    },
+
+    {
+      "serial": 731,
+      "code": "HLDSUBTREE",
+      "title": "HLD Subtree + Path Queries Segment Tree Combined",
+      "link": "https://www.spoj.com/problems/HLDSUBTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Combine Heavy-Light Decomposition with Euler tour to answer both path queries and subtree queries using a single segment tree. HLD maps path to O(log n) contiguous ranges on a 1D array. Euler tour maps subtree to a single contiguous range. Use the DFS ordering where each node's subtree occupies [in[v], out[v]] and the HLD heavy path positions are also within the DFS order. One segment tree handles both query types.",
+      "prerequisite_data_structures": ["Segment Tree", "HLD Position Array", "Euler Tour In/Out"],
+      "prerequisite_algorithms_concepts": ["HLD + Euler Tour Combined", "Path Query O(log^2 n)", "Subtree Query O(log n)", "Unified DFS Ordering"],
+      "learning_requirements": ["DFS with heavy child first: assigns HLD positions coinciding with Euler tour", "Subtree query v: range [in[v], out[v]] on segment tree", "Path query u→v: decompose via HLD into O(log n) chains; each chain = contiguous range", "Single segment tree over DFS positions handles both subtree and path"],
+      "tags": ["hld", "euler-tour", "subtree-path-combined", "hard"],
+      "difficulty_reasoning": "Combining HLD and Euler tour in a single DFS ordering requires careful design. Ensuring heavy child is visited first so that subtree and chain positions align correctly is non-trivial."
+    },
+
+    {
+      "serial": 732,
+      "code": "OFFTREEQ",
+      "title": "Offline Tree Queries DFS Order BIT Euler Tour",
+      "link": "https://www.spoj.com/problems/OFFTREEQ/",
+      "independent_difficulty": "Hard",
+      "description": "Answer offline queries on tree subtrees/paths using DFS ordering + BIT. Process queries sorted by DFS in-time. For subtree sum: use DFS order; query (l,r) = prefix sum difference. For path (u,v) sum: decompose into path via LCA; use DFS entry events + BIT. For offline color counting in subtree: DFS + add/remove at enter/exit events. Combines Euler tour, offline sorting, and BIT updates.",
+      "prerequisite_data_structures": ["BIT (Fenwick Tree)", "DFS Order Arrays", "Sorted Event Queue"],
+      "prerequisite_algorithms_concepts": ["Offline Tree DFS + BIT", "Euler Tour Event Processing", "LCA-Based Path Decomposition Offline"],
+      "learning_requirements": ["Assign DFS in[v] and out[v]; process events in DFS order", "Subtree sum: query BIT at [in[v], out[v]] after all updates in range", "Path(u,v) = sum(root,u) + sum(root,v) - sum(root,lca) - sum(root,parent(lca))", "Color query in subtree: at in[v] add 1, at out[v] subtract 1; count distinct via offline sorting"],
+      "tags": ["offline-tree-queries", "dfs-order", "bit", "hard"],
+      "difficulty_reasoning": "Offline DFS + BIT queries require coordinating event ordering, LCA computations, and BIT range queries. Multiple query types each need different event processing strategies."
+    },
+
+    {
+      "serial": 733,
+      "code": "KRUSKALTREE",
+      "title": "Kruskal Reconstruction Tree Max Edge Weight LCA",
+      "link": "https://www.spoj.com/problems/KRUSKALTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Kruskal Reconstruction Tree: build a tree where each internal node represents an edge added during Kruskal's MST. Node weight = edge weight. Properties: LCA(u,v) in this tree = the bottleneck (max edge weight on min-path) between u and v in MST. Subtree of internal node w contains exactly the vertices connected when edge w is added. Supports: max bottleneck path query O(log n), connectivity at threshold t O(log n), offline batch queries on MST.",
+      "prerequisite_data_structures": ["Kruskal Reconstruction Tree", "LCA on Reconstruction Tree"],
+      "prerequisite_algorithms_concepts": ["Kruskal Reconstruction Tree", "Bottleneck Path via LCA", "MST Properties via Reconstruction Tree"],
+      "learning_requirements": ["Sort edges by weight; process in Kruskal order", "For each edge (u,v,w): create new node with weight w; union find components of u and v under new node", "LCA(u,v) in reconstruction tree = bottleneck of u-v path in MST", "Connectivity at threshold t: subtree of LCA(u,v) if weight(LCA) ≤ t → u and v connected"],
+      "tags": ["kruskal-reconstruction-tree", "mst", "bottleneck-path", "hard"],
+      "difficulty_reasoning": "Kruskal reconstruction tree requires understanding the structural property that LCA corresponds to bottleneck edge. Building it during Kruskal with union-find new nodes is non-trivial."
+    },
+
+    {
+      "serial": 734,
+      "code": "STEINERTREE",
+      "title": "Steiner Tree on Tree Subset of Terminals Minimum Subtree",
+      "link": "https://www.spoj.com/problems/STEINERTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Find the minimum weight subtree of a tree connecting a given set of terminal nodes K. Unlike Steiner tree on general graphs, on a tree it can be solved in polynomial time: the minimum Steiner subtree = the virtual tree (auxiliary tree) of K plus their LCAs. The total edge weight = (Σ dist(consecutive pairs in DFS order) ) / 2, where consecutive pairs include the first and last (cyclic). O(|K| log n) after LCA preprocessing.",
+      "prerequisite_data_structures": ["Virtual Tree of Terminals", "LCA Sparse Table"],
+      "prerequisite_algorithms_concepts": ["Steiner Tree on Tree (Polynomial)", "Virtual Tree Minimum Subtree", "DFS Order Sum Formula"],
+      "learning_requirements": ["Sort terminals by DFS entry time", "Steiner tree weight = (Σ dist(v_i, v_{i+1 mod k})) / 2 where v_0..v_{k-1} are DFS-ordered terminals", "Alternatively: build virtual tree; sum all edge weights in virtual tree", "Virtual tree edges have weight = actual path length between virtual tree nodes"],
+      "tags": ["steiner-tree-on-tree", "virtual-tree", "minimum-subtree", "hard"],
+      "difficulty_reasoning": "Steiner tree on a tree is polynomial but requires the virtual tree construction and the DFS-order sum formula. Correct LCA computation and virtual tree edge weights make this non-trivial."
+    },
+
+    {
+      "serial": 735,
+      "code": "DOMTREE",
+      "title": "Dominator Tree Lengauer-Tarjan Algorithm O(n alpha n)",
+      "link": "https://www.spoj.com/problems/DOMTREE/",
+      "independent_difficulty": "Hard",
+      "description": "Find the dominator tree of a directed graph from a source s: node d dominates node v if every path from s to v passes through d. The dominator tree has s as root; parent of v = immediate dominator. Lengauer-Tarjan algorithm: O(n α(n)) using semi-dominators and DFS numbering. Applications: compiler optimization (control flow analysis), pointer analysis, program security analysis.",
+      "prerequisite_data_structures": ["DFS Tree", "DSU for Path Compression", "Semi-Dominator Array"],
+      "prerequisite_algorithms_concepts": ["Dominator Tree", "Lengauer-Tarjan Algorithm", "Semi-Dominator Theorem", "Immediate Dominator Computation"],
+      "learning_requirements": ["DFS to number nodes; compute DFS tree + semi-dominators", "Semi-dominator(v): min DFS number of any ancestor reachable via path going only through DFS descendants of v", "DSU with path compression to find min semi-dominator efficiently", "Immediate dominator: from semi-dominator tree; bucket processing in reverse DFS order"],
+      "tags": ["dominator-tree", "lengauer-tarjan", "compiler-optimization", "hard"],
+      "difficulty_reasoning": "Lengauer-Tarjan is one of the most complex algorithms in competitive programming. The semi-dominator theorem, DSU with path compression on DFS tree, and two-pass processing require deep understanding."
+    },
+
+    {
+      "serial": 736,
+      "code": "2SATADVANCED",
+      "title": "2-SAT Advanced Forced Literals Implications Count Solutions",
+      "link": "https://www.spoj.com/problems/2SATADVANCED/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced 2-SAT applications: (1) counting satisfying assignments (exponential in number of free variables = SCCs with no forced literal); (2) finding forced literals (variables where both assignment and its complement lead to the same SCC); (3) lexicographically smallest satisfying assignment; (4) incremental 2-SAT with online clauses; (5) 2-SAT reduction from interval graph coloring, scheduling, and circuit satisfiability.",
+      "prerequisite_data_structures": ["Implication Graph", "SCC (Tarjan/Kosaraju)", "Topological Order"],
+      "prerequisite_algorithms_concepts": ["2-SAT Forced Literals", "2-SAT Variable Freedom Count", "Lexicographic Assignment", "2-SAT Problem Reductions"],
+      "learning_requirements": ["Forced literal: variable x is forced true if scc_id(¬x) > scc_id(x) (in topological order)", "Free variables: those in SCCs not related by implication with their complement", "Lex smallest: for each variable in topological order, try false first; check feasibility", "Counting: 2^(free variables count) assignments"],
+      "tags": ["2-sat", "forced-literals", "scc", "hard"],
+      "difficulty_reasoning": "Advanced 2-SAT analysis requires understanding SCC condensation, topological order semantics, and variable freedom. Problem reductions to 2-SAT require creative modeling."
+    },
+
+    {
+      "serial": 737,
+      "code": "MAXCLIQUE",
+      "title": "Maximum Clique Bron-Kerbosch Pruning Coloring Bound",
+      "link": "https://www.spoj.com/problems/MAXCLIQUE/",
+      "independent_difficulty": "Hard",
+      "description": "Find the maximum clique in a graph. Bron-Kerbosch with pivoting: BK(R, P, X) where R=current clique, P=candidates, X=excluded. Choose pivot u maximizing |P ∩ N(u)|; only branch on P \\ N(u). With degeneracy ordering, effective for sparse graphs. Upper bound pruning: color P greedily; max clique ≤ |R| + coloring_number(P). State-of-the-art: MCQ algorithm with bitset operations O(2^(n/3)).",
+      "prerequisite_data_structures": ["Adjacency Bitset", "Candidate/Excluded Sets as Bitsets"],
+      "prerequisite_algorithms_concepts": ["Bron-Kerbosch with Pivoting", "Maximum Clique", "Coloring-Based Upper Bound", "Degeneracy Ordering"],
+      "learning_requirements": ["Degeneracy ordering: repeatedly remove min-degree vertex; process in this order", "BK with pivot: neighbors of pivot are not branched on (reduces branches)", "Bitset P ∩ N(v): fast intersection; O(n/64) per operation", "Color bound: greedily color P; at most c colors means clique ≤ |R|+c"],
+      "tags": ["max-clique", "bron-kerbosch", "bitset", "hard"],
+      "difficulty_reasoning": "Maximum clique is NP-hard; practical algorithms use pruning heuristics. Implementing Bron-Kerbosch with pivot selection, degeneracy ordering, and coloring bounds with bitsets is complex."
+    },
+
+    {
+      "serial": 738,
+      "code": "MAXINDSET2",
+      "title": "Maximum Independent Set Branch and Bound Mirror Count",
+      "link": "https://www.spoj.com/problems/MAXINDSET2/",
+      "independent_difficulty": "Hard",
+      "description": "Maximum independent set (MIS) via branch and bound for graphs up to n=100. Complementary to max clique (MIS in G = max clique in complement G). Branch: choose a vertex v; either include v (remove v and all neighbors from G) or exclude v (remove only v). Bound: remaining graph size + current set size ≤ current best. Combine with greedy initial solution for better pruning. For dense graphs, complement trick gives sparser graph.",
+      "prerequisite_data_structures": ["Adjacency Bitset", "Candidate Set as Bitset"],
+      "prerequisite_algorithms_concepts": ["MIS Branch and Bound", "Complement Graph Clique Reduction", "Greedy Initial Bound", "Vertex Branching"],
+      "learning_requirements": ["MIS(G) = max clique in complement(G)", "For sparse G with dense complement: directly use BK on complement", "Branch: include v → MIS = {v} ∪ MIS(G \\ N[v]); exclude v → MIS(G \\ {v})", "Bound: current + |remaining| ≤ best → prune"],
+      "tags": ["maximum-independent-set", "branch-and-bound", "complement-graph", "hard"],
+      "difficulty_reasoning": "MIS branch and bound for large n requires effective bounding and the complement graph trick. Implementing bitset-based candidate management for O(n/64) set operations is necessary for performance."
+    },
+
+    {
+      "serial": 739,
+      "code": "RANDCOLOR",
+      "title": "Randomized Graph Coloring Simulated Annealing Local Search",
+      "link": "https://www.spoj.com/problems/RANDCOLOR/",
+      "independent_difficulty": "Hard",
+      "description": "Find a k-coloring or approximate chromatic number using simulated annealing or local search. Start with a greedy coloring; iteratively swap vertex colors to reduce conflicts. Simulated annealing: accept worsening moves with probability e^(-ΔE/T); temperature T decreases over time. Tabu search: maintain a tabu list of recent moves. For competitive programming, often combined with randomized restarts. Applications: register allocation, scheduling.",
+      "prerequisite_data_structures": ["Color Assignment Array", "Conflict Count per Vertex"],
+      "prerequisite_algorithms_concepts": ["Simulated Annealing", "Local Search Graph Coloring", "Tabu Search", "Randomized Restarts"],
+      "learning_requirements": ["State: color assignment c[v] for each vertex; energy = number of conflicting edges", "Move: change c[v] to color minimizing conflicts for v", "SA: accept move if ΔE < 0 or random < e^(-ΔE/T)", "Cooling schedule: T *= cooling_rate after each step; restart when stuck"],
+      "tags": ["simulated-annealing", "graph-coloring", "local-search", "hard"],
+      "difficulty_reasoning": "Simulated annealing for graph coloring requires tuning cooling schedule, move selection, and restart strategy. No guaranteed optimal but competitive for practical instances."
+    },
+
+    {
+      "serial": 740,
+      "code": "FFTSTRING",
+      "title": "FFT String Matching Convolution Wildcard Pattern",
+      "link": "https://www.spoj.com/problems/FFTSTRING/",
+      "independent_difficulty": "Hard",
+      "description": "Use FFT to solve string matching with wildcards in O(n log n). Let P[i] = 0 if wildcard, else character value. Match at position s iff Σ_i (P[i] - T[s+i])^2 * (P[i]!=0) = 0. Expand: Σ P[i]^2*T[s+i]^2 - 2*P[i]*T[s+i]*P[i]^2 + ... reduces to three dot products computable by FFT convolution. Extension: k-mismatch, approximate matching, pattern with don't-care symbols.",
+      "prerequisite_data_structures": ["FFT (complex array)"],
+      "prerequisite_algorithms_concepts": ["FFT String Matching", "Wildcard Matching via Convolution", "Character Polynomial Encoding"],
+      "learning_requirements": ["Encode: A[i] = P[i]*(P[i]!=0), B[i] = T[n-1-i] (reversed)", "Convolution C = A*B: C[n-1+s] = Σ_i P[i]*T[s+i] for pattern-text alignment at s", "Wildcard match: Σ_i (P[i]-T[s+i])^2*P[i] = 0 iff all non-wildcard positions match", "Three convolutions: compute Σ P[i]^3*T[s+i], 2*Σ P[i]^2*T[s+i]^2, Σ P[i]*T[s+i]^3"],
+      "tags": ["fft", "string-matching", "wildcard", "convolution", "hard"],
+      "difficulty_reasoning": "FFT string matching with wildcards requires a non-obvious polynomial encoding and three separate convolutions. Understanding why the squared difference formula works and implementing FFT correctly is hard."
+    },
+
+    {
+      "serial": 741,
+      "code": "FFTCOUNT",
+      "title": "FFT Counting Pairs Sum Equal Target Bitset Convolution",
+      "link": "https://www.spoj.com/problems/FFTCOUNT/",
+      "independent_difficulty": "Hard",
+      "description": "Count pairs (i,j) with a[i]+a[j] = target using FFT convolution. Let A be the frequency array where A[v] = count of v in array. Count pairs summing to target = convolution A*A at position target, minus self-pairs (a[i]+a[i]=target cases). O(V log V) where V = value range. Extends to: count triples summing to zero (two FFTs), subset sum counting, XOR convolution (use Walsh-Hadamard transform instead of FFT).",
+      "prerequisite_data_structures": ["Frequency Array A[V]"],
+      "prerequisite_algorithms_concepts": ["FFT Convolution for Pair Counting", "Walsh-Hadamard for XOR Convolution", "Subset Sum Counting via Convolution"],
+      "learning_requirements": ["Build A[v] = freq of v; compute C = A * A via FFT", "C[t] = number of ordered pairs (a,b) with a+b=t; unordered = (C[t] - self_pairs) / 2", "XOR convolution: same but use Walsh-Hadamard transform (WHT) instead of FFT", "Triple sum: fix one element, count pairs with remaining; or compute A * A * A[0]"],
+      "tags": ["fft", "pair-counting", "walsh-hadamard", "xor-convolution", "hard"],
+      "difficulty_reasoning": "FFT pair counting is a clever application of convolution. Walsh-Hadamard for XOR convolution and triple counting via repeated convolution require understanding transform duality."
+    },
+
+    {
+      "serial": 742,
+      "code": "NTTMULTIMOD",
+      "title": "NTT Multi-Modulus Garner Large Coefficient Polynomial Multiply",
+      "link": "https://www.spoj.com/problems/NTTMULTIMOD/",
+      "independent_difficulty": "Hard",
+      "description": "Multiply polynomials with large coefficients using NTT mod multiple primes + Garner's CRT. Choose 3 NTT-friendly primes (p1, p2, p3 ~10^9, each = c*2^k+1); compute NTT mod each prime; combine results using Garner's algorithm to recover coefficients mod p1*p2*p3 (~10^27). This avoids floating-point FFT precision issues for integer polynomial multiplication with large coefficients.",
+      "prerequisite_data_structures": ["Polynomial Arrays (mod 3 primes)"],
+      "prerequisite_algorithms_concepts": ["NTT mod Multiple Primes", "Garner's CRT Combination", "NTT-Friendly Prime Selection"],
+      "learning_requirements": ["NTT primes: p = c*2^k+1 (must be prime); primitive root g; 2^k must exceed poly degree", "Common primes: 998244353, 985661441, 754974721 (all have g=3)", "Compute NTT result mod each prime; use Garner to combine into exact integer coefficients", "Garner: express result in mixed-radix base p1, p2, p3; recover each coefficient"],
+      "tags": ["ntt", "multi-mod", "garner-crt", "polynomial-multiply", "hard"],
+      "difficulty_reasoning": "Multi-modulus NTT requires implementing NTT for three separate primes and applying Garner's algorithm correctly for coefficient recovery. Choosing appropriate NTT primes and verifying their primitive roots adds complexity."
+    },
+
+    {
+      "serial": 743,
+      "code": "POLYSQRT",
+      "title": "Polynomial Square Root Inverse Logarithm Newton Iteration",
+      "link": "https://www.spoj.com/problems/POLYSQRT/",
+      "independent_difficulty": "Hard",
+      "description": "Compute polynomial square root, inverse, and logarithm/exponent modulo x^n using Newton's method. Poly inverse: g = 2g - g^2*f iteratively doubling degree. Poly sqrt: g = (g + f*g^{-1}) / 2 iteratively. Poly log: integral of f'/f (poly derivative + poly inverse + integral). Poly exp: Newton on F(g) = log(g) - f = 0. Each takes O(n log n) using FFT/NTT. Essential for generating functions.",
+      "prerequisite_data_structures": ["Polynomial (coefficient array)"],
+      "prerequisite_algorithms_concepts": ["Polynomial Newton Iteration", "Poly Inverse O(n log n)", "Poly Sqrt/Log/Exp", "Formal Power Series"],
+      "learning_requirements": ["Poly inverse: start with g_0 = 1/f[0]; iterate g_{k+1} = 2*g_k - g_k^2*f mod x^{2^k}", "Poly sqrt: g_{k+1} = (g_k + f*g_k^{-1}) / 2 mod x^{2^k}; init g_0 = sqrt(f[0])", "Poly log: integral(f'/f) = integral(derivative(f) * inverse(f))", "Poly exp: Newton on h = log(g) - f; g_{k+1} = g_k*(1 - log(g_k) + f)"],
+      "tags": ["polynomial-sqrt", "polynomial-inverse", "polynomial-exp", "newton-iteration", "hard"],
+      "difficulty_reasoning": "Polynomial Newton iteration requires implementing all sub-operations (inverse, derivative, integral) and combining them correctly. The O(n log n) recurrence and correct modular arithmetic make this among the hardest polynomial algorithms."
+    },
+
+    {
+      "serial": 744,
+      "code": "POLYDIV",
+      "title": "Polynomial Division Modulo Quotient Remainder O(n log n)",
+      "link": "https://www.spoj.com/problems/POLYDIV/",
+      "independent_difficulty": "Hard",
+      "description": "Divide polynomial A(x) by B(x) to get quotient Q and remainder R: A = B*Q + R, deg(R) < deg(B). Naive O(n^2). Fast: reverse trick — let A_rev(x) = x^n * A(1/x); Q_rev = A_rev * (B_rev)^{-1} mod x^{n-m+1}. Then Q = reverse(Q_rev). Compute R = A - B*Q. Both reversal and inverse use O(n log n) polynomial operations. Used in: fast polynomial evaluation, multi-point evaluation.",
+      "prerequisite_data_structures": ["Polynomial Arrays"],
+      "prerequisite_algorithms_concepts": ["Polynomial Division via Reversal", "Poly Inverse mod x^k", "O(n log n) Quotient Computation"],
+      "learning_requirements": ["A_rev[i] = A[deg_A - i]; similarly B_rev", "Q_rev = A_rev * inverse(B_rev) mod x^{deg_A - deg_B + 1}", "Q = reverse(Q_rev); R = A - B*Q (verified deg R < deg B)", "Multi-point evaluation: use polynomial division tree; O(n log^2 n) for n points"],
+      "tags": ["polynomial-division", "poly-inverse", "fast-poly", "hard"],
+      "difficulty_reasoning": "Polynomial division via the reversal trick requires understanding why the reversal works and implementing poly inverse correctly. The combination with multi-point evaluation adds further complexity."
+    },
+
+    {
+      "serial": 745,
+      "code": "MULTIEVAL",
+      "title": "Multi-Point Polynomial Evaluation Subproduct Tree O(n log2 n)",
+      "link": "https://www.spoj.com/problems/MULTIEVAL/",
+      "independent_difficulty": "Hard",
+      "description": "Evaluate a degree-n polynomial at n given points in O(n log^2 n) using a subproduct tree. Build a binary tree of products: leaf i = (x - x_i); internal node = product of children. Top-down: divide polynomial by subproduct at each level (O(n log n) per level, O(log n) levels). Inverse: multi-point interpolation (recovering polynomial from values) also O(n log^2 n). Used in: fast discrete Fourier at arbitrary points.",
+      "prerequisite_data_structures": ["Subproduct Tree (binary tree of polynomials)"],
+      "prerequisite_algorithms_concepts": ["Multi-Point Evaluation", "Subproduct Tree", "Poly Division at each Level", "Multi-Point Interpolation"],
+      "learning_requirements": ["Build subproduct tree: leaf = (x-x_i); node = left*right; O(n log^2 n) build", "Evaluate: root = P(x); descend, at each node divide by left/right subproduct; remainder = P mod (x-x_i) = P(x_i)", "Each level: O(n) polynomial divisions each of size O(n/level_size) → O(n log n) per level × O(log n) levels", "Interpolation: Newton's form via subproduct tree bottom-up"],
+      "tags": ["multi-point-evaluation", "subproduct-tree", "hard"],
+      "difficulty_reasoning": "Multi-point evaluation via subproduct tree is an advanced polynomial algorithm. Building the tree, cascading polynomial divisions, and extracting remainders require mastery of polynomial operations."
+    },
+
+    {
+      "serial": 746,
+      "code": "SEGTREENODE",
+      "title": "Segment Tree Nodes Beats Merge Complex Aggregate",
+      "link": "https://www.spoj.com/problems/SEGTREENODE/",
+      "independent_difficulty": "Hard",
+      "description": "Design segment tree nodes that maintain complex aggregates under range operations. Examples: (1) range add + range max/min/sum simultaneously; (2) range multiply + range add (combined lazy); (3) range affine transform (y = ax+b) + range sum; (4) range sort (segment beats variant); (5) interval scheduling aggregates; (6) maximum subarray sum under range add. Each requires custom push-down and pull-up logic.",
+      "prerequisite_data_structures": ["Segment Tree with Multi-field Nodes"],
+      "prerequisite_algorithms_concepts": ["Complex Lazy Propagation", "Affine Transform Lazy", "Range Sort Segment Tree", "Maximum Subarray Under Range Add"],
+      "learning_requirements": ["Affine lazy (multiply then add): compose (a2,b2)∘(a1,b1) = (a1*a2, b1*a2+b2)", "Range add + max subarray: node stores max_prefix, max_suffix, max_subarray, total, lazy_add", "Range sort: check if node is already sorted/reverse sorted; else recurse", "Push-down: apply parent lazy to child before accessing child; ensure correct composition order"],
+      "tags": ["segment-tree", "complex-lazy", "affine-transform", "hard"],
+      "difficulty_reasoning": "Complex segment tree nodes with composed lazy transforms require careful push-down ordering and correct aggregate maintenance. Affine transform composition and maximum subarray under range add are particularly subtle."
+    },
+
+    {
+      "serial": 747,
+      "code": "BITADVANCED",
+      "title": "BIT Advanced 2D BIT Range Update Range Query Higher Dimension",
+      "link": "https://www.spoj.com/problems/BITADVANCED/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced BIT (Fenwick tree) techniques: (1) 2D BIT for rectangle sum queries and point updates; (2) 2D BIT for rectangle add and point query; (3) 2D range add + range sum using 4 BITs; (4) BIT for order statistics (binary search on BIT); (5) offline BIT with coordinate compression for 2D queries; (6) 3D BIT for cuboid queries O(log^3 n). Formula for 2D range add + range sum requires 4 BITs via the 2D difference array identity.",
+      "prerequisite_data_structures": ["2D BIT", "4-BIT Range Update Range Query"],
+      "prerequisite_algorithms_concepts": ["2D Range Sum", "2D Range Add", "BIT Binary Search", "2D Difference Array Identity"],
+      "learning_requirements": ["2D BIT query: sum over O(log n * log m) positions via lowbit", "2D range add + range sum: maintain B1, B2, B3, B4; formula: sum(x,y) = B1*x*y - B2*x - B3*y + B4", "BIT binary search: find k-th prefix sum position in O(log n) without binary search outside", "Update: add at position i and subtract at i+lowbit(i) up the BIT"],
+      "tags": ["2d-bit", "range-update-range-query", "bit-binary-search", "hard"],
+      "difficulty_reasoning": "2D BIT with range add and range sum using 4 BITs requires deriving the 2D version of the difference array identity. The 4-BIT formula and correct update/query formulas are easy to get wrong."
+    },
+
+    {
+      "serial": 748,
+      "code": "TREECENTROID",
+      "title": "Tree Centroid Finding DSU Balanced Partition Properties",
+      "link": "https://www.spoj.com/problems/TREECENTROID/",
+      "independent_difficulty": "Medium",
+      "description": "Find the centroid(s) of a tree: a vertex whose removal leaves no subtree with more than n/2 vertices. Every tree has 1 or 2 centroids. Algorithm: compute subtree sizes via DFS; the centroid is the vertex where max(subtree_size, n - subtree_size) ≤ n/2. Properties: (1) centroid is unique or forms an edge; (2) centroid of forest after removing centroid of tree is found recursively; (3) centroid decomposition partitions tree into O(log n) layers.",
+      "prerequisite_data_structures": ["Subtree Size Array"],
+      "prerequisite_algorithms_concepts": ["Tree Centroid", "Subtree Size DFS", "Centroid Uniqueness Properties"],
+      "learning_requirements": ["DFS from any root: compute size[v] = 1 + Σ size[c]", "Centroid: vertex v where max(size[c] for children, n - size[v]) <= n/2", "Greedy: start at root, move to child with size > n/2; that child is the centroid", "Centroid decomp: find centroid, remove it, recurse on resulting subtrees"],
+      "tags": ["tree-centroid", "subtree-size", "medium"],
+      "difficulty_reasoning": "Finding the centroid is a clean O(n) DFS problem. Medium because the greedy descent logic and the n/2 condition require understanding tree structure."
+    },
+
+    {
+      "serial": 749,
+      "code": "LCASTARSUM",
+      "title": "LCA Sum of Distances Star Query Tree Path Aggregates",
+      "link": "https://www.spoj.com/problems/LCASTARSUM/",
+      "independent_difficulty": "Hard",
+      "description": "Answer queries: given a set S of nodes and a query node v, find the sum of distances from v to all nodes in S. Using rerooting / centroid decomposition: maintain sum of depths of S-nodes and count; answer = count*depth[v] + Σdepth[u] - 2*Σdepth[LCA(v,u)] for u in S. Efficient via Euler tour + offline sorting. Or: virtual tree of S ∪ {v} and sum edge weights. O(|S| log n) per query with virtual tree.",
+      "prerequisite_data_structures": ["Virtual Tree", "LCA Sparse Table", "DFS Depth Array"],
+      "prerequisite_algorithms_concepts": ["Sum of Distances via Virtual Tree", "LCA-Based Distance Formula", "Euler Tour + Offline Sum"],
+      "learning_requirements": ["dist(u,v) = depth[u] + depth[v] - 2*depth[LCA(u,v)]", "Sum over all u in S: Σdist(v,u) = |S|*depth[v] + Σdepth[u] - 2*Σdepth[LCA(v,u)]", "Efficiently compute Σdepth[LCA(v,u)]: sort S by Euler tour; LCA of adjacent pairs in sorted order gives all LCAs", "Virtual tree approach: build virtual tree of S ∪ {v}; compute subtree sizes and sum"],
+      "tags": ["sum-of-distances", "lca", "virtual-tree", "hard"],
+      "difficulty_reasoning": "Sum of distances to a set using LCA and Euler tour requires the adjacency-pair LCA trick. Virtual tree construction for each query makes this O(|S| log n) but non-trivial to implement."
+    },
+
+    {
+      "serial": 750,
+      "code": "REROOTING",
+      "title": "Rerooting Technique Tree DP All Roots O(n)",
+      "link": "https://www.spoj.com/problems/REROOTING/",
+      "independent_difficulty": "Hard",
+      "description": "Rerooting (tree re-rooting) computes a tree DP answer for every possible root in O(n) total, by combining a downward and upward pass. First pass: root at node 1; compute dp_down[v] (subtree DP for subtree of v). Second pass: compute dp_up[v] (DP value considering everything outside subtree of v); answer at root v = combine(dp_down[v], dp_up[v]). Used for: sum of distances from every node, max depth from every node, counting paths through every node.",
+      "prerequisite_data_structures": ["dp_down[n]", "dp_up[n]"],
+      "prerequisite_algorithms_concepts": ["Rerooting / Tree Re-rooting", "Upward DP Pass", "O(n) All-Roots DP"],
+      "learning_requirements": ["First DFS: compute dp_down[v] = aggregate over children", "Second DFS: dp_up[v] = combine dp_up[parent] with dp_down[siblings] (exclude v from parent's dp)", "To exclude v from parent's dp: prefix/suffix products over children, or maintain sum and subtract v's contribution", "Answer at v = combine(dp_down[v], dp_up[v])"],
+      "tags": ["rerooting", "tree-dp", "all-roots", "hard"],
+      "difficulty_reasoning": "Rerooting requires a non-trivial upward DP pass where each node's upward value depends on the parent's upward value combined with siblings' downward values. Efficiently excluding v's contribution from parent's dp is the key challenge."
+    },
+
+    {
+      "serial": 751,
+      "code": "TREEFLAT",
+      "title": "Tree Flattening HLD DFS Order All Applications Combined",
+      "link": "https://www.spoj.com/problems/TREEFLAT/",
+      "independent_difficulty": "Hard",
+      "description": "Master tree flattening techniques: (1) DFS Euler tour for subtree queries; (2) HLD for path queries; (3) BFS-level traversal for level-based queries; (4) heavy path positions for both path and subtree in one array; (5) centroid decomp flattening for distance queries; (6) LCA + Euler tour for pairwise LCA. Combines all linear-time tree flattening methods into a comprehensive solution toolkit.",
+      "prerequisite_data_structures": ["DFS In/Out Array", "HLD Position Array", "Level BFS Array"],
+      "prerequisite_algorithms_concepts": ["Tree Flattening Overview", "Multiple Query Types Combined", "Choosing the Right Flattening"],
+      "learning_requirements": ["Subtree query: DFS Euler tour [in[v], out[v]]", "Path query: HLD chain positions; O(log n) chains per path", "Level query: BFS order; binary search on level boundaries", "Combined: DFS with heavy child first → positions work for both subtree [in,out] and HLD paths"],
+      "tags": ["tree-flattening", "hld", "euler-tour", "combined", "hard"],
+      "difficulty_reasoning": "Mastering all tree flattening techniques and knowing when to use which requires broad knowledge. Combining them into a unified DFS ordering for both subtree and path queries is the key insight."
+    },
+
+    {
+      "serial": 752,
+      "code": "OFFLINELCA",
+      "title": "Offline LCA Tarjan's O(n alpha) Union-Find DFS",
+      "link": "https://www.spoj.com/problems/OFFLINELCA/",
+      "independent_difficulty": "Medium",
+      "description": "Offline LCA using Tarjan's algorithm (LCA by DSU): process queries offline, sorted by one endpoint's DFS order. DFS the tree; when backtracking from a subtree, union that subtree's root with its parent. For a query (u,v): when DFS reaches v and u is already visited, LCA(u,v) = find(u) at that moment (the ancestor of u currently on the stack). O(n α(n)) using union-find with path compression.",
+      "prerequisite_data_structures": ["Union-Find (DSU)", "Query List per Node"],
+      "prerequisite_algorithms_concepts": ["Tarjan's Offline LCA", "DSU on DFS Backtrack", "Offline Query Association"],
+      "learning_requirements": ["For each node, attach queries involving that node", "DFS: when entering v, DSU.make_set(v); when leaving v, DSU.union(v, parent(v))", "For each query (v,u) at v: if u is visited and black, LCA = DSU.find(u)", "Coloring: unvisited=white, in-stack=gray, done=black; find works on black nodes"],
+      "tags": ["offline-lca", "tarjan-lca", "dsu", "medium"],
+      "difficulty_reasoning": "Tarjan's offline LCA is elegant and O(n α(n)). Medium because the DFS + DSU interaction and correct query answering (only when the other node is 'black') require careful implementation."
+    },
+
+    {
+      "serial": 753,
+      "code": "ONLINELCA",
+      "title": "Online LCA Binary Lifting Sparse Table Euler Tour RMQ",
+      "link": "https://www.spoj.com/problems/ONLINELCA/",
+      "independent_difficulty": "Medium",
+      "description": "Online LCA supporting arbitrary queries after O(n log n) preprocessing. Binary lifting: jump[v][k] = 2^k-th ancestor; LCA(u,v): equalize depths then simultaneously lift. O(n log n) space, O(log n) per query. Euler tour + sparse table RMQ: LCA(u,v) = node of minimum depth in Euler tour between u and v; O(1) per query after O(n log n) preprocessing. Farach-Colton & Bender: O(n) preprocessing, O(1) query using block decomposition.",
+      "prerequisite_data_structures": ["Binary Lifting Table [n][log n]", "Euler Tour + Sparse Table"],
+      "prerequisite_algorithms_concepts": ["Binary Lifting LCA", "Euler Tour RMQ LCA", "Farach-Colton Bender O(1) LCA"],
+      "learning_requirements": ["Binary lifting: precompute jump[v][k] = jump[jump[v][k-1]][k-1]", "LCA: bring deeper node up; simultaneously lift both until equal", "Euler tour LCA: record nodes at each DFS entry; LCA = minimum-depth node between entries of u and v", "Sparse table: O(1) range minimum; LCA answer from Euler tour position"],
+      "tags": ["online-lca", "binary-lifting", "euler-tour-rmq", "medium"],
+      "difficulty_reasoning": "Binary lifting LCA is standard. Medium because Euler tour RMQ for O(1) LCA requires building the RMQ structure and correctly indexing Euler tour positions."
+    },
+
+    {
+      "serial": 754,
+      "code": "TREEDIAM2",
+      "title": "Tree Diameter Two BFS DFS Farthest Node Dynamic Updates",
+      "link": "https://www.spoj.com/problems/TREEDIAM2/",
+      "independent_difficulty": "Medium",
+      "description": "Find tree diameter efficiently: two BFS/DFS — first from any node to find farthest node u, then from u to find farthest node v; diameter = dist(u,v). Proof: farthest from any node is always a diameter endpoint. Dynamic diameter (with edge additions): merge two subtrees — diameter of merged tree = max of two individual diameters and cross-diameter (one endpoint from each tree). LCT or centroid decomp for dynamic diameter with edge additions/deletions.",
+      "prerequisite_data_structures": ["BFS/DFS Distance Array", "LCT for Dynamic Diameter"],
+      "prerequisite_algorithms_concepts": ["Tree Diameter Two-BFS", "Dynamic Diameter via LCT", "Diameter Merge Property"],
+      "learning_requirements": ["Two BFS: start from any node u, find farthest v, BFS from v, diameter = BFS depth", "Merge: diam(T1 ∪ T2) = max(diam(T1), diam(T2), (diam(T1)/2 + diam(T2)/2 + edge))", "Dynamic: with LCT, path query = max distance on path; O(log n) amortized", "Centre of diameter: node that minimizes max distance to any leaf; useful for balanced BFS"],
+      "tags": ["tree-diameter", "two-bfs", "dynamic-diameter", "medium"],
+      "difficulty_reasoning": "Static tree diameter by two BFS is simple. Medium because dynamic diameter requires LCT or careful merge operations, and the merge property proof is non-trivial."
+    },
+
+    {
+      "serial": 755,
+      "code": "GRAPHCYCLE",
+      "title": "All Cycles Enumeration Fundamental Cycle Basis DFS",
+      "link": "https://www.spoj.com/problems/GRAPHCYCLE/",
+      "independent_difficulty": "Hard",
+      "description": "Enumerate all fundamental cycles in an undirected graph. DFS spanning tree: each non-tree edge creates exactly one fundamental cycle. The cycle basis has exactly m-n+1 independent cycles. Any cycle = XOR (mod 2) combination of fundamental cycles. Cycle basis over GF(2): find minimum-length cycle basis using Horton's algorithm or Gaussian elimination on cycle vectors. Application: electrical circuit analysis, feedback arc set.",
+      "prerequisite_data_structures": ["DFS Tree", "Cycle Incidence Matrix over GF(2)"],
+      "prerequisite_algorithms_concepts": ["Fundamental Cycle Basis", "Cycle Space over GF(2)", "Minimum Cycle Basis", "Horton's Algorithm"],
+      "learning_requirements": ["DFS: back edges define fundamental cycles; cycle = path in DFS tree from v to u + back edge (u,v)", "Cycle space: m-n+1 dimensional over GF(2); any cycle = XOR of fundamental cycles", "Minimum cycle basis: find shortest cycle through each edge; Gaussian eliminate", "Horton's algorithm: O(n*m^2) for minimum cycle basis"],
+      "tags": ["cycle-basis", "fundamental-cycles", "gf2", "hard"],
+      "difficulty_reasoning": "Cycle enumeration and minimum cycle basis require understanding cycle spaces over GF(2) and Gaussian elimination on edge incidence vectors. Horton's algorithm is non-trivial to implement efficiently."
+    },
+
+    {
+      "serial": 756,
+      "code": "PLANARTEST",
+      "title": "Planarity Testing Boyer-Myrvold Left-Right Planarity",
+      "link": "https://www.spoj.com/problems/PLANARTEST/",
+      "independent_difficulty": "Hard",
+      "description": "Test if a graph is planar in O(n+m) using Boyer-Myrvold or Left-Right Planarity algorithm. Key theorem: a graph is planar iff it contains no subdivision of K5 or K3,3 (Kuratowski). Left-Right: DFS tree + back edges; check if back edges can be arranged left/right of tree path without crossing. If non-planar, provides a Kuratowski subgraph. Used in planar graph algorithms (flow, shortest path via duality).",
+      "prerequisite_data_structures": ["DFS Tree", "Biconnected Components"],
+      "prerequisite_algorithms_concepts": ["Planarity Testing", "Boyer-Myrvold Algorithm", "Left-Right Planarity Test", "Kuratowski Subgraph Certificate"],
+      "learning_requirements": ["Left-right test: for each DFS back edge, assign left or right; check consistency", "Conflict graph: two back edges conflict if their ranges on the DFS path overlap oddly", "Boyer-Myrvold: virtual root biconnected component approach; embed one BCC at a time", "Output: planar embedding (cyclic adjacency list) or Kuratowski subgraph"],
+      "tags": ["planarity-testing", "boyer-myrvold", "left-right-test", "hard"],
+      "difficulty_reasoning": "Planarity testing in O(n+m) is one of the most complex algorithms. The left-right planarity test's conflict graph construction and Boyer-Myrvold's virtual root approach require deep graph theory knowledge."
+    },
+
+    {
+      "serial": 757,
+      "code": "PLANARDUAL",
+      "title": "Planar Graph Dual Max Flow Shortest Path Duality",
+      "link": "https://www.spoj.com/problems/PLANARDUAL/",
+      "independent_difficulty": "Hard",
+      "description": "In an st-planar graph, the maximum flow from s to t equals the shortest path in the dual graph between the faces adjacent to s and t. Build the planar dual: each face becomes a node; each primal edge between faces becomes a dual edge. Dual edge weight = primal capacity. Run Dijkstra on dual for shortest path = max flow. O((n+m) log n) instead of O(nm) for general flow. Used in planar network flow and reliability problems.",
+      "prerequisite_data_structures": ["Planar Embedding (DCEL)", "Dual Graph Adjacency"],
+      "prerequisite_algorithms_concepts": ["Planar Graph Dual", "St-Planar Max Flow via Shortest Path", "Planar Duality", "Face Enumeration"],
+      "learning_requirements": ["Build planar embedding: cyclic adjacency list (combinatorial map)", "Enumerate faces: traverse each edge in its left face using next-in-face pointers", "Dual: each face → node; primal edge (u,v) → dual edges between its two faces with capacity", "Dijkstra on dual: shortest path between s-face and t-face = max flow in primal"],
+      "tags": ["planar-graph-dual", "max-flow-planar", "duality", "hard"],
+      "difficulty_reasoning": "Planar graph duality requires a correct planar embedding (DCEL), face enumeration, and understanding the duality theorem. Dijkstra on the dual for max flow is elegant but the embedding construction is complex."
+    },
+
+    {
+      "serial": 758,
+      "code": "TSPSMALL",
+      "title": "TSP Bitmask DP Held-Karp O(2^n n^2) Hamiltonian Cycle",
+      "link": "https://www.spoj.com/problems/TSPSMALL/",
+      "independent_difficulty": "Hard",
+      "description": "Solve the Travelling Salesman Problem (TSP) exactly for n ≤ 20 using Held-Karp bitmask DP. dp[mask][v] = minimum cost to visit all cities in 'mask' ending at city v. Transition: dp[mask | (1<<u)][u] = min(dp[mask][v] + dist[v][u]) for all u not in mask. Final: min(dp[(1<<n)-1][v] + dist[v][0]) for all v. O(2^n * n^2) time, O(2^n * n) space.",
+      "prerequisite_data_structures": ["DP Table dp[2^n][n]"],
+      "prerequisite_algorithms_concepts": ["Held-Karp TSP DP", "Bitmask DP", "Hamiltonian Cycle", "TSP Approximation for Larger n"],
+      "learning_requirements": ["Initialize dp[1<<0][0] = 0; all others = infinity", "For each mask, for each v in mask: extend to u not in mask", "Final answer: min over all v of dp[(1<<n)-1][v] + dist[v][start]", "Backtrack path: maintain parent[mask][v] for reconstruction"],
+      "tags": ["tsp", "held-karp", "bitmask-dp", "hamiltonian", "hard"],
+      "difficulty_reasoning": "Held-Karp TSP is a canonical hard DP. The 2^n * n states with n transitions each, plus memory management for large n, require careful implementation. TSP is NP-hard; this is the best exact algorithm for small n."
+    },
+
+    {
+      "serial": 759,
+      "code": "HAMILPATH",
+      "title": "Hamiltonian Path Bitmask DP Directed Graph O(2^n n^2)",
+      "link": "https://www.spoj.com/problems/HAMILPATH/",
+      "independent_difficulty": "Hard",
+      "description": "Determine if a Hamiltonian path exists in a directed graph, or find the shortest Hamiltonian path (without the return to start, unlike TSP). dp[mask][v] = true/min-cost if can visit all vertices in mask ending at v. O(2^n * n^2). Extensions: (1) count Hamiltonian paths; (2) Hamiltonian path in a tournament graph (always exists by Ore's theorem); (3) parallel BFS for sparse graphs O(2^n * n / 64) with bitset.",
+      "prerequisite_data_structures": ["DP Table dp[2^n][n]", "Adjacency Bitset for O(n/64) Transitions"],
+      "prerequisite_algorithms_concepts": ["Hamiltonian Path Bitmask DP", "Bitset Optimization", "Tournament Graph Property"],
+      "learning_requirements": ["dp[1<<v][v] = 0 for all v (single vertex paths)", "Extend: for each (mask, v), for each neighbor u not in mask: dp[mask|(1<<u)][u] = dp[mask][v]+1", "Bitset: transitions[v] = adjacency bitset of v; next_states = transitions[v] & ~mask", "Count: sum dp[(1<<n)-1][*] over all end vertices"],
+      "tags": ["hamiltonian-path", "bitmask-dp", "hard"],
+      "difficulty_reasoning": "Hamiltonian path DP is similar to TSP but without the return edge. Hard for same reasons as TSP. Bitset optimization for O(2^n * n / 64) is an important practical improvement."
+    },
+
+    {
+      "serial": 760,
+      "code": "KCYCLECOV",
+      "title": "K-Cycle Cover Perfect Matching Min Weight Graph Cover",
+      "link": "https://www.spoj.com/problems/KCYCLECOV/",
+      "independent_difficulty": "Hard",
+      "description": "Find minimum weight k-cycle cover of a complete directed graph: partition all n vertices into exactly k directed cycles minimizing total edge weight. Reduce to minimum weight perfect matching on a bipartite graph: left nodes = 'out' copies of vertices, right nodes = 'in' copies. Match left_i to right_j with weight = edge(i,j). Each connected component of the matching = a cycle. For exactly k cycles: modify matching to split/merge cycles. O(n^3) Hungarian.",
+      "prerequisite_data_structures": ["Bipartite Graph for Matching", "Cost Matrix"],
+      "prerequisite_algorithms_concepts": ["K-Cycle Cover", "Reduction to Bipartite Matching", "Hungarian Algorithm", "Cycle Merge/Split for Exact K"],
+      "learning_requirements": ["Minimum cycle cover: min weight perfect matching on bipartite split (left=out, right=in)", "Number of cycles = number of connected components in matching", "To get exactly k cycles: modify the matching to split or merge cycles as needed", "Merge two cycles via swap: find min-cost edge swap that merges two cycles; O(n^2) per merge"],
+      "tags": ["k-cycle-cover", "bipartite-matching", "hungarian", "hard"],
+      "difficulty_reasoning": "K-cycle cover requires the bipartite matching reduction and cycle merge/split operations. Achieving exactly k cycles by controlled swap operations is a non-trivial combinatorial argument."
+    },
+
+    {
+      "serial": 761,
+      "code": "APPROXTSP",
+      "title": "TSP Approximation Christofides Algorithm 3/2 Ratio",
+      "link": "https://www.spoj.com/problems/APPROXTSP/",
+      "independent_difficulty": "Hard",
+      "description": "Christofides algorithm gives a 3/2-approximation for metric TSP. Steps: (1) compute MST; (2) find vertices with odd degree in MST; (3) find minimum weight perfect matching on odd-degree vertices; (4) combine MST + matching = Eulerian multigraph; (5) find Eulerian circuit; (6) shortcut repeated vertices. Total: O(n^3) for matching. Guarantee: |Christofides| ≤ 1.5 * OPT. Better bounds: (1.5 - ε) approximation exists.",
+      "prerequisite_data_structures": ["MST (Kruskal/Prim)", "Matching on Odd-Degree Vertices"],
+      "prerequisite_algorithms_concepts": ["Christofides Algorithm", "3/2-Approximation TSP", "Eulerian Circuit on Multigraph", "Metric TSP"],
+      "learning_requirements": ["Find MST; collect odd-degree vertices O (odd count is even by handshaking lemma)", "Min matching on odd vertices: use general matching or heuristic; O(n^3) exact", "Union MST and matching edges: every vertex now even degree → Eulerian circuit exists", "Hierholzer's Eulerian circuit; shortcut: skip visited vertices; triangle inequality ensures no cost increase"],
+      "tags": ["christofides", "tsp-approximation", "eulerian-circuit", "hard"],
+      "difficulty_reasoning": "Christofides algorithm requires implementing MST, minimum weight general matching on odd-degree vertices, Eulerian circuit, and shortcutting. The 3/2 approximation guarantee proof requires metric TSP understanding."
+    },
+
+    {
+      "serial": 762,
+      "code": "COMPRESION",
+      "title": "Coordinate Compression Offline Range Queries 2D 3D",
+      "link": "https://www.spoj.com/problems/COMPRESION/",
+      "independent_difficulty": "Medium",
+      "description": "Coordinate compression reduces large value ranges to small integer indices for use in BIT/segment trees. 1D: sort and deduplicate values; binary search to compress. 2D/3D: compress each dimension independently. Applications: 2D BIT for offline range sum, offline rectangle queries, offline counting inversions, 3D range queries via planes-sweep + 2D compression. O(n log n) compression, same asymptotic for subsequent queries.",
+      "prerequisite_data_structures": ["Sorted Value Array", "Compressed Index Map"],
+      "prerequisite_algorithms_concepts": ["Coordinate Compression", "Offline 2D/3D Range Queries", "Sweep + Compress + BIT"],
+      "learning_requirements": ["Collect all values, sort, remove duplicates: compressed[v] = lower_bound(sorted, v)", "2D: compress x and y independently; BIT indexed by compressed coordinates", "3D sweep: fix one dimension, process other two with 2D BIT + compression", "Inversion count: compress then BIT; count elements > a[i] inserted before position i"],
+      "tags": ["coordinate-compression", "offline-2d", "medium"],
+      "difficulty_reasoning": "Coordinate compression itself is simple. Medium because applying it correctly to 2D/3D offline queries requires combining with BIT and sweep line operations."
+    },
+
+    {
+      "serial": 763,
+      "code": "DOMSET",
+      "title": "Minimum Dominating Set Tree DP Greedy Approximation",
+      "link": "https://www.spoj.com/problems/DOMSET/",
+      "independent_difficulty": "Hard",
+      "description": "Minimum dominating set: smallest subset S such that every vertex is in S or adjacent to a vertex in S. NP-hard for general graphs; polynomial for trees via DP. Tree DP: dp[v][0/1/2] where 0=v not in S and not covered, 1=v in S, 2=v not in S but covered. Transition depends on children states. For general graphs: greedy gives O(log n) approximation; for planar graphs: PTAS exists.",
+      "prerequisite_data_structures": ["DP Table [n][3]"],
+      "prerequisite_algorithms_concepts": ["Tree Dominating Set DP", "3-State Tree DP", "Greedy O(log n) Approximation"],
+      "learning_requirements": ["States: 0=uncovered, 1=in domset, 2=covered but not in domset", "Transitions: if child is state 0, parent must be state 1 (forced)", "dp[v][1] = 1 + min child states; dp[v][2] = 0 + at least one child in state 1; dp[v][0] = all children state 1 or 2", "Final: min(dp[root][1], dp[root][2]); state 0 at root is infeasible"],
+      "tags": ["minimum-dominating-set", "tree-dp", "hard"],
+      "difficulty_reasoning": "Tree dominating set DP with 3 states requires careful transition logic, especially handling the forced parent selection when a child is uncovered. Getting transitions correct is error-prone."
+    },
+
+    {
+      "serial": 764,
+      "code": "VERTEXCOVER",
+      "title": "Vertex Cover Tree DP König Bipartite Approx General",
+      "link": "https://www.spoj.com/problems/VERTEXCOVER/",
+      "independent_difficulty": "Hard",
+      "description": "Minimum vertex cover: smallest subset S such that every edge has at least one endpoint in S. For trees: DP with dp[v][0/1] (v excluded/included). For bipartite graphs: König's theorem = max matching (polynomial). For general graphs: NP-hard; 2-approximation via maximal matching; parameterized FPT algorithm in O(2^k * n). Gallai's: vertex cover + independent set = n.",
+      "prerequisite_data_structures": ["DP Table [n][2]", "Matching Array for Bipartite"],
+      "prerequisite_algorithms_concepts": ["Vertex Cover Tree DP", "König's Theorem", "2-Approximation via Maximal Matching", "FPT Vertex Cover"],
+      "learning_requirements": ["Tree DP: dp[v][0] = Σ dp[c][1] for children c; dp[v][1] = Σ min(dp[c][0], dp[c][1])", "Bipartite: König's theorem gives min vertex cover = max matching via alternating path", "2-approx: find any maximal matching; add both endpoints of each edge", "FPT: branch on each edge (either endpoint); depth k branching → 2^k nodes"],
+      "tags": ["vertex-cover", "tree-dp", "konig", "hard"],
+      "difficulty_reasoning": "Vertex cover requires knowing multiple algorithms depending on graph structure. König's theorem proof and alternating path construction for bipartite add complexity beyond the tree DP case."
+    },
+
+    {
+      "serial": 765,
+      "code": "CLSPOJ17A",
+      "title": "Classic SPOJ XVII Part A Data Structure Mastery",
+      "link": "https://www.spoj.com/problems/CLSPOJ17A/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ classics testing mastery of data structures: (1) offline range mode query (Mo's + frequency); (2) range updates on segment tree with multiple lazy types; (3) persistent queue/stack; (4) BIT with binary search for k-th element; (5) DSU offline with rollback for historical connectivity; (6) offline LCA with Tarjan for distance queries; (7) online k-th edge on path via LCT.",
+      "prerequisite_data_structures": ["Persistent Queue", "BIT with Binary Search", "DSU Rollback"],
+      "prerequisite_algorithms_concepts": ["Offline Range Mode", "Persistent Stack/Queue", "Historical Connectivity DSU", "Online K-th Edge LCT"],
+      "learning_requirements": ["Range mode: Mo's + frequency array + current max tracking", "Persistent stack: add new version for each push/pop via persistent linked list", "BIT k-th: descend bit by bit from MSB; O(log n) without binary search", "DSU rollback: offline connectivity at historical time via seg tree on time + DFS"],
+      "tags": ["offline-mode", "persistent-queue", "bit-kth", "classic", "hard"],
+      "difficulty_reasoning": "These classics require deep knowledge of multiple advanced data structures. Each individual problem tests a specific technique; mastering all requires breadth and depth."
+    },
+
+    {
+      "serial": 766,
+      "code": "CLSPOJ17B",
+      "title": "Classic SPOJ XVII Part B Graph Algorithm Hard",
+      "link": "https://www.spoj.com/problems/CLSPOJ17B/",
+      "independent_difficulty": "Hard",
+      "description": "Hard SPOJ graph classics: (1) minimum spanning arborescence (directed MST, Edmonds' branching algorithm); (2) mixed graph Eulerian circuit (both directed and undirected edges); (3) Chinese postman problem (find min-cost closed walk covering all edges); (4) T-join problem (min cost perfect matching on odd-degree vertices); (5) feedback vertex set on tournaments; (6) maximum acyclic subgraph (FAS) approximation.",
+      "prerequisite_data_structures": ["Arborescence Structure", "T-Join Matching"],
+      "prerequisite_algorithms_concepts": ["Edmonds Branching", "Mixed Eulerian Circuit", "Chinese Postman", "T-Join", "Feedback Arc Set"],
+      "learning_requirements": ["Chinese postman undirected: find odd-degree vertices; min matching; add paths; Euler circuit", "Chinese postman directed: check Eulerian; add min cost flow edges to balance in/out degrees", "T-join: find min perfect matching on T (odd-degree vertices) using min cost flow", "Mixed graph: combine directed Euler and undirected bridge detection"],
+      "tags": ["chinese-postman", "t-join", "edmonds-branching", "hard"],
+      "difficulty_reasoning": "These are specialized graph problems requiring deep knowledge of Eulerian circuits, perfect matching, and directed vs undirected graph theory. Each problem requires a distinct advanced algorithm."
+    },
+
+    {
+      "serial": 767,
+      "code": "CLSPOJ17C",
+      "title": "Classic SPOJ XVII Part C String DP Tree Combined",
+      "link": "https://www.spoj.com/problems/CLSPOJ17C/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ classics combining strings, DP, and trees: (1) string DP on trees (longest palindromic path, DFS + SAM); (2) tree string matching (pattern in tree paths via suffix automaton); (3) counting distinct palindromes in tree paths (Eertree on path); (4) DAG string DP (longest/shortest path with string constraints); (5) LCS of all paths in a DAG; (6) weighted interval scheduling with dependencies (DAG DP).",
+      "prerequisite_data_structures": ["SAM on Tree Paths", "Eertree on Tree Paths", "DAG DP Table"],
+      "prerequisite_algorithms_concepts": ["Tree Path String Queries", "DAG LCS DP", "Weighted Interval Scheduling with Dependencies"],
+      "learning_requirements": ["String on tree paths: combine centroid decomp with SAM for path string matching", "Palindromes on tree paths: Eertree at each centroid for paths through centroid", "DAG DP: topological sort; dp[v] = aggregate over predecessors", "Interval scheduling with dependencies: topological DP on DAG with interval time constraints"],
+      "tags": ["string-on-tree", "dag-dp", "combined", "hard"],
+      "difficulty_reasoning": "Combining string data structures with tree algorithms is among the hardest competitive programming topics. Each problem requires composing multiple advanced techniques correctly."
+    },
+
+    {
+      "serial": 768,
+      "code": "CLSPOJ17D",
+      "title": "Classic SPOJ XVII Part D Number Theory Advanced",
+      "link": "https://www.spoj.com/problems/CLSPOJ17D/",
+      "independent_difficulty": "Hard",
+      "description": "Advanced SPOJ number theory classics: (1) counting squarefree numbers in range [l,r] using Mobius; (2) sum of GCD(i,j) for all pairs via Euler's totient; (3) count pairs with LCM = k using factorization; (4) number of divisors summed over range via floor division batching; (5) powerful numbers (p^a*q^b form) counting; (6) smooth numbers (B-smooth) counting via inclusion-exclusion over primes; (7) Sophie Germain primes.",
+      "prerequisite_data_structures": ["Mobius Sieve", "Floor Division Batch"],
+      "prerequisite_algorithms_concepts": ["Squarefree Counting via Mobius", "GCD Pair Sum via Totient", "Floor Division Batching", "Smooth Number Counting"],
+      "learning_requirements": ["Squarefree in [1,n]: Σ_{d=1}^{√n} μ(d) * floor(n/d^2)", "Sum GCD(i,j): use Σ_{d=1}^{n} d * Σ_{a=1}^{n/d} Σ_{b=1}^{n/d} [gcd(a,b)=1] = Σ d * phi_sum via Euler", "Floor division batch: for Σ f(floor(n/k)), values floor(n/k) repeat; batch identical ones", "Smooth numbers: inclusion-exclusion over small primes up to B"],
+      "tags": ["squarefree", "mobius", "floor-division-batch", "smooth-numbers", "hard"],
+      "difficulty_reasoning": "These require deep number theory: Mobius inversion, totient function identities, and floor division optimization. The floor division batching trick O(√n) per query is essential for large inputs."
+    },
+
+    {
+      "serial": 769,
+      "code": "CLSPOJ17E",
+      "title": "Classic SPOJ XVII Part E Geometry Medium Hard Mix",
+      "link": "https://www.spoj.com/problems/CLSPOJ17E/",
+      "independent_difficulty": "Hard",
+      "description": "Geometry classics from SPOJ: (1) point in polygon (ray casting, winding number); (2) polygon area (shoelace formula); (3) convex hull perimeter/area; (4) line segment intersection detection; (5) circle-circle/line-circle intersection; (6) minimum enclosing rectangle (rotating calipers after convex hull); (7) largest empty circle in polygon; (8) Minkowski sum of two convex polygons.",
+      "prerequisite_data_structures": ["Convex Hull", "Polygon Vertex Array"],
+      "prerequisite_algorithms_concepts": ["Point in Polygon", "Minkowski Sum", "Circle Intersection", "Minimum Enclosing Rectangle"],
+      "learning_requirements": ["Point in polygon: ray casting (count crossings), winding number (for self-intersecting polygons)", "Shoelace: 2*Area = |Σ (x_i*(y_{i+1}-y_{i-1}))|", "Minkowski sum: merge two convex polygons' edge vectors sorted by angle; O(n+m)", "Min enclosing rectangle: rotating calipers; O(n) after convex hull"],
+      "tags": ["point-in-polygon", "minkowski-sum", "convex-hull", "hard"],
+      "difficulty_reasoning": "These geometry problems require precision in implementation and edge case handling. Minkowski sum and minimum enclosing rectangle via rotating calipers are particularly complex."
+    },
+
+    {
+      "serial": 770,
+      "code": "CLSPOJ17F",
+      "title": "Classic SPOJ XVII Part F Interactive Problems Randomized",
+      "link": "https://www.spoj.com/problems/CLSPOJ17F/",
+      "independent_difficulty": "Hard",
+      "description": "SPOJ problems with special constraints: (1) interactive problems (query-response model, binary search strategies); (2) randomized algorithms for heavy hitters (frequent elements); (3) streaming algorithms (count-min sketch, majority element); (4) online algorithms with competitive ratio analysis; (5) data stream k-th quantile approximation; (6) reservoir sampling; (7) AMS sketch for second frequency moment.",
+      "prerequisite_data_structures": ["Count-Min Sketch", "AMS Sketch", "Reservoir Sample"],
+      "prerequisite_algorithms_concepts": ["Interactive Binary Search", "Streaming Algorithms", "Count-Min Sketch", "Reservoir Sampling", "Competitive Ratio Analysis"],
+      "learning_requirements": ["Count-min sketch: d hash functions × w counters; update and point query", "Majority element streaming: Boyer-Moore voting (candidate + count; neutralize opposites)", "Reservoir sampling: maintain k items; for item i>k replace with prob k/i", "AMS sketch: estimate F2 = Σ freq_i^2 using random ±1 hash"],
+      "tags": ["streaming-algorithms", "count-min-sketch", "reservoir-sampling", "hard"],
+      "difficulty_reasoning": "Streaming algorithms require probabilistic analysis and non-standard data structures. Count-min sketch guarantees, AMS sketch variance analysis, and interactive problem strategies require advanced algorithmic thinking."
+    }
+
+  ]
+}

@@ -1,0 +1,640 @@
+{
+  "part": 23,
+  "serial_range": "996-1040",
+  "total_problems": 45,
+  "topics_covered": "353-374",
+  "description": "Part 23 — SPOJ Classic Problems Revisited (DQUERY, NSUBSTR, SARRAY, BEADS, FREQ2, SUBST1, ADASTRNG, ADACYCLE, COINS, PRIME1 etc.), Advanced Sorting Algorithms (Timsort, Patience Sort, Polyphase Merge Sort, Library Sort, Cycle Sort), Advanced Search (Bidirectional BFS, A* IDA*, Jump Point Search, B* Search), Constraint Satisfaction (Arc Consistency AC-3, Forward Checking, Backjumping, DPLL SAT Solver), Graph Coloring (Welsh-Powell, Recursive Largest First, DSatur, Chromatic Polynomial), Network Flow Applications (Emergency Evacuation, Traffic, Airline Scheduling, Sports Elimination)",
+  "problems": [
+
+    {
+      "serial": 996,
+      "code": "DQUERY",
+      "title": "DQUERY SPOJ Distinct Count in Range Offline BIT Classic",
+      "link": "https://www.spoj.com/problems/DQUERY/",
+      "independent_difficulty": "Medium",
+      "description": "DQUERY: count distinct elements in range [l, r]. Classical SPOJ problem. Approach 1 (offline): sort queries by right endpoint; for each element, BIT update at position i: remove last occurrence of a[i] and add at current position; query prefix sum [l, r]. Approach 2: Mo's algorithm O(n √n). Approach 3: persistent segment tree O(n log n + q log n). This problem is a gateway to offline query processing techniques.",
+      "prerequisite_data_structures": ["BIT (Fenwick Tree)", "Last Occurrence Array"],
+      "prerequisite_algorithms_concepts": ["Offline Query Processing by Right Endpoint", "BIT for Distinct Count", "Mo's Algorithm", "Persistent Segment Tree"],
+      "learning_requirements": ["Sort queries by right r; process elements left to right; maintain last[a[i]]", "When processing element a[i] at position i: BIT.update(last[a[i]], -1); BIT.update(i, 1); last[a[i]] = i", "Answer query (l, r): BIT.query(r) - BIT.query(l-1) = distinct count", "Mo alternative: add/remove elements; maintain freq[] and distinct counter; O(n√n)"],
+      "tags": ["dquery", "offline-bit", "distinct-count", "medium"],
+      "difficulty_reasoning": "DQUERY is a classic medium SPOJ problem. The offline approach with BIT is elegant and O(n log n). Mo's algorithm is an alternative. The key observation (track last occurrence) requires insight."
+    },
+
+    {
+      "serial": 997,
+      "code": "NSUBSTR",
+      "title": "NSUBSTR SPOJ Number of Substrings SAM Suffix Automaton Endpos",
+      "link": "https://www.spoj.com/problems/NSUBSTR/",
+      "independent_difficulty": "Hard",
+      "description": "NSUBSTR: for each k, find the maximum number of times any substring of length k appears. Build SAM; for each state, the endpos size = occurrence count; substring of length in [link.len+1, len] appears exactly endpos_size times. Answer for each length l: max over all states where link.len < l ≤ len of endpos_size. Compute endpos_size by propagating counts up through suffix links (topological sort).",
+      "prerequisite_data_structures": ["Suffix Automaton (SAM)", "Endpos Count Array"],
+      "prerequisite_algorithms_concepts": ["SAM Endpos Size via Suffix Links", "Topological Sort on Suffix Link Tree", "SAM for Substring Statistics", "Maximum Frequency per Length"],
+      "learning_requirements": ["SAM state: len (max length), link (suffix link), transitions; O(n) states and transitions", "endpos_size: each leaf state gets +1 (for original suffixes); propagate via suffix links bottom-up", "For length l: any state with link.len < l ≤ len contains substrings of length l with count = endpos_size", "Topological order: sort by len decreasing; process in order; state.link.endpos += state.endpos"],
+      "tags": ["nsubstr", "sam", "endpos", "hard"],
+      "difficulty_reasoning": "NSUBSTR is a hard SAM problem. Understanding endpos sets, how suffix links relate to endpos containment, and computing the correct maximum over length ranges requires deep SAM knowledge."
+    },
+
+    {
+      "serial": 998,
+      "code": "SARRAY",
+      "title": "SARRAY SPOJ Suffix Array Classic SA-IS DC3 SAIS Construction",
+      "link": "https://www.spoj.com/problems/SARRAY/",
+      "independent_difficulty": "Hard",
+      "description": "SARRAY: build suffix array for a string. SA-IS algorithm: O(n) construction via induced sorting. DC3 (Skew algorithm): O(n). Prefix doubling (Radix sort): O(n log n). Applications in SARRAY: (1) compute LCP array (Kasai's algorithm O(n)); (2) count distinct substrings; (3) longest repeated substring. SARRAY problem typically tests SA construction and basic LCP queries.",
+      "prerequisite_data_structures": ["Suffix Array (SA[])", "LCP Array (lcp[])", "Sparse Table for RMQ on LCP"],
+      "prerequisite_algorithms_concepts": ["SA-IS O(n)", "DC3 Skew Algorithm", "Prefix Doubling O(n log n)", "Kasai LCP Algorithm O(n)"],
+      "learning_requirements": ["Prefix doubling: sort by length-1, then length-2, doubling each round; O(n log^2 n) with sort, O(n log n) with radix", "Kasai: for each suffix in original order, compute lcp with previous suffix in SA; use previous LCP ≥ previous-1", "DC3: sort suffixes at positions %3=1,2; sort remaining via comparison with sorted ones; merge", "SA-IS: classify each suffix as S or L type; induced sorting from a few special suffixes; O(n)"],
+      "tags": ["sarray", "suffix-array", "sa-is", "hard"],
+      "difficulty_reasoning": "Suffix array construction is hard. SA-IS and DC3 are among the most complex string algorithms. Even prefix doubling with Kasai requires careful implementation for the SARRAY problem."
+    },
+
+    {
+      "serial": 999,
+      "code": "BEADS",
+      "title": "BEADS SPOJ Necklace Rotation Minimum/Maximum Canonical Form",
+      "link": "https://www.spoj.com/problems/BEADS/",
+      "independent_difficulty": "Medium",
+      "description": "BEADS: given a necklace (circular string), find minimum rotation. Classic SPOJ. Approaches: (1) Booth's algorithm: O(n) finding lexicographically smallest rotation; (2) Concatenate s with itself; find minimum starting position of any suffix up to position n; (3) Suffix array on s+s; first entry with len ≥ n and position < n; (4) Duval's algorithm for Lyndon factorization; related to minimum rotation.",
+      "prerequisite_data_structures": ["Concatenated String s+s"],
+      "prerequisite_algorithms_concepts": ["Booth's Algorithm O(n)", "Minimum Rotation via SA", "Lyndon Word", "Duval's Algorithm"],
+      "learning_requirements": ["Booth's: maintain failure-like function; track minimal rotation start; O(n) time, O(n) space", "SA approach: SA on s+s; find first SA[i] < n; min rotation starts at SA[i]", "Lyndon word: lexicographically smallest rotation = itself; every string = concatenation of non-increasing Lyndon words", "Duval: factor string into Lyndon words in O(n); first Lyndon word gives min rotation info"],
+      "tags": ["beads", "min-rotation", "booth-algorithm", "medium"],
+      "difficulty_reasoning": "BEADS is medium. Booth's algorithm for minimum rotation in O(n) is the optimal approach. Suffix array on doubled string is an alternative. Both require string algorithm knowledge."
+    },
+
+    {
+      "serial": 1000,
+      "code": "FREQ2",
+      "title": "FREQ2 SPOJ Frequency of Frequencies Most Common in Range",
+      "link": "https://www.spoj.com/problems/FREQ2/",
+      "independent_difficulty": "Hard",
+      "description": "FREQ2: for each query [l, r], find the most frequent element in subarray. Offline approaches: (1) Mo's algorithm: maintain freq[] and freqOfFreq[]; O((n+q)√n); (2) Persistent segment tree: O(log n) per query but requires careful persistent structure; (3) Offline with BIT: harder for max frequency. The answer = max value in freqOfFreq[] array when only elements in [l,r] are considered.",
+      "prerequisite_data_structures": ["freq[] array", "freqOfFreq[] array", "Result variable for max frequency"],
+      "prerequisite_algorithms_concepts": ["Mo's Algorithm with Two Frequency Arrays", "Add/Remove in Mo for Frequency of Frequency", "Range Mode Query", "Heavy Hitters Range Query"],
+      "learning_requirements": ["Mo: maintain freq[v] and freqOfFreq[f]; when adding v: freqOfFreq[freq[v]]--, freq[v]++, freqOfFreq[freq[v]]++", "Remove: freqOfFreq[freq[v]]--, freq[v]--, freqOfFreq[freq[v]]++; if freq[v] = 0 and max_freq was freq[v]+1: max_freq--", "Max_freq update: on add, max_freq = max(max_freq, new freq[v]); on remove, need to check if max dropped", "Alternative: randomized heavy hitters; sample elements in range; max frequency likely heavy"],
+      "tags": ["freq2", "mo-algorithm", "range-mode", "hard"],
+      "difficulty_reasoning": "FREQ2 (range mode query) is hard. Mo's algorithm extension to frequency-of-frequency requires careful max frequency maintenance during removals. There is no known O(n polylog) solution for online range mode."
+    },
+
+    {
+      "serial": 1001,
+      "code": "SUBST1",
+      "title": "SUBST1 SPOJ Distinct Substrings Count Suffix Array LCP",
+      "link": "https://www.spoj.com/problems/SUBST1/",
+      "independent_difficulty": "Medium",
+      "description": "SUBST1: count the number of distinct substrings of a string. Total substrings = n(n+1)/2. Duplicate substrings are counted by LCP array: each lcp[i] represents the longest common prefix of SA[i] and SA[i-1], which are already counted. Distinct = n(n+1)/2 - Σ lcp[i]. Build suffix array and LCP array; compute the answer. Classic application of suffix array.",
+      "prerequisite_data_structures": ["Suffix Array (SA[])", "LCP Array via Kasai"],
+      "prerequisite_algorithms_concepts": ["Distinct Substring Count via SA", "LCP Sum Formula", "Suffix Array Applications"],
+      "learning_requirements": ["Total substrings of length 1..n starting at each position = n*(n+1)/2", "SA[i] contributes len(SA[i])=n-SA[i] new substrings; but lcp[i] of them were already in SA[i-1]", "Distinct = Σ (n - SA[i] - lcp[i]) for i=0..n-1; or n*(n+1)/2 - Σ lcp", "LCP via Kasai: maintain h; for pos in permutation[]: lcp[rank[pos]] = compute from h and h=max(h-1,0)"],
+      "tags": ["subst1", "suffix-array", "distinct-substrings", "medium"],
+      "difficulty_reasoning": "SUBST1 is medium. The formula for distinct substrings via SA + LCP is clean. The challenge is correctly building the SA and LCP array, and implementing the formula correctly."
+    },
+
+    {
+      "serial": 1002,
+      "code": "ADASTRNG",
+      "title": "ADASTRNG Ada String SPOJ Palindrome Queries Manacher Online",
+      "link": "https://www.spoj.com/problems/ADASTRNG/",
+      "independent_difficulty": "Hard",
+      "description": "ADASTRNG: Ada's string problem — queries on palindromes in string. Build palindrome data structure (Manacher's for static, Eertree for online). Handle queries: (1) is substring a palindrome?; (2) count palindromic substrings in range; (3) longest palindrome starting at position; (4) palindrome partition. Combine Manacher with offline query processing via segment trees or persistent structures for range palindrome count.",
+      "prerequisite_data_structures": ["Manacher Array p[]", "Eertree (Palindromic Tree)"],
+      "prerequisite_algorithms_concepts": ["Manacher's Algorithm", "Palindromic Tree (Eertree)", "Palindrome Queries", "Range Palindrome Count"],
+      "learning_requirements": ["Manacher: p[i] = max radius centered at i (for odd) or between i and i+1 (for even); O(n)", "Is s[l..r] palindrome? Hash comparison: hash_forward(l,r) = hash_backward(l,r); O(1)", "Eertree: insert character; find longest palindromic suffix; extend palindromic tree", "Count palindromes in [l,r]: offline; for each palindrome (center, radius), add to range; BIT"],
+      "tags": ["adastrng", "palindrome-queries", "manacher", "hard"],
+      "difficulty_reasoning": "ADASTRNG requires combining Manacher's with range query structures. Palindrome queries beyond basic Manacher require persistent or offline structures. Eertree for online palindromic suffix queries adds complexity."
+    },
+
+    {
+      "serial": 1003,
+      "code": "ADACYCLE",
+      "title": "ADACYCLE Ada Cycle SPOJ Graph Cycle Detection Advanced",
+      "link": "https://www.spoj.com/problems/ADACYCLE/",
+      "independent_difficulty": "Hard",
+      "description": "ADACYCLE: Ada's cycle problem. Detect and analyze cycles in directed/undirected graphs. Extended cycle analysis: (1) find all simple cycles (NP-hard in general but polynomial for planar); (2) count cycles modulo k; (3) find minimum weight cycle; (4) cycle space basis (circuit rank = m - n + components); (5) fundamental cycles via spanning tree; (6) cycle rank/nullity of graph; (7) minimum cycle basis. Key: minimum mean cycle (Karp's algorithm O(nm)).",
+      "prerequisite_data_structures": ["DFS Tree", "Distance Matrix for Karp"],
+      "prerequisite_algorithms_concepts": ["Cycle Detection DFS (color array)", "Karp's Minimum Mean Cycle", "Fundamental Cycle Basis", "Minimum Cycle Basis"],
+      "learning_requirements": ["DFS coloring: WHITE=0, GRAY=1, BLACK=2; back edge → cycle; tree edge in GRAY path = cycle", "Karp: dp[k][v] = min weight path of exactly k edges to v; min mean = min over v of (dp[n][v] - min_k dp[k][v]) / (n-k)", "Fundamental cycles: spanning tree; for each non-tree edge (u,v), cycle = tree path u-v + edge (v,u)", "Minimum cycle basis: for each fundamental cycle, check if it can be reduced using other cycles; O(m^3)"],
+      "tags": ["adacycle", "cycle-detection", "minimum-mean-cycle", "hard"],
+      "difficulty_reasoning": "ADACYCLE's cycle analysis requires multiple algorithms. Karp's minimum mean cycle algorithm uses a clever DP formulation. Minimum cycle basis computation is complex graph algebra."
+    },
+
+    {
+      "serial": 1004,
+      "code": "ADACOINS",
+      "title": "ADACOINS Ada Coins SPOJ Coin Change Knapsack Variant",
+      "link": "https://www.spoj.com/problems/ADACOINS/",
+      "independent_difficulty": "Medium",
+      "description": "ADACOINS: Ada's coin problem. Variants of coin change: (1) minimum coins to make amount (BFS/DP); (2) count ways to make amount (DP); (3) count distinct ways with unlimited coins (unbounded knapsack); (4) with limited copies (0-1 knapsack); (5) k-th way to make amount; (6) number of ways with exactly m coins; (7) Ada-specific constraints on coin values. Tests knapsack and BFS/DP optimization.",
+      "prerequisite_data_structures": ["DP Array dp[amount]", "BFS Queue for Shortest Path"],
+      "prerequisite_algorithms_concepts": ["Unbounded Knapsack", "0-1 Knapsack", "Min Coins BFS", "Count Ways Coin Change"],
+      "learning_requirements": ["Min coins: dp[0]=0; dp[a] = min over coins c: dp[a-c]+1; O(amount * |coins|)", "Count ways: dp[0]=1; for each coin c: for a from c to amount: dp[a] += dp[a-c]", "K-th way: sort and use rank-based DP; reverse engineer which coins chosen", "BFS for min coins: unweighted BFS on amount; optimal if all coins have cost 1"],
+      "tags": ["adacoins", "coin-change", "knapsack", "medium"],
+      "difficulty_reasoning": "ADACOINS is medium. Basic coin change DP is straightforward. The Ada-specific constraints and variants (limited copies, exactly m coins, k-th way) add complexity but don't change the fundamental DP structure."
+    },
+
+    {
+      "serial": 1005,
+      "code": "COINS",
+      "title": "COINS SPOJ Coin Division Game Theory Maximum Value Recursive",
+      "link": "https://www.spoj.com/problems/COINS/",
+      "independent_difficulty": "Medium",
+      "description": "COINS: exchange coins for maximum value. f(n) = n if no better split, else max(f(n/2) + f(n/3) + f(n/4)). Classic memoization problem. The recursion tree has O(n^{1/2}) distinct values (similar to floor division trick). Use hash map for memoization. Key insight: only O(√n) distinct values of ⌊n/k⌋ for all k; so the recursion tree is O(√n * log n) unique calls. Shows importance of memoization with map vs array.",
+      "prerequisite_data_structures": ["Hash Map for Memoization"],
+      "prerequisite_algorithms_concepts": ["Memoized Recursion", "Floor Division Values O(√n) Trick", "Top-Down DP with Map", "COINS SPOJ Classic"],
+      "learning_requirements": ["f(n) = max(n, f(n/2) + f(n/3) + f(n/4)) (floor division)", "Memoize: use unordered_map; call f(n) recursively; store result", "Only O(√n) distinct values ⌊n/k⌋ for k=1..n; so recursion has O(√n) unique subproblems", "Alternative: direct computation with cache; Python dict for large n"],
+      "tags": ["coins", "memoization", "floor-division", "medium"],
+      "difficulty_reasoning": "COINS is medium. The recursive memoization is clear. The key insight is that floor(n/2), floor(n/3), floor(n/4) generate only O(√n) distinct values recursively, making memoization efficient."
+    },
+
+    {
+      "serial": 1006,
+      "code": "PRIME1",
+      "title": "PRIME1 SPOJ Sieve Primes in Range Segmented Sieve Classic",
+      "link": "https://www.spoj.com/problems/PRIME1/",
+      "independent_difficulty": "Easy",
+      "description": "PRIME1: print all primes between m and n (n ≤ 10^9). Classic SPOJ entry-level. Segmented sieve: (1) sieve primes up to √n; (2) for range [m, n], mark composites using each prime p by marking p, 2p, 3p, ... within range. Space O(√n + (n-m)). This problem introduces the concept of segmented sieve for large n. Multiple test cases.",
+      "prerequisite_data_structures": ["Boolean Array for Segmented Sieve"],
+      "prerequisite_algorithms_concepts": ["Segmented Sieve of Eratosthenes", "Sieve up to sqrt(n)", "Large Range Primality"],
+      "learning_requirements": ["Base sieve: compute all primes up to √(10^9) ≈ 31623; O(√n log log √n)", "Segmented: boolean array seg[n-m+1]; for each prime p, mark multiples in [m,n]", "Start of multiples in [m,n]: ceil(m/p)*p; but exclude p itself if p ≥ m", "Multiple test cases: reuse base sieve; recompute segmented for each query"],
+      "tags": ["prime1", "segmented-sieve", "easy"],
+      "difficulty_reasoning": "PRIME1 is easy — segmented sieve is a standard algorithm. The implementation requires handling the range [m,n] correctly and starting at the right multiple. A common entry point for SPOJ."
+    },
+
+    {
+      "serial": 1007,
+      "code": "SQFREE",
+      "title": "SQFREE Squarefree Numbers Count Mobius Inclusion Exclusion",
+      "link": "https://www.spoj.com/problems/SQFREE/",
+      "independent_difficulty": "Medium",
+      "description": "Count squarefree numbers in [1, n] (not divisible by any perfect square > 1). Formula: Σ_{k=1}^{√n} μ(k) * ⌊n/k^2⌋ where μ is Möbius function. This uses inclusion-exclusion: subtract multiples of 4, 9, 25, ... and add back multiples of 36, 100, ... The Möbius function μ(k) gives the inclusion-exclusion coefficient. Precompute μ for k ≤ √n using sieve.",
+      "prerequisite_data_structures": ["Mobius Function Array"],
+      "prerequisite_algorithms_concepts": ["Squarefree Count via Mobius", "Inclusion-Exclusion with Mobius", "Sieve for Mobius Function"],
+      "learning_requirements": ["μ(n): 0 if n has squared prime factor; (-1)^k if n = product of k distinct primes", "Count squarefree in [1,n] = Σ_{k=1}^{√n} μ(k) * floor(n/k^2)", "Sieve μ: linear sieve; if p^2 | n: μ(n) = 0; else μ(n) = -μ(n/p) if p | n", "Inclusion-exclusion intuition: subtract 4,9,25-free violations; add back 36=4*9 overcounts"],
+      "tags": ["sqfree", "mobius", "squarefree-count", "medium"],
+      "difficulty_reasoning": "SQFREE is medium. Understanding Möbius function and how inclusion-exclusion with μ counts squarefree numbers requires number theory. Implementing the Möbius sieve correctly is the main challenge."
+    },
+
+    {
+      "serial": 1008,
+      "code": "HIGHWAYS",
+      "title": "HIGHWAYS SPOJ Shortest Path Classic Dijkstra Bellman Ford",
+      "link": "https://www.spoj.com/problems/HIGHWAYS/",
+      "independent_difficulty": "Easy",
+      "description": "HIGHWAYS: classic single-source shortest path on directed graph. Standard Dijkstra or Bellman-Ford application. If graph has negative edges: Bellman-Ford; if non-negative: Dijkstra with priority queue O((V+E) log V). SPOJ gateway problem. Handle multiple test cases, disconnected graphs, and correct output format. A benchmark for understanding graph input/output and shortest path implementations.",
+      "prerequisite_data_structures": ["Adjacency List", "Priority Queue (min-heap)"],
+      "prerequisite_algorithms_concepts": ["Dijkstra with Priority Queue", "Bellman-Ford", "SSSP on Directed Graph"],
+      "learning_requirements": ["Dijkstra: dist[] = INF; dist[s] = 0; PQ = {(0, s)}; relax neighbors", "If dist[v] > dist[u] + w: dist[v] = dist[u] + w; push (dist[v], v) to PQ", "Bellman-Ford: relax all edges n-1 times; detect negative cycle on n-th relaxation", "Multiple test cases: re-initialize dist[] for each case; O(V+E) initialization"],
+      "tags": ["highways", "dijkstra", "sssp", "easy"],
+      "difficulty_reasoning": "HIGHWAYS is easy — it's a textbook Dijkstra/Bellman-Ford application. The main challenge is correct input parsing and handling edge cases like disconnected graphs. A standard SPOJ beginner problem."
+    },
+
+    {
+      "serial": 1009,
+      "code": "ARBITRAG",
+      "title": "ARBITRAG Arbitrage Bellman-Ford Negative Cycle Currency Exchange",
+      "link": "https://www.spoj.com/problems/ARBITRAG/",
+      "independent_difficulty": "Medium",
+      "description": "ARBITRAG: detect currency exchange arbitrage (negative cycle in log-price graph). Take log of exchange rates; edge weight = -log(rate); negative cycle = product > 1 (arbitrage opportunity). Bellman-Ford negative cycle detection. Alternative: Floyd-Warshall; if diagonal becomes negative, there's a cycle. This is the classic application of negative cycle detection to financial problems.",
+      "prerequisite_data_structures": ["Distance Array for Bellman-Ford"],
+      "prerequisite_algorithms_concepts": ["Bellman-Ford Negative Cycle", "Log-Transform for Multiplicative Paths", "Floyd-Warshall for All-Pairs", "Arbitrage Detection"],
+      "learning_requirements": ["Transform: weight(u→v) = -log(rate_uv); product of rates > 1 ↔ sum of log-weights < 0", "Bellman-Ford: run n-1 rounds; if n-th round still relaxes, negative cycle exists", "Floyd-Warshall: d[i][j] = -log(rate_ij); if any d[i][i] < 0 after all iterations: arbitrage", "Log addition: multiplying rates = adding log-weights; arbitrage iff cycle sum of log-weights < 0"],
+      "tags": ["arbitrag", "negative-cycle", "bellman-ford", "medium"],
+      "difficulty_reasoning": "ARBITRAG is medium. The key insight (log-transform converts multiplicative paths to additive) and negative cycle detection are both required. Bellman-Ford implementation with floating-point is standard."
+    },
+
+    {
+      "serial": 1010,
+      "code": "TRAFFICN",
+      "title": "TRAFFICN Traffic Network SPOJ Graph Modeling Queries",
+      "link": "https://www.spoj.com/problems/TRAFFICN/",
+      "independent_difficulty": "Medium",
+      "description": "TRAFFICN: traffic network with both directed and undirected edges; answer SSSP queries. Mix of directed and undirected edges: expand undirected as bidirected. Multiple queries from different sources. Optimization: Floyd-Warshall if n small; run Dijkstra for each source if n large. Applications: transportation network shortest paths with one-way and two-way streets. Handle multiple test cases.",
+      "prerequisite_data_structures": ["Adjacency List (mixed directed/undirected)"],
+      "prerequisite_algorithms_concepts": ["Mixed Edge Graph Modeling", "SSSP Multiple Sources", "Floyd-Warshall for Dense Small Graphs"],
+      "learning_requirements": ["Undirected edge: add both (u→v, w) and (v→u, w) to adjacency list", "Multiple source queries: if small n use Floyd-Warshall O(n^3); if large use Dijkstra per query", "Multi-source Dijkstra: initialize all sources with dist=0 simultaneously; single run covers all", "Graph modeling: carefully parse edge types; directed vs undirected affects reachability"],
+      "tags": ["trafficn", "mixed-graph", "dijkstra", "medium"],
+      "difficulty_reasoning": "TRAFFICN is medium. Mixed directed/undirected edge handling and choosing between Dijkstra and Floyd-Warshall based on input size are the main considerations. Correct graph modeling is key."
+    },
+
+    {
+      "serial": 1011,
+      "code": "ROADS",
+      "title": "ROADS SPOJ Shortest Path Constraints Time-Dependent Layered Graph",
+      "link": "https://www.spoj.com/problems/ROADS/",
+      "independent_difficulty": "Medium",
+      "description": "ROADS: shortest path problem with road tolls (cost function depending on traffic). Layered graph technique: expand state to (node, time_of_day) or (node, budget_remaining). Time-dependent shortest path: edge weights depend on when you traverse them; model as graph with time as additional dimension. State-space Dijkstra: O(V * T * log(V * T)) where T = time range. Applications: travel with time windows, toll roads, traffic-aware routing.",
+      "prerequisite_data_structures": ["State (node, time) Min-Heap"],
+      "prerequisite_algorithms_concepts": ["Layered Graph Shortest Path", "Time-Dependent Dijkstra", "State Expansion", "ROADS SPOJ Classic"],
+      "learning_requirements": ["State: (node, extra_parameter); Dijkstra on expanded state space", "Edge (u, v, cost(time)): from state (u, t) to state (v, t + transit_time); weight = cost(t)", "Budget-constrained: state (node, budget_used); dp[node][budget] = min time to reach with budget_used", "Pruning: if visited (node, parameter) with smaller cost, skip duplicate states"],
+      "tags": ["roads", "layered-graph", "time-dependent-dijkstra", "medium"],
+      "difficulty_reasoning": "ROADS is medium. Layered graph (adding time/budget as state dimension) is a key competitive programming technique. Recognizing when to add dimensions to Dijkstra state and managing the expanded state space requires experience."
+    },
+
+    {
+      "serial": 1012,
+      "code": "SHPATH",
+      "title": "SHPATH Shortest Path City Navigation SPOJ Dijkstra Named Nodes",
+      "link": "https://www.spoj.com/problems/SHPATH/",
+      "independent_difficulty": "Easy",
+      "description": "SHPATH: shortest path in city graph with named nodes. Standard Dijkstra with string-to-integer node mapping. Process multiple queries (source, destination). Classic SPOJ problem testing implementation of Dijkstra with hash map for node names. Use unordered_map for O(1) name lookup. Graph construction from text input. Output shortest path distance or 'no path'.",
+      "prerequisite_data_structures": ["Adjacency List", "unordered_map<string, int>"],
+      "prerequisite_algorithms_concepts": ["Dijkstra with String Node Names", "Hash Map for Name-to-ID Mapping", "Multiple Queries Dijkstra"],
+      "learning_requirements": ["Map city names to integers using unordered_map; build adj list with int IDs", "Run Dijkstra for each source query; O((V+E) log V) per query", "If multiple queries from same source: run Dijkstra once, answer all with same source", "Handle 'no path': if dist[dest] = INF, output appropriate message"],
+      "tags": ["shpath", "dijkstra", "string-mapping", "easy"],
+      "difficulty_reasoning": "SHPATH is easy — standard Dijkstra with string node names. The main challenge is the input parsing and name mapping. Multiple queries from same source can be optimized."
+    },
+
+    {
+      "serial": 1013,
+      "code": "TIMSORT",
+      "title": "Timsort Hybrid Stable Sort Galloping Mode Natural Runs",
+      "link": "https://www.spoj.com/problems/TIMSORT/",
+      "independent_difficulty": "Hard",
+      "description": "Timsort: hybrid of insertion sort and merge sort. Identifies natural runs (ascending or descending subsequences); reverses descending runs; ensures minimum run length ~32-64 via insertion sort; merges runs using merge stack. Key features: (1) stable sort; (2) exploits existing order; (3) galloping mode: exponential search during merge when one run dominates; (4) O(n log n) worst case, O(n) best case (already sorted). Used in Python's sort() and Java's Arrays.sort().",
+      "prerequisite_data_structures": ["Run Stack", "Merge Buffer"],
+      "prerequisite_algorithms_concepts": ["Timsort Natural Run Detection", "Galloping Mode", "Merge Stack Invariant", "Stable Merge Sort"],
+      "learning_requirements": ["Find runs: scan array; if a[i] > a[i+1]: descending run (reverse); else ascending", "Minimum run: if run < minRun, extend with binary insertion sort to minRun elements", "Merge stack: maintain stack of runs; merge when stack violates invariant (A>B+C and B>C)", "Galloping: when merge heavily favors one run, switch to gallop (exponential search) in that run"],
+      "tags": ["timsort", "hybrid-sort", "galloping", "hard"],
+      "difficulty_reasoning": "Timsort is complex to implement correctly. Galloping mode, the merge stack invariant, and natural run detection require careful implementation. Understanding why these optimizations work requires analysis."
+    },
+
+    {
+      "serial": 1014,
+      "code": "PATIENCESORT",
+      "title": "Patience Sort LIS Length Card Piles Optimal Strategy",
+      "link": "https://www.spoj.com/problems/PATIENCESORT/",
+      "independent_difficulty": "Medium",
+      "description": "Patience sorting: card game-inspired sorting. Place each card on leftmost pile whose top card ≥ current; or create new pile. Number of piles = length of LIS! Sort by using piles as buckets; reconstruct sorted order via piles' heads using priority queue. (1) LIS in O(n log n): number of piles = LIS; (2) Patience sort as non-comparison sort: not asymptotically optimal; (3) connection to Dilworth's theorem: min chain covers = max antichain size.",
+      "prerequisite_data_structures": ["Sorted Pile Tops Array", "Priority Queue for Reconstruction"],
+      "prerequisite_algorithms_concepts": ["Patience Sorting", "LIS via Patience Sort", "Dilworth's Theorem Connection", "Robinson-Schensted Correspondence"],
+      "learning_requirements": ["Each pile's top = end of a non-decreasing subsequence; binary search for leftmost pile top ≥ a[i]", "Number of piles = length of LIS; Dilworth: sequence = union of non-decreasing subsequences; count = LIS length", "Reconstruct LIS: track which pile each element came from; backtrack from last pile", "Robinson-Schensted: patience sort → Young tableau; connection to RSK correspondence"],
+      "tags": ["patience-sort", "lis-connection", "dilworth", "medium"],
+      "difficulty_reasoning": "Patience sort is medium. The connection to LIS is elegant and non-obvious. Implementing patience sort and understanding the Dilworth's theorem connection requires combinatorial insight."
+    },
+
+    {
+      "serial": 1015,
+      "code": "POLYPMERGE",
+      "title": "Polyphase Merge Sort External Multi-Way Merge I/O Optimal",
+      "link": "https://www.spoj.com/problems/POLYPMERGE/",
+      "independent_difficulty": "Hard",
+      "description": "Polyphase merge sort: external sorting algorithm for magnetic tapes. K-way merge with k tape drives. Optimal tape allocation uses Fibonacci-like numbers for initial run distribution (polyphase). Replacement selection for initial runs: priority queue produces runs of average length 2n. Cascade merge vs polyphase comparison. Used when data exceeds memory. I/O complexity: O((n/B) log_{k-1}(n)) I/Os. Applications: very large dataset sorting without random access.",
+      "prerequisite_data_structures": ["Min-Heap for K-Way Merge", "Tape/File Abstraction"],
+      "prerequisite_algorithms_concepts": ["K-Way External Merge Sort", "Replacement Selection", "Polyphase Distribution", "Optimal Tape Sorting"],
+      "learning_requirements": ["Replacement selection: min-heap; output heap min; read next; if >= last output: insert normally; else: fence (hold)", "Fenced elements form next run; run length on average 2*(M/B) > M/B from simple division", "K-way merge: k-1 sorted files into 1; repeat ceiling(log_{k-1}(R)) passes for R initial runs", "Polyphase: distribute initial runs in Fibonacci-like pattern; reduces I/O phases vs cascade"],
+      "tags": ["polyphase-sort", "external-sort", "k-way-merge", "hard"],
+      "difficulty_reasoning": "Polyphase merge sort is a specialized external sorting algorithm rarely covered in standard courses. Understanding replacement selection, Fibonacci-based run distribution, and tape allocation optimization requires deep analysis."
+    },
+
+    {
+      "serial": 1016,
+      "code": "CYCLESORT",
+      "title": "Cycle Sort Minimum Writes In-Place Permutation Cycle Decomp",
+      "link": "https://www.spoj.com/problems/CYCLESORT/",
+      "independent_difficulty": "Medium",
+      "description": "Cycle sort: sorting algorithm that minimizes the number of writes to memory. Algorithm: decompose permutation into cycles; for each cycle of length k, perform k-1 writes. Total writes = n - (number of cycles). Optimal for minimizing writes. Time O(n^2) but O(n - cycles) writes. Applications: (1) minimize writes to flash memory (wear leveling); (2) sorting when write cost >> read cost; (3) understanding permutation structure.",
+      "prerequisite_data_structures": ["Position Tracking Array"],
+      "prerequisite_algorithms_concepts": ["Permutation Cycle Decomposition", "Cycle Sort Minimum Writes", "In-Place Sorting", "Flash Memory Write Optimization"],
+      "learning_requirements": ["For each starting position i, find where a[i] should go; move it there; continue cycle", "Count writes = number of moves = n - number of cycles; theoretical minimum", "Cycle decomposition: permutation σ decomposes into disjoint cycles; |σ| = Σ (cycle_length - 1)", "Cycle sort in O(n^2): for each element, find its correct position by counting smaller elements"],
+      "tags": ["cycle-sort", "permutation-cycles", "minimum-writes", "medium"],
+      "difficulty_reasoning": "Cycle sort is medium. Understanding permutation cycle decomposition and why cycle sort achieves minimum writes requires combinatorial reasoning. The O(n^2) implementation is simpler than cycle sort's full theoretical analysis."
+    },
+
+    {
+      "serial": 1017,
+      "code": "BIDBFS",
+      "title": "Bidirectional BFS Faster Shortest Path Meet in Middle Search",
+      "link": "https://www.spoj.com/problems/BIDBFS/",
+      "independent_difficulty": "Medium",
+      "description": "Bidirectional BFS: expand from both source and target; stop when frontiers meet. Speed: O(b^{d/2}) vs O(b^d) where b = branching factor, d = distance. Key challenge: correct stopping condition. BFS: alternate expanding smallest frontier; meet when a node is in both frontiers. Dijkstra bidirectional: expand minimum from both sides; terminate when best path weight found. Applications: (1) word ladder; (2) shortest path in large graphs; (3) 15-puzzle.",
+      "prerequisite_data_structures": ["Two BFS Queues/Priority Queues", "Two Distance Arrays (dist_s, dist_t)"],
+      "prerequisite_algorithms_concepts": ["Bidirectional BFS", "Meet-in-Middle Search", "Bidirectional Dijkstra", "Early Termination Condition"],
+      "learning_requirements": ["Alternate expanding forward (from s) and backward (from t); expand smaller frontier first", "Stop: when a node is dequeued that has been visited from both sides; answer = dist_s[v] + dist_t[v]", "Bidirectional Dijkstra: termination when μ = min(dist_s[u] + dist_t[u] over processed u) ≤ min(dist_s queue) + min(dist_t queue)", "Meet in middle: if search space is symmetric, bidirectional is square root faster in terms of states explored"],
+      "tags": ["bidirectional-bfs", "meet-in-middle-search", "medium"],
+      "difficulty_reasoning": "Bidirectional BFS is medium. The algorithm is conceptually clear but the termination condition is subtle — especially for bidirectional Dijkstra where stopping too early gives incorrect answers."
+    },
+
+    {
+      "serial": 1018,
+      "code": "ASTAR",
+      "title": "A* Search Heuristic Informed Search Admissible Consistent",
+      "link": "https://www.spoj.com/problems/ASTAR/",
+      "independent_difficulty": "Hard",
+      "description": "A* search: Dijkstra with heuristic h(v) guiding expansion. f(v) = g(v) + h(v) where g = actual distance from source, h = estimated distance to goal. Admissible heuristic: h(v) ≤ true distance; guarantees optimality. Consistent (monotone) heuristic: h(u) ≤ w(u,v) + h(v); implies admissible; avoids reopening nodes. Heuristics: (1) Manhattan distance for grid; (2) Euclidean distance; (3) pattern database for puzzles. IDA*: iterative deepening A* for memory efficiency.",
+      "prerequisite_data_structures": ["Priority Queue by f = g + h"],
+      "prerequisite_algorithms_concepts": ["A* Search", "Admissible Heuristic", "Consistent Heuristic", "IDA* (Iterative Deepening A*)"],
+      "learning_requirements": ["A*: open set = PQ by f(v); process minimum f; for neighbors: if g+w < g[neighbor]: update", "Admissible: h(v) never overestimates; guarantees optimal path found first", "Consistent: h(u) ≤ cost(u,v) + h(v); each node processed at most once; O((V+E) log V)", "IDA*: DFS with f-bound = f_min + ε; increase bound each iteration; O(bd) space, more time"],
+      "tags": ["a-star", "heuristic-search", "admissible-heuristic", "hard"],
+      "difficulty_reasoning": "A* is hard when combined with problem-specific heuristic design. For competitive problems, designing an admissible and tight heuristic requires understanding the problem's distance metric. IDA* for memory-limited search adds implementation complexity."
+    },
+
+    {
+      "serial": 1019,
+      "code": "JUMPPOINT",
+      "title": "Jump Point Search Grid Pathfinding Pruning Symmetry Breaking",
+      "link": "https://www.spoj.com/problems/JUMPPOINT/",
+      "independent_difficulty": "Hard",
+      "description": "Jump Point Search (JPS): optimal A* for uniform-cost grid pathfinding. Exploits symmetry: prune redundant paths via natural neighbors and jump points. Natural neighbors: subset of neighbors that are optimal successors based on parent direction. Jump points: nodes that cannot be skipped. Dramatically reduces nodes expanded: O(1) per grid cell instead of O(b) branching. 10-100× faster than A* in practice for uniform grids. Extension: JPS+ with precomputed jump distances.",
+      "prerequisite_data_structures": ["Grid with Obstacle Map", "Priority Queue for A*"],
+      "prerequisite_algorithms_concepts": ["Jump Point Search", "Natural Neighbor Pruning", "Jump Point Detection", "JPS+ Preprocessing"],
+      "learning_requirements": ["For each direction (dx, dy): prune non-natural neighbors based on parent direction", "Straight moves: advance in direction; stop at jump point or obstacle; jump point: has forced neighbor", "Diagonal moves: advance diagonally; first check straight in both components", "Forced neighbor: neighbor that cannot be reached optimally except via current node; marks jump point"],
+      "tags": ["jps", "grid-pathfinding", "hard"],
+      "difficulty_reasoning": "JPS is hard to implement correctly. Natural neighbor and forced neighbor definitions for all 8 movement directions require careful case analysis. Debugging JPS on non-trivial grids is challenging."
+    },
+
+    {
+      "serial": 1020,
+      "code": "SATDPLL",
+      "title": "DPLL SAT Solver Boolean Satisfiability Unit Propagation CDCL",
+      "link": "https://www.spoj.com/problems/SATDPLL/",
+      "independent_difficulty": "Hard",
+      "description": "DPLL algorithm for SAT: backtracking with unit propagation and pure literal elimination. CDCL (Conflict-Driven Clause Learning): modern SAT extension; learn new clauses from conflicts (resolution); backjump to earliest conflicting assignment. 2-SAT: special case solvable in linear time via Kosaraju/Tarjan SCC. 3-SAT: NP-complete; DPLL with VSIDS heuristic for variable ordering. Applications: circuit verification, AI planning, cryptanalysis, constraint solving.",
+      "prerequisite_data_structures": ["Implication Graph", "Watchlist for Unit Propagation"],
+      "prerequisite_algorithms_concepts": ["DPLL SAT", "Unit Propagation", "2-SAT via SCC", "CDCL Conflict Learning"],
+      "learning_requirements": ["2-SAT: (a OR b) → (NOT a → b) and (NOT b → a); build implication graph; SCC; a satisfiable iff a and NOT a in different SCCs", "DPLL: unit propagate; pure literal eliminate; choose variable; recurse on both assignments; backtrack on contradiction", "CDCL: analyze conflict; learn new clause (cut in implication graph); backjump non-chronologically", "VSIDS: variable state independent decaying sum; bump activity of variables in recent conflicts"],
+      "tags": ["sat-dpll", "cdcl", "2-sat", "hard"],
+      "difficulty_reasoning": "Full DPLL/CDCL SAT is extremely complex. 2-SAT is standard competitive programming. DPLL with unit propagation requires careful watchlist maintenance. CDCL with conflict analysis is graduate-level algorithms."
+    },
+
+    {
+      "serial": 1021,
+      "code": "GRAPHCOLORING2",
+      "title": "Graph Coloring DSatur Algorithm Chromatic Polynomial Brooks",
+      "link": "https://www.spoj.com/problems/GRAPHCOLORING2/",
+      "independent_difficulty": "Hard",
+      "description": "Graph coloring algorithms: (1) DSatur: greedy; always color most 'saturated' vertex (most distinct colors among neighbors); better than Welsh-Powell; (2) Chromatic polynomial P(G, k) = number of proper k-colorings; deletion-contraction; P(K_n, k) = k(k-1)...(k-n+1); (3) Brooks' theorem: χ(G) ≤ Δ(G) unless G = K_n or odd cycle; (4) Vizing's theorem: edge chromatic number = Δ or Δ+1; (5) 3-coloring NP-complete; 2-coloring = bipartite check O(n).",
+      "prerequisite_data_structures": ["Saturation Array", "Chromatic Polynomial (Polynomial)"],
+      "prerequisite_algorithms_concepts": ["DSatur Greedy Coloring", "Chromatic Polynomial via Deletion-Contraction", "Brooks' Theorem", "Vizing's Theorem Edge Coloring"],
+      "learning_requirements": ["DSatur: maintain saturation[v] = |{colors of N(v)}|; always color vertex with max saturation; break ties by max degree", "Chromatic polynomial: P(G,k) = P(G-e,k) - P(G/e,k); base: P(empty,k)=k^n; P(K_n,k)=k!/(k-n)!", "Brooks: χ(G) ≤ Δ unless G is complete graph or odd cycle; many graphs χ = Δ", "Bipartite check: BFS 2-coloring; if contradiction → not bipartite (not 2-colorable)"],
+      "tags": ["graph-coloring", "dsatur", "chromatic-polynomial", "hard"],
+      "difficulty_reasoning": "Graph coloring is NP-hard in general. DSatur is a good heuristic but not optimal. Chromatic polynomial via deletion-contraction is exponential but exact. Brooks and Vizing theorems require algebraic graph theory."
+    },
+
+    {
+      "serial": 1022,
+      "code": "VELSHPOW",
+      "title": "Welsh-Powell Graph Coloring RLF Algorithm Coloring Bounds",
+      "link": "https://www.spoj.com/problems/VELSHPOW/",
+      "independent_difficulty": "Medium",
+      "description": "Welsh-Powell coloring: sort vertices by degree descending; greedily assign smallest available color. Simple O(n + m). Recursive Largest First (RLF): iteratively build maximum independent set for each color class; assigns fewer colors in practice. Upper bounds on chromatic number: χ(G) ≤ Δ+1 (simple greedy); χ(G) ≤ 1 + max_subgraph_min_degree (degeneracy bound). Relationship: clique number ω ≤ χ ≤ Δ + 1.",
+      "prerequisite_data_structures": ["Degree-Sorted Vertex List"],
+      "prerequisite_algorithms_concepts": ["Welsh-Powell Greedy Coloring", "RLF Coloring", "Degeneracy Bound", "Clique Number vs Chromatic Number"],
+      "learning_requirements": ["Welsh-Powell: sort by degree desc; assign smallest color not used by any neighbor", "RLF: for each color: find vertex u with most uncolored neighbors; greedily extend to max IS", "Degeneracy: order by removing minimum degree vertex repeatedly; χ ≤ degeneracy + 1", "Perfect graph: χ = ω; check for odd holes/antiholes (strong perfect graph theorem)"],
+      "tags": ["welsh-powell", "rlf-coloring", "medium"],
+      "difficulty_reasoning": "Welsh-Powell and RLF are medium graph coloring heuristics. Understanding degeneracy bounds and the relationship between clique number and chromatic number requires graph theory knowledge."
+    },
+
+    {
+      "serial": 1023,
+      "code": "SPORTELIM",
+      "title": "Sports Elimination Network Flow Certificates Maximum Matching",
+      "link": "https://www.spoj.com/problems/SPORTELIM/",
+      "independent_difficulty": "Hard",
+      "description": "Sports elimination: determine which teams are already eliminated from winning. Trivial elimination: team x eliminated if wins_x + remaining_x < max_current_wins. Non-trivial: create flow network; source → game nodes (cap = remaining games); game nodes → both teams (cap = ∞); teams → sink (cap = max_wins - current_wins[team]). Team x is eliminated iff max flow < total remaining games among other teams. Output certificate: subset R where Σ wins already exceeds capacity.",
+      "prerequisite_data_structures": ["Flow Network"],
+      "prerequisite_algorithms_concepts": ["Sports Elimination Flow", "Max Flow Certificate (Min Cut)", "Trivial vs Non-Trivial Elimination", "Hall's Theorem Connection"],
+      "learning_requirements": ["Build flow network: source → game(i,j) with cap r(i,j); game(i,j) → team i and j with cap ∞", "team k → sink with cap max_wins - w[k]; run max flow from source to sink", "x eliminated iff max flow < Σ_{i<j, i≠x, j≠x} r(i,j)", "Certificate: min cut → set R of teams forming eliminating subset; Σ w[i] + r(R) > |R| * max_wins"],
+      "tags": ["sports-elimination", "max-flow", "hard"],
+      "difficulty_reasoning": "Sports elimination flow reduction is non-trivial. The game node construction and connection to Hall's theorem require insight. Certificate extraction from min cut for the eliminating subset is the hardest part."
+    },
+
+    {
+      "serial": 1024,
+      "code": "AIRLINEFLOW",
+      "title": "Airline Scheduling Flow Crew Pairing Integer Program Network",
+      "link": "https://www.spoj.com/problems/AIRLINEFLOW/",
+      "independent_difficulty": "Hard",
+      "description": "Airline crew scheduling via network flow: (1) Minimum crew cover: model as minimum flow circulation; each flight segment = edge with lower bound 1; find feasible flow; (2) Minimum number of aircraft: node for each airport; edges for flights and overnight; min flow = min aircraft; (3) Maximum utilization: MCMF for minimum cost coverage; (4) Deadhead minimization: MCMF on connection graph. These problems test flow modeling creativity.",
+      "prerequisite_data_structures": ["Flow Network with Lower Bounds"],
+      "prerequisite_algorithms_concepts": ["Airline Scheduling Flow Model", "Minimum Flow Circulation", "Deadhead Minimization MCMF", "Integer Flow for Discrete Scheduling"],
+      "learning_requirements": ["Min aircraft: topological DAG; each flight needs exactly 1 aircraft; min flow = n - max_matching on connections", "Circulation: lower bound flow; feasibility test; then minimize via MCMF", "Connection: flight a connects to flight b if airport matches and timing allows; edge a→b", "MCMF deadhead: edge cost = deadhead if not direct connection; 0 if direct; minimize total cost"],
+      "tags": ["airline-scheduling", "min-flow", "mcmf", "hard"],
+      "difficulty_reasoning": "Airline scheduling flow models are advanced. Minimum flow circulation with lower bounds and the connection between minimum aircraft and max matching require creative modeling. MCMF for deadhead minimization adds cost optimization."
+    },
+
+    {
+      "serial": 1025,
+      "code": "EVACUATION",
+      "title": "Emergency Evacuation Flow Network Capacitated Min Time",
+      "link": "https://www.spoj.com/problems/EVACUATION/",
+      "independent_difficulty": "Hard",
+      "description": "Emergency evacuation: minimum time to evacuate all people from buildings to exits via corridors with capacity constraints. Binary search on time T; check if max flow in capacity-time-restricted network ≥ total people. Network: each building node, corridor nodes with capacity per unit time, exit nodes. Alternatively: model as single MCMF where cost = time. Applications: stadium evacuation planning, disaster response, network congestion.",
+      "prerequisite_data_structures": ["Flow Network (binary search + max flow)"],
+      "prerequisite_algorithms_concepts": ["Binary Search on Answer + Max Flow", "Evacuation Flow Model", "Time-Expanded Network", "MCMF for Min Time Evacuation"],
+      "learning_requirements": ["Binary search: lo=1, hi=n; check if total flow ≥ total people within T time units", "For fixed T: flow = sum of min(corridor_cap * T, building_people) per source; check feasibility", "Time-expanded: node (v, t) for each vertex v and time t; edges for movement and waiting", "MCMF: edge cost = 1 for each time step; minimize total person-time while evacuating all"],
+      "tags": ["evacuation", "binary-search-flow", "time-expanded", "hard"],
+      "difficulty_reasoning": "Evacuation problems require binary search combined with max flow verification. Time-expanded networks grow to O(V * T) nodes and can be very large. MCMF formulation for minimum total time is even more complex."
+    },
+
+    {
+      "serial": 1026,
+      "code": "ARCCONS",
+      "title": "Arc Consistency AC-3 Algorithm CSP Constraint Propagation",
+      "link": "https://www.spoj.com/problems/ARCCONS/",
+      "independent_difficulty": "Hard",
+      "description": "Constraint Satisfaction Problems (CSP): variables, domains, constraints. AC-3 (Arc Consistency 3): enforce arc consistency; remove domain values that violate binary constraints. Algorithm: queue all arcs; for each arc (Xi, Xj): remove values from Di inconsistent with any value in Dj; if Di changed, re-add all arcs (Xk, Xi); O(ed^3). AC-4: O(ed^2). Applications: (1) Sudoku solving; (2) N-queens; (3) scheduling; (4) map coloring.",
+      "prerequisite_data_structures": ["Domain Arrays", "Arc Queue"],
+      "prerequisite_algorithms_concepts": ["Arc Consistency (AC-3)", "CSP Backtracking", "Constraint Propagation", "Forward Checking + AC"],
+      "learning_requirements": ["Initialize: queue all arcs; domains = full sets", "Remove inconsistent: for value x in Di: if no value y in Dj satisfies constraint(Xi=x, Xj=y): remove x from Di", "If Di empty: constraint violation; backtrack", "AC-3 + backtracking: after each assignment, run AC-3 to propagate; MRV heuristic for variable ordering"],
+      "tags": ["arc-consistency", "csp", "constraint-propagation", "hard"],
+      "difficulty_reasoning": "AC-3 for CSP is hard because understanding when and why domain values are removed requires careful constraint analysis. Integration with backtracking and MRV heuristic for efficient solving requires experience."
+    },
+
+    {
+      "serial": 1027,
+      "code": "BACKJUMP",
+      "title": "Backjumping Conflict-Directed Backjumping No-Good Recording CSP",
+      "link": "https://www.spoj.com/problems/BACKJUMP/",
+      "independent_difficulty": "Hard",
+      "description": "Backjumping: intelligent backtracking for CSP. Regular backtracking returns to most recent assignment. Backjumping: jump back to the deepest variable in conflict set (variable actually causing failure). Conflict-Directed Backjumping (CBJ): maintain conflict set for each variable; on failure at Xi: backjump to deepest variable in conflict(Xi); add Xi's conflict to its conflict set minus itself. No-good recording: record conflicting combinations; avoid repeating same failures. Subsumes both backjumping and clause learning.",
+      "prerequisite_data_structures": ["Conflict Set per Variable", "No-Good Database"],
+      "prerequisite_algorithms_concepts": ["Conflict-Directed Backjumping", "No-Good Recording", "CSP Intelligent Backtracking", "MAC (Maintaining Arc Consistency)"],
+      "learning_requirements": ["CBJ: when domain of Xi empty: conflict(Xi) = variables that caused pruning; jump to deepest", "Merge conflict sets: when jumping from Xi to Xj: conflict(Xj) = conflict(Xj) ∪ conflict(Xi) - {Xi}", "No-good: record tuple of conflicting assignments; check before expansion; database can grow large", "MAC: after each assignment, run AC-3; if domain empty: jump to conflict set of empty variable"],
+      "tags": ["backjumping", "cbj", "no-good-recording", "hard"],
+      "difficulty_reasoning": "CBJ and no-good recording are advanced CSP techniques. Understanding how conflict sets propagate during backjumping and when no-goods are useful requires deep CSP knowledge."
+    },
+
+    {
+      "serial": 1028,
+      "code": "MINSETCOVER",
+      "title": "Minimum Set Cover NP-Hard Greedy Log n Integer LP Relaxation",
+      "link": "https://www.spoj.com/problems/MINSETCOVER/",
+      "independent_difficulty": "Hard",
+      "description": "Minimum set cover: NP-hard optimization. Algorithms: (1) Greedy O(log n)-approximation: repeatedly select set covering most uncovered elements; (2) LP relaxation + rounding: O(log n)-approx; (3) Randomized rounding: O(log n) expected; (4) FPT algorithms: exact for small k (O(k * 2^k * mn)); (5) Parameterized by solution size k; W[2]-complete. Weighted set cover: O(ln n) greedy. Dual = minimum hitting set. Applications: feature selection, network coverage.",
+      "prerequisite_data_structures": ["Covered Bitmap", "Priority Queue by Coverage"],
+      "prerequisite_algorithms_concepts": ["Greedy Set Cover", "LP Relaxation Rounding", "FPT for Set Cover", "Hitting Set Duality"],
+      "learning_requirements": ["Greedy: while uncovered: pick set S maximizing |S ∩ uncovered|; cost += |S|/|S ∩ uncovered| for weighted", "LP: x_S ∈ [0,1] for each set; Σ_{S∋e} x_S ≥ 1 for each element; minimize Σ c_S x_S", "Rounding: each LP solution x_S, include set with prob min(1, x_S * log n); O(log n)-approx w.h.p.", "FPT: parameterize by k; branch on each element of current uncovered set; O(k^k * poly)"],
+      "tags": ["set-cover", "greedy-approx", "lp-relaxation", "hard"],
+      "difficulty_reasoning": "Minimum set cover is NP-hard with multiple algorithmic approaches. The O(ln n) greedy approximation proof, LP rounding, and FPT algorithms each require different theoretical foundations."
+    },
+
+    {
+      "serial": 1029,
+      "code": "VERTEXCOVER",
+      "title": "Vertex Cover 2-Approximation Crown Reduction FPT Kernelization",
+      "link": "https://www.spoj.com/problems/VERTEXCOVER/",
+      "independent_difficulty": "Hard",
+      "description": "Vertex cover: minimum set of vertices covering all edges. NP-hard. (1) 2-approximation: maximal matching endpoints; (2) LP relaxation: x_v ∈ [0,1]; Σ_{(u,v)} min(x_u+x_v) ≥ 1; half-integral optimum; round up halves → 2-approx; (3) FPT O(2^k * k * n): branch on each edge — include u or v; (4) Crown reduction: graph has V = crown ∪ head ∪ rest; remove crown and its head from k; O(2^k) with polynomially smaller k; (5) Buss kernel: kernel of size k^2.",
+      "prerequisite_data_structures": ["Matching Graph for 2-approx"],
+      "prerequisite_algorithms_concepts": ["Vertex Cover 2-Approximation", "FPT Branching for VC", "Crown Decomposition", "Kernelization for VC"],
+      "learning_requirements": ["2-approx: find maximal matching; take both endpoints; size ≤ 2 OPT (each opt edge covers one endpoint)", "FPT: for each uncovered edge (u,v): try cover[u]=1 and cover[v]=1; recurse; O(2^k * kn)", "LP half-integral: in optimal VC LP, all x_v ∈ {0, 1/2, 1}; Nemhauser-Trotter; take all x_v=1 and half of x_v=1/2", "Buss kernel: if any vertex has degree > k: must be in VC; remove; remaining has ≤ k^2 edges"],
+      "tags": ["vertex-cover", "2-approx", "fpt", "hard"],
+      "difficulty_reasoning": "Vertex cover combines approximation (2-approx), parameterized algorithms (FPT), and kernelization. Understanding half-integral LP solutions and crown decomposition requires advanced combinatorial optimization knowledge."
+    },
+
+    {
+      "serial": 1030,
+      "code": "TSPAPPROX",
+      "title": "TSP Approximation Christofides Held-Karp 2-OPT 3-OPT",
+      "link": "https://www.spoj.com/problems/TSPAPPROX/",
+      "independent_difficulty": "Hard",
+      "description": "Travelling Salesman Problem approximations: (1) Nearest neighbor greedy: not bounded approximation ratio; (2) 2-approximation for metric TSP: MST-based; double MST and find Eulerian circuit; shortcut; (3) Christofides (1.5-approx for metric): MST + min weight perfect matching on odd-degree vertices → Eulerian; shortcut; still best known poly-time approx for metric TSP; (4) 2-OPT local search: swap 2 edges; O(n^2) iterations; (5) Held-Karp exact: O(2^n * n^2).",
+      "prerequisite_data_structures": ["Tour Array", "Adjacency Matrix"],
+      "prerequisite_algorithms_concepts": ["Christofides Algorithm", "MST-Based 2-Approximation", "2-OPT / 3-OPT Local Search", "Held-Karp Exact TSP"],
+      "learning_requirements": ["2-approx: MST T; double edges → Eulerian; Euler circuit; skip visited vertices; ≤ 2 * OPT_MST ≤ 2 * OPT_TSP", "Christofides: MST + min matching on odd vertices; Eulerian circuit; shortcut; ratio 3/2", "2-OPT: for each pair (i,j), if removing edges (i,i+1) and (j,j+1) and reconnecting improves tour: do it", "Held-Karp: dp[mask][v] = min cost to visit mask ending at v; O(2^n n^2) time, O(2^n n) space"],
+      "tags": ["tsp-approximation", "christofides", "2-opt", "hard"],
+      "difficulty_reasoning": "TSP approximations are classic. Christofides algorithm requires MST, minimum weight perfect matching, and Eulerian circuit construction. Understanding why Christofides achieves 3/2 ratio requires careful analysis."
+    },
+
+    {
+      "serial": 1031,
+      "code": "MAXINDEPSET",
+      "title": "Maximum Independent Set Bron-Kerbosch Complement Clique NP",
+      "link": "https://www.spoj.com/problems/MAXINDEPSET/",
+      "independent_difficulty": "Hard",
+      "description": "Maximum independent set (MIS): NP-hard. (1) Bron-Kerbosch for max clique (MIS = max clique in complement); (2) Exact O(1.2^n) algorithm via measure-and-conquer; (3) FPT: parameterize by solution size k; above-guarantee parameterization; (4) O(1.4656^n) Robson's algorithm; (5) Special cases: polynomial for bipartite (max matching via König's theorem), chordal, interval, perfect graphs; (6) MIS ↔ vertex cover ↔ clique (complement). Applications: scheduling, coding theory.",
+      "prerequisite_data_structures": ["Adjacency Matrix for Dense Graphs"],
+      "prerequisite_algorithms_concepts": ["Bron-Kerbosch Max Clique", "MIS Exact Exponential", "König's Theorem for Bipartite", "MIS-VC-Clique Equivalence"],
+      "learning_requirements": ["König's theorem: in bipartite graph, max matching = min vertex cover = n - max independent set", "Bron-Kerbosch: R, P, X; choose pivot u ∈ P∪X maximizing |N(u)∩P|; recurse; finds all maximal cliques", "MIS = clique in complement: compute G complement; run Bron-Kerbosch on complement", "Above-guarantee: if δ(G) ≥ 3, then MIS ≥ n/4; use reduction below guarantee; FPT algorithm"],
+      "tags": ["maximum-independent-set", "bron-kerbosch", "konig-theorem", "hard"],
+      "difficulty_reasoning": "MIS is NP-hard. Bron-Kerbosch for max clique/MIS is complex. The exact algorithms (O(1.2^n)) use sophisticated measure-and-conquer analysis. König's theorem for bipartite MIS is the main polynomial special case."
+    },
+
+    {
+      "serial": 1032,
+      "code": "POLYAPPROX",
+      "title": "Polynomial Approximation Schemes PTAS Knapsack Scheduling",
+      "link": "https://www.spoj.com/problems/POLYAPPROX/",
+      "independent_difficulty": "Hard",
+      "description": "PTAS and FPTAS: (1) Knapsack PTAS: round item values to nearest multiple of K = ε * max_v / n; exact DP on rounded values; O(n^2/ε) time; loses at most ε * OPT; (2) Knapsack FPTAS: K = ε * max_v / n; DP in O(n^2/ε); FPTAS since poly in both n and 1/ε; (3) Bin packing APTAS: no FPTAS unless P=NP; asymptotic PTAS exists; (4) PTAS for scheduling makespan (uniform machines); (5) PTAS for Euclidean TSP (Arora's algorithm O(n log n) for any ε).",
+      "prerequisite_data_structures": ["DP Array for Scaled Knapsack"],
+      "prerequisite_algorithms_concepts": ["Knapsack FPTAS via Scaling", "Bin Packing APTAS", "Euclidean TSP PTAS Arora", "Error Analysis of Rounding"],
+      "learning_requirements": ["FPTAS knapsack: K = max(1, floor(ε * max_v / n)); scale v_i' = floor(v_i / K); DP on v_i'", "Error: OPT ≤ OPT' * K ≤ OPT * (1+ε); FPTAS since O(n^2/ε) = poly(n, 1/ε)", "Arora Euclidean TSP PTAS: portal-based dynamic programming on quadtree; O(n log n * (1/ε)^2)", "Scheduling PTAS: sort jobs by size; LONGPT for large jobs (OPT ≤ LP ≤ OPT*(1+ε)); small jobs fill gaps"],
+      "tags": ["ptas-fptas", "knapsack-approximation", "arora-tsp-ptas", "hard"],
+      "difficulty_reasoning": "PTAS/FPTAS analysis requires understanding approximation guarantees and scaling arguments. Arora's Euclidean TSP PTAS is a sophisticated algorithm using quadtrees and portal-based DP."
+    },
+
+    {
+      "serial": 1033,
+      "code": "NETDESIGN",
+      "title": "Network Design Minimum Spanning Subgraph Connectivity Requirements",
+      "link": "https://www.spoj.com/problems/NETDESIGN/",
+      "independent_difficulty": "Hard",
+      "description": "Network design problems: (1) Minimum spanning connected subgraph = minimum spanning tree; (2) 2-edge-connected spanning subgraph: MST + augment with additional edges; 2-approximation by doubling MST; (3) k-edge-connected: Gabow's algorithm; (4) Minimum k-connected spanning subgraph via Jain's iterative rounding; (5) Buy-at-bulk network design: economies of scale (concave costs); tree spanner: (6) Degree-constrained spanning trees; (7) Steiner tree network design. These test flow + MST combinations.",
+      "prerequisite_data_structures": ["Flow Network", "MST Structure"],
+      "prerequisite_algorithms_concepts": ["2-Edge-Connected Subgraph Approximation", "Jain's Iterative Rounding", "k-Connected Subgraph", "Buy-at-Bulk Network Design"],
+      "learning_requirements": ["2-EC: double each MST edge → Eulerian; shortcut → Hamiltonian-like 2-EC spanning subgraph; 2-approx", "Jain iterative rounding: LP for Steiner forest; round up any variable ≥ 1/2; O(2)-approx", "k-EC: Gabow: O(k * n * m * α(n)) via augmenting paths; augment k times", "Buy-at-bulk: single commodity: greedy tree; multicommodity: Group Steiner tree"],
+      "tags": ["network-design", "2-ec-subgraph", "jain-rounding", "hard"],
+      "difficulty_reasoning": "Network design problems require combining flow, MST, and LP rounding techniques. Jain's iterative rounding for Steiner forest is a deep result in LP-based approximations for network design."
+    },
+
+    {
+      "serial": 1034,
+      "code": "MATROID",
+      "title": "Matroid Theory Greedy Optimality Matroid Intersection Partition",
+      "link": "https://www.spoj.com/problems/MATROID/",
+      "independent_difficulty": "Hard",
+      "description": "Matroid: pair (E, I) where I = independent sets satisfying hereditary and augmentation properties. Greedy algorithm optimal iff constraint is a matroid. Types: (1) Graphic matroid: forests of a graph; (2) Partition matroid: at most k_i elements from group i; (3) Transversal matroid: matchable subsets; (4) Linear matroid: linearly independent vectors over field. Matroid intersection: find max independent set in both M1 and M2; O(r^{1.5} * evaluation); applications: colorful spanning tree, bi-criteria optimization.",
+      "prerequisite_data_structures": ["Independence Oracle"],
+      "prerequisite_algorithms_concepts": ["Matroid Greedy Algorithm", "Matroid Intersection Algorithm", "Graphic/Partition/Linear Matroid", "Augmentation Path in Matroid Intersection"],
+      "learning_requirements": ["Greedy optimality: maximize Σ c_e over I s.t. I ∈ matroid; greedy = sort by cost desc; add if independent", "Verification: I is independent in graphic matroid iff no cycle (forest check)", "Matroid intersection: exchange graph D(M1, M2, I); find augmenting path; O(r √r) evaluations", "Linear matroid: rank = matrix rank; independence = linear independence; use Gaussian elimination"],
+      "tags": ["matroid", "matroid-intersection", "greedy-matroid", "hard"],
+      "difficulty_reasoning": "Matroid theory is graduate-level combinatorics. Matroid intersection algorithm requires understanding exchange graphs and augmenting paths in the context of two matroids. The variety of matroid types adds conceptual complexity."
+    },
+
+    {
+      "serial": 1035,
+      "code": "ONLINEMATCHING",
+      "title": "Online Bipartite Matching RANKING Algorithm Adversarial Model",
+      "link": "https://www.spoj.com/problems/ONLINEMATCHING/",
+      "independent_difficulty": "Hard",
+      "description": "Online bipartite matching: right vertices arrive one by one; irrevocably matched to unmatched left vertex. Greedy: ½-competitive. RANKING algorithm (Karp-Varaiya-Warshall): randomly rank left vertices; each arrival matched to highest-ranked unmatched neighbor; (1-1/e)-competitive. Optimal deterministic: no better than ½. Applications: (1) web ad matching; (2) ride-sharing; (3) resource allocation. AdWords problem: budgeted online bipartite matching.",
+      "prerequisite_data_structures": ["Left Vertex Ranking Array", "Matching State"],
+      "prerequisite_algorithms_concepts": ["RANKING Algorithm for Online Matching", "Competitive Analysis", "AdWords Generalization", "Online vs Offline Matching Gap"],
+      "learning_requirements": ["RANKING: permute left vertices; when right vertex arrives: match to available left neighbor with smallest rank", "Competitive ratio 1-1/e ≈ 0.632; optimal for deterministic and randomized online bipartite matching", "Proof: dual variables; for each left vertex i: weight = 1/n + r_i/n; for each matched right: pay contribution", "AdWords: each left vertex has budget b_i; greedy bid allocates to maximize revenue subject to budgets"],
+      "tags": ["online-matching", "ranking-algorithm", "competitive-ratio", "hard"],
+      "difficulty_reasoning": "Online matching requires competitive analysis framework. The RANKING algorithm's proof that (1-1/e) is optimal uses intricate probabilistic arguments. The AdWords generalization to budgeted matching is an important extension."
+    },
+
+    {
+      "serial": 1036,
+      "code": "LOADBALANCE",
+      "title": "Online Load Balancing List Scheduling Makespan Approximation",
+      "link": "https://www.spoj.com/problems/LOADBALANCE/",
+      "independent_difficulty": "Medium",
+      "description": "Load balancing / makespan minimization: assign jobs to machines to minimize maximum completion time. (1) List scheduling (online): assign each job to least loaded machine; 2-approximation for identical machines; (2) LPT (Longest Processing Time): sort by size descending; assign to least loaded; 4/3-approximation; (3) PTAS: partition into large/small; optimal assignment for large; fill small; (4) Makespan on identical/uniform/unrelated machines; online vs offline; (5) Multiprocessor scheduling NP-hard for m ≥ 3.",
+      "prerequisite_data_structures": ["Machine Load Array", "Priority Queue (Min-Heap on loads)"],
+      "prerequisite_algorithms_concepts": ["List Scheduling 2-Approximation", "LPT 4/3-Approximation", "Makespan PTAS", "Multiprocessor Scheduling Variants"],
+      "learning_requirements": ["List scheduling: assign to machine with min current load; makespan ≤ 2 * OPT", "LPT: sort descending; assign to min load machine; makespan ≤ (4/3 - 1/3m) OPT", "Exact for 2 machines: equivalent to subset sum / knapsack; NP-hard for m≥3", "PTAS: K = 1/ε^2 large job sizes; exact assignment for large jobs; LPT for small"],
+      "tags": ["load-balancing", "lpt-approximation", "makespan", "medium"],
+      "difficulty_reasoning": "Load balancing is medium. List scheduling and LPT are clean algorithms with straightforward approximation proofs. PTAS requires more careful analysis. Understanding when to use each algorithm requires experience."
+    },
+
+    {
+      "serial": 1037,
+      "code": "PROBGRAPH",
+      "title": "Probabilistic Graph Analysis Random Graphs Erdos-Renyi Threshold",
+      "link": "https://www.spoj.com/problems/PROBGRAPH/",
+      "independent_difficulty": "Hard",
+      "description": "Probabilistic graph analysis: Erdős-Rényi G(n, p) model. Threshold phenomena: (1) Connectivity: p = ln(n)/n is threshold; (2) Giant component: p = 1/n threshold; (3) Clique number ≈ 2 log_2(n) with high probability; (4) Chromatic number ≈ n / (2 log n) by second moment method; (5) Diameter: for p = (log n + c)/n, diam = O(log n/log(np)); (6) Zero-one laws: monotone properties have sharp thresholds. Applications: network robustness, epidemics.",
+      "prerequisite_data_structures": ["Random Graph Generator"],
+      "prerequisite_algorithms_concepts": ["Erdős-Rényi Threshold Analysis", "Second Moment Method", "Giant Component Threshold", "Zero-One Laws for Graphs"],
+      "learning_requirements": ["Connectivity threshold: p = ln(n)/n; below → isolated vertices; above → connected w.h.p.", "Giant component: p > 1/n → giant component of size Θ(n); p < 1/n → all components O(log n)", "Second moment: E[X^2] / (E[X])^2 → 1 implies X > 0 with high prob; used for clique threshold", "Clique: clique size ≈ 2 log_2(n); first moment = E[K_r] → 0 or ∞ at r ≈ 2 log_2(n)"],
+      "tags": ["probabilistic-graphs", "erdos-renyi", "threshold-phenomena", "hard"],
+      "difficulty_reasoning": "Probabilistic graph analysis requires probability theory (second moment method, Markov inequality, Lovász Local Lemma). Threshold phenomena analysis combines graph theory with deep probabilistic arguments."
+    },
+
+    {
+      "serial": 1038,
+      "code": "GRAPHSTREAM",
+      "title": "Graph Streaming Algorithms Edges in Stream Connectivity Matching",
+      "link": "https://www.spoj.com/problems/GRAPHSTREAM/",
+      "independent_difficulty": "Hard",
+      "description": "Graph streaming: process graph edges in one or few passes using sub-linear memory. (1) Semi-streaming model: O(n polylog n) memory; multiple passes; (2) Connectivity: union-find in one pass; O(n) memory; (3) Matching: greedy maximal matching in one pass; ½-approximation; Cormode-Jowhari-Muthukrishnan: O(n poly log n) for better matching; (4) Spectral sparsification: maintain random sketch of cut values; (5) Spanners: sparse graph preserving approximate distances.",
+      "prerequisite_data_structures": ["Union-Find for Streaming Connectivity", "Edge Sketch for Sparsification"],
+      "prerequisite_algorithms_concepts": ["Semi-Streaming Algorithms", "Streaming Connectivity", "Streaming Matching Approximation", "Graph Sparsification"],
+      "learning_requirements": ["Greedy matching: when edge (u,v) arrives: if both unmatched: match them; 1/2-approx", "Connectivity: union-find in O(n α(n)) memory; process each edge; count components at end", "Spanner: O(n^{1+1/k}) edges preserving all pairwise distances within 2k-1 factor", "Spectral sketch: random sketch of cut values (JL-type); O(n log^2 n) bits for all cuts approximately"],
+      "tags": ["graph-streaming", "semi-streaming", "spanner", "hard"],
+      "difficulty_reasoning": "Graph streaming algorithms require understanding what can be computed with sub-linear memory. Semi-streaming model analysis and spanner construction with approximation guarantees are graduate-level material."
+    },
+
+    {
+      "serial": 1039,
+      "code": "LOWRANKMATRIX",
+      "title": "Low Rank Matrix Approximation SVD PCA Power Method Randomized",
+      "link": "https://www.spoj.com/problems/LOWRANKMATRIX/",
+      "independent_difficulty": "Hard",
+      "description": "Low-rank matrix approximation: best rank-k approximation = top-k singular vectors (Eckart-Young theorem). SVD: A = UΣV^T; σ1 ≥ σ2 ≥ ... ≥ σ_r. PCA: principal component analysis = SVD; reduces d-dimensional data to k dimensions. Power method for largest singular value: O(nk / gap * log(1/ε)) iterations. Randomized SVD (Halko-Martinsson-Tropp): random projection + QR decomposition; O(mnk) for rank-k approximation. Applications: recommendation systems, image compression, latent semantic analysis.",
+      "prerequisite_data_structures": ["Dense/Sparse Matrix"],
+      "prerequisite_algorithms_concepts": ["SVD and Low-Rank Approximation", "Power Method for SVD", "Randomized SVD", "PCA via SVD"],
+      "learning_requirements": ["Best rank-k: A_k = U_k Σ_k V_k^T; ||A - A_k||_F = √(Σ_{i>k} σ_i^2) (Frobenius); ||A - A_k||_2 = σ_{k+1}", "Power method: compute Av, then A^T(Av); iterate; converges to top singular vector in O(log(1/δ)/gap) iterations", "Randomized: Y = AΩ where Ω = n×k random matrix; Q = QR(Y); A ≈ Q(Q^T A); SVD of Q^T A", "PCA: center data; SVD of covariance; top-k eigenvectors = principal components"],
+      "tags": ["low-rank", "svd", "randomized-svd", "hard"],
+      "difficulty_reasoning": "Low-rank approximation and randomized SVD are linear algebra with probabilistic analysis. Eckart-Young theorem, power method convergence, and randomized SVD accuracy bounds require advanced linear algebra and probability."
+    },
+
+    {
+      "serial": 1040,
+      "code": "CONVEXOPT",
+      "title": "Convex Optimization Gradient Descent Newton Method Subgradient",
+      "link": "https://www.spoj.com/problems/CONVEXOPT/",
+      "independent_difficulty": "Hard",
+      "description": "Convex optimization algorithms: (1) Gradient descent: f(x_{t+1}) = f(x_t) - η∇f(x_t); convergence O(1/εt) for strongly convex; (2) Newton's method: second-order; x_{t+1} = x_t - [∇^2f]^{-1}∇f; quadratic convergence; (3) Subgradient method: non-differentiable convex; ∂f instead of ∇f; slower convergence; (4) Proximal gradient for composite f = g + h; prox_h operator; (5) Mirror descent: Bregman divergence; (6) Dual methods: Frank-Wolfe, ADMM. Applications: ML training, LP/QP, network optimization.",
+      "prerequisite_data_structures": ["Gradient/Hessian Computation"],
+      "prerequisite_algorithms_concepts": ["Gradient Descent Convergence", "Newton's Method Quadratic Convergence", "Subgradient Method", "Proximal Gradient (ISTA/FISTA)"],
+      "learning_requirements": ["GD: η = 1/L (Lipschitz constant); convergence: f(x_T) - f* ≤ ||x_0 - x*||^2 / (2ηT)", "Strongly convex (μ > 0): exponential convergence; η ∈ [0, 2/(L+μ)]; rate (1 - 2μ/(L+μ))^T", "Newton: quadratic convergence near optimum; Hessian inversion O(d^3) per step; expensive", "FISTA: Nesterov accelerated gradient; O(1/T^2) vs O(1/T) for GD; adds momentum term"],
+      "tags": ["convex-optimization", "gradient-descent", "newton-method", "hard"],
+      "difficulty_reasoning": "Convex optimization methods require calculus, linear algebra, and convergence analysis. Newton's quadratic convergence, subgradient method analysis, and FISTA acceleration are graduate-level optimization theory."
+    }
+
+  ]
+}
